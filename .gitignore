@@ -24,6 +24,9 @@ venv/
 /output/
 *.tome-vault/
 
+# ─── Local working notes (not published) ────────────────────────
+CONTINUATION_PROMPT.md
+
 # ─── Editor / OS ────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
