@@ -1,0 +1,36 @@
+# ─── Dependencies / build output ───────────────────────────────
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# ─── Python ─────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ─── Secrets / env ──────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Tome runtime output ────────────────────────────────────────
+# Generated vaults from real repos — keep curated examples/ only.
+/output/
+*.tome-vault/
+
+# ─── Editor / OS ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ─── Obsidian per-vault workspace state (keep notes, ignore UI state) ──
+.obsidian/workspace*.json
+.obsidian/cache

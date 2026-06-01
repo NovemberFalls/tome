@@ -1,0 +1,301 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tome.dev/schema/tome-bundle-1.0.json",
+  "title": "Tome Bundle",
+  "description": "The .tome bundle — the contract between the Tome engine and viewer. v1 draft.",
+  "type": "object",
+  "required": ["schemaVersion", "generator", "model", "source", "project", "surfaces", "book", "citations"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "generator": {
+      "type": "object",
+      "required": ["name", "version", "generatedAt"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["provider", "name", "qualityTier"],
+      "properties": {
+        "provider": { "type": "string" },
+        "name": { "type": "string" },
+        "qualityTier": { "type": "string", "enum": ["sketch", "standard", "high", "opus-grade"] }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["type", "ref"],
+      "properties": {
+        "type": { "type": "string", "enum": ["folder", "github"] },
+        "ref": { "type": "string" },
+        "commit": { "type": ["string", "null"] },
+        "branch": { "type": ["string", "null"] },
+        "dirty": { "type": "boolean" }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "analogy", "primaryLanguage"],
+      "properties": {
+        "name": { "type": "string" },
+        "summary": { "type": "string" },
+        "analogy": { "type": "string", "const": "business" },
+        "primaryLanguage": { "type": "string" },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "surfaceCount": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "surfaces": { "type": "array", "items": { "$ref": "#/definitions/surface" } },
+    "book": {
+      "type": "object",
+      "required": ["cover", "chapters"],
+      "properties": {
+        "cover": {
+          "type": "object",
+          "required": ["title"],
+          "properties": {
+            "title": { "type": "string" },
+            "blurb": { "type": "string" },
+            "mapId": { "type": "string" }
+          }
+        },
+        "chapters": { "type": "array", "items": { "$ref": "#/definitions/chapter" } }
+      }
+    },
+    "citations": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/citation" }
+    },
+    "maps": { "type": "array", "items": { "$ref": "#/definitions/map" } },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "nodes": { "type": "array", "items": { "$ref": "#/definitions/graphNode" } },
+        "edges": { "type": "array", "items": { "$ref": "#/definitions/graphEdge" } }
+      }
+    },
+    "manifests": { "type": "array", "items": { "$ref": "#/definitions/manifest" } },
+    "glossary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["term", "definition"],
+        "properties": {
+          "term": { "type": "string" },
+          "businessTerm": { "type": "string" },
+          "definition": { "type": "string" }
+        }
+      }
+    },
+    "outline": { "type": "array", "items": { "$ref": "#/definitions/outlineNode" } }
+  },
+
+  "definitions": {
+    "level": { "type": "string", "enum": ["exec", "contributor", "deep"] },
+
+    "surface": {
+      "type": "object",
+      "required": ["id", "name", "entryPoints"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "path": { "type": "string" },
+        "language": { "type": "string" },
+        "entryPoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file"],
+            "properties": {
+              "file": { "type": "string" },
+              "symbol": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "chapterIds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "chapter": {
+      "type": "object",
+      "required": ["id", "order", "businessTitle", "status", "blocks"],
+      "properties": {
+        "id": { "type": "string" },
+        "surfaceId": { "type": "string" },
+        "order": { "type": "number" },
+        "title": { "type": "string" },
+        "businessTitle": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "generating", "complete"] },
+        "contentHash": { "type": "string" },
+        "blocks": { "type": "array", "items": { "$ref": "#/definitions/block" } },
+        "citationIds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "block": {
+      "type": "object",
+      "required": ["id", "type", "level"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["heading", "prose", "mermaid", "callout", "code", "table"] },
+        "level": { "$ref": "#/definitions/level" },
+        "contentHash": { "type": "string" },
+
+        "text": { "type": "string" },
+        "depth": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "markdown": { "type": "string" },
+        "diagram": { "type": "string" },
+        "kind": { "type": "string", "enum": ["note", "why", "warning", "tip", "cite"] },
+        "title": { "type": "string" },
+        "provenance": { "$ref": "#/definitions/provenance" },
+        "citationId": { "type": "string" },
+        "language": { "type": "string" },
+        "code": { "type": "string" },
+        "caption": { "type": "string" },
+        "variants": {
+          "type": "object",
+          "description": "Optional escape hatch: per-level prose overrides keyed by level.",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+
+    "provenance": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "enum": ["comment", "git", "inferred", "unknown"] },
+        "ref": { "type": "string" }
+      }
+    },
+
+    "citation": {
+      "type": "object",
+      "required": ["file", "startLine", "endLine", "snippet"],
+      "properties": {
+        "file": { "type": "string" },
+        "startLine": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
+        "symbol": { "type": ["string", "null"] },
+        "language": { "type": "string" },
+        "snippetStartLine": { "type": "integer", "minimum": 1 },
+        "snippet": { "type": "string" },
+        "commit": { "type": ["string", "null"] }
+      }
+    },
+
+    "map": {
+      "type": "object",
+      "required": ["id", "nodes", "edges"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "scope": { "type": "string", "enum": ["campus", "surface"] },
+        "surfaceId": { "type": "string" },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "kind", "x", "y", "w", "h"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "kind": { "type": "string", "enum": ["building", "department", "entrypoint", "store", "supplier", "records"] },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "w": { "type": "number" },
+              "h": { "type": "number" },
+              "color": { "type": "string" },
+              "chapterId": { "type": "string" },
+              "surfaceId": { "type": "string" }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "from", "to"],
+            "properties": {
+              "id": { "type": "string" },
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "label": { "type": "string" },
+              "kind": { "type": "string", "enum": ["flow", "supply", "depends"] }
+            }
+          }
+        }
+      }
+    },
+
+    "graphNode": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "type": { "type": "string", "enum": ["module", "file", "service", "package"] },
+        "surfaceId": { "type": "string" },
+        "metrics": {
+          "type": "object",
+          "properties": {
+            "loc": { "type": "integer" },
+            "fanIn": { "type": "integer" },
+            "fanOut": { "type": "integer" }
+          }
+        }
+      }
+    },
+
+    "graphEdge": {
+      "type": "object",
+      "required": ["from", "to", "type"],
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "type": { "type": "string", "enum": ["import", "call", "depends"] },
+        "weight": { "type": "number" }
+      }
+    },
+
+    "manifest": {
+      "type": "object",
+      "required": ["ecosystem", "existed", "dependencies"],
+      "properties": {
+        "surfaceId": { "type": "string" },
+        "ecosystem": { "type": "string" },
+        "existed": { "type": "boolean" },
+        "path": { "type": "string" },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": ["string", "null"] },
+              "importedAs": { "type": "array", "items": { "type": "string" } },
+              "evidence": { "type": "array", "items": { "type": "string" } },
+              "confidence": { "type": "string", "enum": ["high", "medium", "low"] }
+            }
+          }
+        }
+      }
+    },
+
+    "outlineNode": {
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "children": { "type": "array", "items": { "$ref": "#/definitions/outlineNode" } }
+      }
+    }
+  }
+}

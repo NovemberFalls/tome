@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    { "id": "owner", "type": "text", "text": "🖥️ **The Owner**\nDesktop editor (Tauri)\non this machine", "x": -880, "y": -40, "width": 220, "height": 110, "color": "5" },
+    { "id": "customer", "type": "text", "text": "📱 **The Customer**\nMobile app\non your Wi-Fi", "x": -880, "y": 200, "width": 220, "height": 110, "color": "5" },
+    { "id": "staffdoor", "type": "text", "text": "🔒 **Staff door**\nHTTP :5000\n127.0.0.1 only\nserver.js:701", "x": -560, "y": -40, "width": 200, "height": 120 },
+    { "id": "publicdoor", "type": "text", "text": "🚪 **Public door**\nHTTPS :5443\n0.0.0.0 + TLS cert (TOFU)\nserver.js:705", "x": -560, "y": 200, "width": 200, "height": 120 },
+    { "id": "bouncer", "type": "text", "text": "🛡️ **The Bouncer**\nsocketAuth.js\n3 clearance levels\n+ per-IP cap (20)\n+ 60 ev/s slider cap", "x": -260, "y": 80, "width": 220, "height": 150, "color": "2" },
+    { "id": "orderdesk", "type": "text", "text": "📋 **Order desk**\ncommandHandler.js\ncommand:execute\n10/10s · 200ms cooldown", "x": 80, "y": 80, "width": 220, "height": 140, "color": "1" },
+    { "id": "license", "type": "text", "text": "🎫 **Membership desk**\nentitlementService\nPro-only gate\ncommandHandler.js:163", "x": 80, "y": -120, "width": 220, "height": 120, "color": "3" },
+    { "id": "worker", "type": "text", "text": "🔧 **The Worker**\ncommandService.js\n→ nut-js keypress\n→ app launch / script", "x": 420, "y": 80, "width": 220, "height": 130, "color": "4" },
+    { "id": "records", "type": "text", "text": "🗄️ **Records room**\nDeviceStorageService\nsafe JSON writes\ndata/*.json", "x": 420, "y": 280, "width": 220, "height": 120 },
+    { "id": "partners", "type": "text", "text": "🤝 **Partners**\nOBS · Twitch · Spotify\nDiscord · Govee · …\nintegrationRegistry", "x": 420, "y": -120, "width": 220, "height": 120, "color": "6" },
+    { "id": "pc", "type": "text", "text": "💻 **Your PC**\nthe keystroke lands here", "x": 760, "y": 95, "width": 200, "height": 100, "color": "4" }
+  ],
+  "edges": [
+    { "id": "e1", "fromNode": "owner", "fromSide": "right", "toNode": "staffdoor", "toSide": "left" },
+    { "id": "e2", "fromNode": "customer", "fromSide": "right", "toNode": "publicdoor", "toSide": "left" },
+    { "id": "e3", "fromNode": "staffdoor", "fromSide": "right", "toNode": "bouncer", "toSide": "left" },
+    { "id": "e4", "fromNode": "publicdoor", "fromSide": "right", "toNode": "bouncer", "toSide": "left" },
+    { "id": "e5", "fromNode": "bouncer", "fromSide": "right", "toNode": "orderdesk", "toSide": "left", "label": "authorized" },
+    { "id": "e6", "fromNode": "orderdesk", "fromSide": "top", "toNode": "license", "toSide": "bottom", "label": "Pro?" },
+    { "id": "e7", "fromNode": "orderdesk", "fromSide": "right", "toNode": "worker", "toSide": "left", "label": "execute()" },
+    { "id": "e8", "fromNode": "orderdesk", "fromSide": "bottom", "toNode": "records", "toSide": "top", "label": "look up button" },
+    { "id": "e9", "fromNode": "worker", "fromSide": "top", "toNode": "partners", "toSide": "bottom" },
+    { "id": "e10", "fromNode": "worker", "fromSide": "right", "toNode": "pc", "toSide": "left", "label": "keypress" }
+  ]
+}
