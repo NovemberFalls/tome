@@ -60,7 +60,7 @@ function validBundle(): TomeBundle {
       },
     ],
     book: {
-      cover: { title: "Fixture, the Business", mapId: "campus" },
+      cover: { title: "Fixture, the Business", mapId: "business" },
       chapters: [
         {
           id: "ch-01",
@@ -112,9 +112,9 @@ function validBundle(): TomeBundle {
     },
     maps: [
       {
-        id: "campus",
+        id: "business",
         title: "The Fixture business",
-        scope: "campus",
+        scope: "business",
         nodes: [
           { id: "door", label: "Front door", kind: "entrypoint", x: 0, y: 0, w: 100, h: 60, chapterId: "ch-01" },
           { id: "floor", label: "Shop floor", kind: "department", x: 200, y: 0, w: 100, h: 60 },

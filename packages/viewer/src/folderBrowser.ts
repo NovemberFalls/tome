@@ -23,6 +23,11 @@ interface BrowseResult {
 export interface FolderBrowserOptions {
   /** Called with the absolute path when the user chooses "Scan this folder". */
   onScan: (path: string) => void;
+  /**
+   * Called when the user presses "← Back to library". Settles the folderStep
+   * promise with null so the user returns to the shelf/landing without scanning.
+   */
+  onCancel?: () => void;
 }
 
 export function mountFolderBrowser(
@@ -46,6 +51,22 @@ export function mountFolderBrowser(
   const listWrap = el("div", { class: "browse-list", role: "listbox", "aria-label": "Folders" });
   const actions = el("div", { class: "browse-actions" });
   const status = el("p", { class: "browse-status", role: "status", "aria-live": "polite" });
+
+  // "Back to library" escape hatch — always visible so the user is never
+  // trapped in the folder browser with no way out.
+  if (opts.onCancel) {
+    const back = el(
+      "button",
+      {
+        type: "button",
+        class: "btn-ghost browse-back",
+        "aria-label": "Cancel and return to the library",
+      },
+      ["← Back to library"],
+    ) as HTMLButtonElement;
+    back.addEventListener("click", () => opts.onCancel?.());
+    card.prepend(back);
+  }
 
   card.append(crumb, actions, listWrap, status);
   mount.append(card);

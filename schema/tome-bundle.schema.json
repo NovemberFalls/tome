@@ -104,6 +104,11 @@
         "id": { "type": "string" },
         "name": { "type": "string" },
         "role": { "type": "string" },
+        "pillar": {
+          "type": "string",
+          "enum": ["frontend", "backend"],
+          "description": "Which business division this surface belongs to. Optional for backward compat."
+        },
         "path": { "type": "string" },
         "language": { "type": "string" },
         "entryPoints": {
@@ -195,7 +200,7 @@
       "properties": {
         "id": { "type": "string" },
         "title": { "type": "string" },
-        "scope": { "type": "string", "enum": ["campus", "surface"] },
+        "scope": { "type": "string", "enum": ["business", "surface"] },
         "surfaceId": { "type": "string" },
         "nodes": {
           "type": "array",
@@ -205,14 +210,20 @@
             "properties": {
               "id": { "type": "string" },
               "label": { "type": "string" },
-              "kind": { "type": "string", "enum": ["building", "department", "entrypoint", "store", "supplier", "records"] },
+              "kind": { "type": "string", "enum": ["branch", "department", "entrypoint", "store", "supplier", "records", "pillar"] },
               "x": { "type": "number" },
               "y": { "type": "number" },
               "w": { "type": "number" },
               "h": { "type": "number" },
               "color": { "type": "string" },
               "chapterId": { "type": "string" },
-              "surfaceId": { "type": "string" }
+              "surfaceId": { "type": "string" },
+              "mapId": { "type": "string" },
+              "pillar": {
+                "type": "string",
+                "enum": ["frontend", "backend"],
+                "description": "Which business pillar this node belongs to. Set on pillar and branch nodes in the overview map."
+              }
             }
           }
         },
@@ -226,7 +237,7 @@
               "from": { "type": "string" },
               "to": { "type": "string" },
               "label": { "type": "string" },
-              "kind": { "type": "string", "enum": ["flow", "supply", "depends"] }
+              "kind": { "type": "string", "enum": ["flow", "supply", "depends", "contains"] }
             }
           }
         }

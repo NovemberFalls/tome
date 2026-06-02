@@ -34,12 +34,12 @@ The finished `.tome` bundle is a JSON **snapshot**. Live generation emits the *s
   "project":   { "name": "Klikor", "summary": "…", "analogy": "business",
                  "primaryLanguage": "javascript", "languages": ["javascript"], "surfaceCount": 4 },
 
-  "surfaces":  [ /* the "campus" — one per entry point */ ],
-  "book":      { "cover": { "title": "…", "blurb": "…", "mapId": "campus" },
+  "surfaces":  [ /* the business branches — one per deployable surface */ ],
+  "book":      { "cover": { "title": "…", "blurb": "…", "mapId": "business" },
                  "chapters": [ /* ordered Chapter[] */ ] },
 
   "citations": { "c1": { /* Citation */ } },   // normalized, referenced by id
-  "maps":      [ /* curated spatial floor-plans (campus + per-surface) */ ],
+  "maps":      [ /* curated spatial floor-plans (business + per-surface) */ ],
   "graph":     { "nodes": [ /* GraphNode[] */ ], "edges": [ /* GraphEdge[] */ ] }, // relationship + dependency
   "manifests": [ /* Manifest[] — incl. reconstructed ones */ ],
   "glossary":  [ /* GlossaryEntry[] */ ],
@@ -52,7 +52,7 @@ The finished `.tome` bundle is a JSON **snapshot**. Live generation emits the *s
 
 ---
 
-## Surface (the "campus")
+## Surface (a branch of the business)
 
 ```jsonc
 { "id": "backend", "name": "Backend", "role": "API + realtime server",
@@ -60,7 +60,7 @@ The finished `.tome` bundle is a JSON **snapshot**. Live generation emits the *s
   "entryPoints": [ { "file": "Klikor/backend/server.js", "symbol": null } ],
   "chapterIds": ["ch-00","ch-02","ch-04"] }
 ```
-Each surface = one building of the business. Inter-surface relationships live in `maps`/`graph` edges.
+Each surface = one branch of the business. Inter-surface relationships live in `maps`/`graph` edges.
 
 ## Chapter
 
@@ -109,13 +109,13 @@ Each surface = one building of the business. Inter-surface relationships live in
 
 Two different things, both fed by the structural pass:
 
-- **`maps`** — hand-curated *spatial* views (the campus map + optional per-surface). Few, meaningful nodes with positions. This is the floor-plan home screen.
+- **`maps`** — hand-curated *spatial* views (the business map + optional per-surface). Few, meaningful nodes with positions. This is the floor-plan home screen.
   ```jsonc
-  { "id": "campus", "title": "The Klikor business", "scope": "campus",
+  { "id": "business", "title": "The Klikor business", "scope": "business",
     "nodes": [ { "id":"bouncer","label":"The Bouncer","kind":"department","x":0,"y":-50,"w":220,"h":140,"color":"2","chapterId":"ch-04" } ],
     "edges": [ { "id":"e5","from":"bouncer","to":"orderdesk","label":"authorized","kind":"flow" } ] }
   ```
-  `node.kind ∈ building, department, entrypoint, store, supplier, records`. `chapterId` makes a node clickable → fly into the chapter.
+  `node.kind ∈ branch, department, entrypoint, store, supplier, records`. `chapterId` makes a node clickable → fly into the chapter.
 - **`graph`** — the *complete* relationship/dependency graph (can be large). Same data drives the Obsidian-style relationship view **and** the WebGL massive-dependency view — one dataset, two renderers.
   ```jsonc
   "graph": {

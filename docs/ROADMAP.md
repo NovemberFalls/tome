@@ -21,7 +21,7 @@ Two workstreams run in parallel: **Engine** (generates the Markdown vault + `.to
 - [ ] WASM tree-sitter parse → symbol + import/dependency graph.
 - [ ] Language + manifest detection; **reconstruct a missing manifest** (requirements.txt / package.json).
 - [ ] repomix-style flatten with token accounting.
-- [ ] Entry-point candidate detection, incl. multi-surface "campus".
+- [ ] Entry-point candidate detection, incl. multi-surface (multiple branches).
 
 ## Phase 3 — Engine: narration (LLM)
 - [ ] Flow-trace → chapter partition (dependency order).

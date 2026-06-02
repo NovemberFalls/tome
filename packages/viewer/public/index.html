@@ -49,12 +49,24 @@
         </div>
       </header>
 
-      <!-- ===== Left "Library" sidebar shelf ===== -->
+      <!-- ===== Left rail: book tree (shelf) ===== -->
+      <!--
+        TREE MODEL: #shelf is the container for the book tree. Each book is rendered
+        by library.ts as a .book[data-slug] node. layout.ts builds a collapse
+        toggle above it. The per-book TOC (chapter list) renders INSIDE each open
+        .book node at .book-toc — Tier 2 wires this in library.ts + renderToc.
+
+        layout.ts still relocates #narrate-bar and #toc into .side at runtime
+        (enhanceOnce). Under the new model #toc becomes a FALLBACK nav for
+        no-JS graceful degradation; the live tree path uses .book-toc instead.
+        Both paths share .toc-item / .toc-link / .is-active selectors so
+        layout.ts spy() works against whichever is present.
+      -->
       <aside class="side" id="side" aria-label="Library">
         <h2 class="side-title">Library</h2>
         <div class="openrow">
           <button id="open-folder-side" type="button" class="open-btn launcher-only">
-            <span class="open-ic" aria-hidden="true">📂</span>Open folder
+            <span class="open-ic" aria-hidden="true">&#128194;</span>Open folder
           </button>
           <button
             id="open-url-side"
@@ -63,18 +75,53 @@
             disabled
             title="GitHub intake isn't built yet (E10)"
           >
-            <span class="open-ic" aria-hidden="true">🔗</span>Repo URL
+            <span class="open-ic" aria-hidden="true">&#128279;</span>Repo URL
             <span class="soon">soon</span>
           </button>
         </div>
+
+        <!-- Book tree: library.ts renders .book[data-slug] nodes here.
+             Under the new tree model each open book auto-expands a .book-toc
+             list of .toc-item chapter rows inline. Other books stay collapsed. -->
         <div class="shelf" id="shelf" role="list" aria-label="Books on the shelf"></div>
+
+        <!-- Narrate control: layout.ts relocates #narrate-bar here at runtime,
+             between the shelf and the fallback TOC. -->
+        <div id="narrate-bar" class="narrate-bar" hidden></div>
+
+        <!-- Fallback TOC nav: layout.ts currently relocates this into the rail.
+             Under the new tree model the live path renders TOC inside .book-toc;
+             this nav remains for no-JS graceful degradation and as a transition
+             shim until Tier 2 fully removes the layout.ts relocation logic. -->
+        <nav id="toc" class="toc" aria-label="Table of contents"></nav>
+
         <div class="side-foot" id="side-foot">— shelf empty —</div>
       </aside>
 
-      <!-- ===== Reader (main pane) ===== -->
+      <!-- ===== Reader (main pane) — single centered reading column ===== -->
+      <!--
+        LAYOUT: .reader-content is now a single column (not a flex row).
+        .reading is centered with margin:0 auto and capped at --measure.
+        The right #sidepanel is GONE.
+
+        FLOOR-PLAN HOME: #floorplan is an in-flow section INSIDE #book, rendered
+        as the first child of the book column by render/book.ts (Tier 2 wires
+        renderFloorplan to write into it). It sits between the cover and the
+        first chapter, making it the book's home page that the user scrolls
+        past naturally. It is NOT a sticky sidebar element.
+
+        Placement rationale: putting #floorplan inside #book (rather than as a
+        sibling before it) means a single call to renderBookColumn can own the
+        entire reading flow. The cover anchor (#cover) and the floorplan anchor
+        (#floorplan) both live in #book's scroll flow. layout.ts sections()
+        watches #cover and .chapter — the floorplan section has neither class so
+        it is front-matter that scrolls past without being a spy target.
+      -->
       <main class="reader" id="reader">
-        <!-- Launcher-mode narration control bar (model · chapters cap · Narrate). -->
-        <div id="narrate-bar" class="narrate-bar" hidden></div>
+        <!-- Launcher-mode narration control bar (model · chapters cap · Narrate).
+             NOTE: layout.ts relocates #narrate-bar from .side into the rail; the
+             element above is the canonical DOM position. This comment stays for
+             orientation but the element is NOT duplicated here. -->
 
         <div id="error-banner" class="error-banner" role="alert" hidden></div>
 
@@ -88,6 +135,7 @@
         ></div>
 
         <div class="layout">
+          <!-- toc-toggle kept for mobile rail; controls #toc fallback nav. -->
           <button
             id="toc-toggle"
             type="button"
@@ -98,12 +146,8 @@
           >
             Contents
           </button>
-          <nav id="toc" class="toc" aria-label="Table of contents"></nav>
 
-          <!-- Two-up reader content: readable text (left) + a side panel that
-               fills the remaining width (right). The side panel holds the campus
-               floor-plan, an "In this chapter" outline, and a reserved Nodes slot
-               (the dependency graph lands there in a later task). -->
+          <!-- Single centered reading column. No right side panel. -->
           <div class="reader-content">
             <div class="reading">
               <section id="landing" class="landing" aria-label="Get started" hidden>
@@ -133,23 +177,20 @@
                 </div>
               </section>
 
+              <!--
+                #book is the chapter column. Tier 2's renderBookColumn writes:
+                  1. <section id="cover" class="cover"> — the book cover
+                  2. <section id="floorplan" class="floorplan"> — floor-plan home
+                     (floorplan.ts renders INTO this; it is created by renderBookColumn)
+                  3. <article class="chapter" data-chapter="..."> × N — chapters
+
+                #floorplan does NOT exist in static HTML — renderBookColumn
+                creates it. Tier 2 must ensure renderBookColumn inserts the
+                floorplan section (with id="floorplan") between cover and chapters.
+                See CONTRACT HANDOFF for the required element id.
+              -->
               <article id="book" class="book" hidden></article>
             </div>
-
-            <!-- Right side panel: sticky overview rail (fills remaining width). -->
-            <aside id="sidepanel" class="sidepanel" aria-label="Overview" hidden>
-              <section id="floorplan" class="floorplan panel-card" aria-label="Floor plan"></section>
-              <section id="chapter-outline" class="panel-card panel-outline" aria-label="In this chapter">
-                <h2 class="panel-title">In this chapter</h2>
-                <div id="chapter-outline-body" class="panel-outline-body"></div>
-              </section>
-              <section id="nodes-panel" class="panel-card panel-nodes" aria-label="Nodes">
-                <h2 class="panel-title">Nodes</h2>
-                <div class="panel-nodes-stub">
-                  Dependency graph lands here.
-                </div>
-              </section>
-            </aside>
           </div>
         </div>
 

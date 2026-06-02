@@ -13,7 +13,7 @@
  * has nothing to narrate when it holds no recognised source file or sums to zero
  * lines of code — e.g. a `.wrangler` dir of build-state blobs, or a folder of
  * only gitignored/binary files. We skip those before they are added to the book,
- * so they never reach the surface's `chapterIds`, the campus map, or the outline
+ * so they never reach the surface's `chapterIds`, the business map, or the outline
  * (all of which are derived from the maps this function returns). The opening
  * chapter — the surface's front door / entry point — is NEVER dropped, however
  * small, and `order` is assigned contiguously over the chapters we keep.
@@ -195,7 +195,7 @@ function buildOpeningChapter(
     proseBlock(
       chapterId,
       1,
-      `This building (**${surface.name}**) opens from ${where} — ` +
+      `This branch (**${surface.name}**) opens from ${where} — ` +
         `${fileCount} source file${fileCount === 1 ? "" : "s"}, ~${totalLoc} lines, ` +
         `primary language ${lang}. Structural scan complete; narration pending.`,
     ),

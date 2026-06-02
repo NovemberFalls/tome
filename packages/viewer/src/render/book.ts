@@ -1,13 +1,24 @@
 /**
- * book.ts — the cover, the chapter-nav TOC, and the chapter column.
+ * book.ts — cover, per-book chapter-list helper, and the full reading column.
  *
- * Chapters are ordered by `chapter.order`. The TOC shows the business title with
- * the technical title as a subtitle; links are real `<a href="#…">` for
- * keyboard nav. Degrades gracefully if optional sections are absent.
+ * Tier-2C contract:
+ *  - renderCover(bundle)                     → HTMLElement  (unchanged)
+ *  - renderChapterList(bundle, ol)           → void  (fills a <ol class="book-toc toc">)
+ *  - renderBookColumn(mount, bundle)         → void  (cover → #floorplan → chapters)
+ *
+ * renderToc and renderChapterOutline are intentionally removed — the old separate
+ * #toc nav and the right-panel outline are gone in Tier 1. Tier 2D must drop
+ * their imports/calls from main.ts.
+ *
+ * Chapters are ordered by `chapter.order`. Each chapter row shows the business
+ * title; the technical title appears as a secondary span only when it differs.
+ * Pending/generating chapters carry a status badge. Degrades gracefully if
+ * optional sections are absent.
  */
 import type { Chapter, TomeBundle } from "@tome/shared";
 import { clear, el } from "../dom.js";
 import { renderChapter, chapterAnchorId } from "./chapter.js";
+import { renderFloorplan } from "../floorplan.js";
 
 function orderedChapters(bundle: TomeBundle): Chapter[] {
   return [...bundle.book.chapters].sort((a, b) => a.order - b.order);
@@ -49,17 +60,25 @@ export function renderCover(bundle: TomeBundle): HTMLElement {
   return cover;
 }
 
-/** Render the TOC into an existing nav mount. */
-export function renderToc(mount: HTMLElement, bundle: TomeBundle): void {
-  clear(mount);
-  mount.append(el("div", { class: "toc-title" }, ["Contents"]));
-  const list = el("ol", { class: "toc-list" });
+/**
+ * Fill a given `<ol class="book-toc toc">` with the chapter list for a book.
+ *
+ * First row: the floor-plan home link.
+ * Subsequent rows: one `<li class="toc-item" data-chapter="<id>">` per chapter,
+ * ordered by `chapter.order`. Business title is primary; technical title appears
+ * as a secondary `.toc-technical` span only when it differs. Pending/generating
+ * chapters get a `.toc-badge badge-<status>` span.
+ *
+ * Called by library.ts when building the active book's tree node TOC.
+ */
+export function renderChapterList(bundle: TomeBundle, ol: HTMLElement): void {
+  clear(ol);
 
   const homeLi = el("li", { class: "toc-item toc-home" });
   homeLi.append(
     el("a", { href: "#floorplan", class: "toc-link" }, ["Floor plan (home)"]),
   );
-  list.append(homeLi);
+  ol.append(homeLi);
 
   for (const ch of orderedChapters(bundle)) {
     const li = el("li", { class: "toc-item", "data-chapter": ch.id });
@@ -69,46 +88,38 @@ export function renderToc(mount: HTMLElement, bundle: TomeBundle): void {
       a.append(el("span", { class: "toc-technical" }, [ch.title]));
     }
     if (ch.status !== "complete") {
-      a.append(el("span", { class: `toc-badge badge-${ch.status}` }, [ch.status]));
+      a.append(
+        el("span", { class: `toc-badge badge-${ch.status}` }, [ch.status]),
+      );
     }
     li.append(a);
-    list.append(li);
+    ol.append(li);
   }
-  mount.append(list);
 }
 
 /**
- * Render the side-panel "In this chapter" outline: a lightweight book overview
- * (every chapter's business title, in order) that lives in the sticky side
- * panel. Each row links to its chapter anchor and carries `data-chapter` so the
- * scroll-spy in layout.ts can mark the active row as the reader scrolls. Kept
- * deliberately compact — it's a quick-jump map, not a second TOC.
+ * Render the full reading flow into `mount` (#book):
+ *   1. Cover section
+ *   2. `<section id="floorplan" class="floorplan">` — floor-plan rendered inside it
+ *   3. Every chapter in order
+ *
+ * This is the SOLE entry point main.ts calls for reading content. The floor-plan
+ * is wired here (not called separately by main.ts) so the `#floorplan` anchor
+ * used by `.toc-home` is always present in the reading flow.
  */
-export function renderChapterOutline(mount: HTMLElement, bundle: TomeBundle): void {
-  clear(mount);
-  const list = el("ol", { class: "panel-outline-list" });
-  const chapters = orderedChapters(bundle);
-  if (chapters.length === 0) {
-    mount.append(
-      el("p", { class: "panel-outline-empty" }, ["No chapters yet."]),
-    );
-    return;
-  }
-  chapters.forEach((ch, i) => {
-    const li = el("li", { class: "panel-outline-item", "data-chapter": ch.id });
-    const a = el("a", { href: `#${chapterAnchorId(ch)}`, class: "panel-outline-link" });
-    a.append(el("span", { class: "panel-outline-num" }, [String(i + 1).padStart(2, "0")]));
-    a.append(el("span", { class: "panel-outline-label" }, [ch.businessTitle]));
-    li.append(a);
-    list.append(li);
-  });
-  mount.append(list);
-}
-
-/** Render the chapter column (cover + every chapter) into a mount. */
 export function renderBookColumn(mount: HTMLElement, bundle: TomeBundle): void {
   clear(mount);
+
+  // 1. Cover.
   mount.append(renderCover(bundle));
+
+  // 2. Floor-plan as an in-flow home page (the `#floorplan` anchor is the
+  //    target of `.toc-home` links and the deep-link hash).
+  const fpSection = el("section", { id: "floorplan", class: "floorplan" });
+  mount.append(fpSection);
+  renderFloorplan(fpSection, bundle);
+
+  // 3. Chapters in order.
   for (const ch of orderedChapters(bundle)) {
     mount.append(renderChapter(ch, bundle));
   }

@@ -24,15 +24,15 @@ import {
   type PickerPhase,
 } from "./folderPicker.js";
 import { setCitations } from "./citations.js";
-import { renderBookColumn, renderToc, renderChapterOutline } from "./render/book.js";
-import { renderFloorplan } from "./floorplan.js";
+import { renderBookColumn } from "./render/book.js";
 import { mountAltitudeSlider } from "./altitude.js";
 import { el } from "./dom.js";
 import { readSessionToken } from "./session.js";
 import { runLauncher } from "./launcher.js";
 import { applyTheme, loadSavedTheme, presetById, DEFAULT_THEME_ID } from "./themes.js";
-import { mountThemeSwitcher, reflectActiveTheme } from "./themeSwitcher.js";
+import { mountThemeSwitcher, reflectActiveTheme, onThemeChange } from "./themeSwitcher.js";
 import { enhanceOnce, enhanceAfterRender } from "./layout.js";
+import { reRenderAllDiagrams } from "./mermaid.js";
 
 function $(id: string): HTMLElement {
   const node = document.getElementById(id);
@@ -52,14 +52,10 @@ function clearError(): void {
   banner.textContent = "";
 }
 
-/** Show the landing / empty state (and hide the book + overview side panel). */
+/** Show the landing / empty state (book hidden). */
 function showLanding(): void {
   $("landing").hidden = false;
   $("book").hidden = true;
-  // The overview side panel (floor-plan + outline + nodes) only makes sense
-  // alongside a book, so it stays hidden on the landing screen.
-  const panel = document.getElementById("sidepanel");
-  if (panel) panel.hidden = true;
   setNowReading("Open a folder to begin");
 }
 
@@ -67,8 +63,6 @@ function showLanding(): void {
 function hideLanding(): void {
   $("landing").hidden = true;
   $("book").hidden = false;
-  const panel = document.getElementById("sidepanel");
-  if (panel) panel.hidden = false;
 }
 
 /** Update the topbar "now reading" label. */
@@ -95,9 +89,6 @@ function render(bundle: TomeBundle): void {
   setNowReading(`Reading <b>${escapeForStatus(bundle.book.cover.title)}</b>`);
 
   renderBookColumn($("book"), bundle);
-  renderToc($("toc"), bundle);
-  renderFloorplan($("floorplan"), bundle);
-  renderChapterOutline($("chapter-outline-body"), bundle);
 
   if (!sliderMounted) {
     mountAltitudeSlider($("altitude-mount"), "contributor");
@@ -280,6 +271,10 @@ async function boot(): Promise<void> {
   // The theme switcher in the topbar is ALWAYS available (both modes, every step).
   const switchMount = document.getElementById("theme-switch");
   if (switchMount) mountThemeSwitcher(switchMount);
+  // Re-render any on-screen Mermaid diagrams when the user switches theme.
+  // reRenderAllDiagrams is a no-op if Mermaid hasn't loaded yet (no diagrams
+  // were ever rendered), so this subscription is always safe to set up.
+  onThemeChange(() => { void reRenderAllDiagrams(); });
   // Build the single-rail chrome ONCE (toolbar + altitude relocation, pagenav,
   // tools slide-over, collapsible shelf, mobile burger). Must run before the
   // first render so the altitude mount is already relocated into the toolbar.

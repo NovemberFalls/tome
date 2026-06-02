@@ -76,7 +76,7 @@ Tome **owns the reading experience.** Obsidian "does a lot but needs a pile of p
 |---------|------------------------------|
 | **Live altitude slider** | Re-flow prose between exec/contributor/deep instantly. Obsidian can't without a custom plugin. |
 | **Inline code on citation hover** | Click `file:line` → real syntax-highlighted source slides in; never leave the book. |
-| **Interactive floor-plan home** | The "business map" as the landing screen — click a building, fly into the chapter. |
+| **Interactive floor-plan home** | The "business map" as the landing screen — click a branch or department, fly into the chapter. |
 | **Live-streaming generation** | Watch chapters materialize on the map as the model narrates — "glorious to watch." |
 | **Highlights + notes** | Reader annotations layered over the book; persisted locally (localStorage/IndexedDB on web, file on Tauri), exportable. |
 | **Relationship graph** | Obsidian-style node graph of how everything connects. |
@@ -85,7 +85,7 @@ Tome **owns the reading experience.** Obsidian "does a lot but needs a pile of p
 
 Performance budget: first paint instant (pre-rendered), interactions 60fps, large-graph rendering GPU-accelerated.
 
-## 7. Multi-surface codebases ("the campus")
+## 7. Multi-surface codebases (multiple branches)
 Real projects are monorepos with several entry points (Klikor alone: backend, Tauri desktop, Flutter mobile, licensing server). Tome models this as **a business with multiple branches**: each surface gets its own section + front door, and Tome draws the **supply lines** between them.
 
 ## 8. Open design questions

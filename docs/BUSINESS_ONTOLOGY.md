@@ -36,9 +36,11 @@ A recipe (cooking) is **linear and one-shot** — it snaps the moment the system
 | Closing time / locking up | Graceful shutdown / teardown |
 | "Stay open if a worker faints" | Crash resilience / error survival |
 | Renovations / closed for maintenance | Migrations / deploys / maintenance mode |
-| Multiple branches / locations | Multiple services or apps in a monorepo (the "campus") |
+| Multiple branches / locations | Multiple services or apps in a monorepo (each a "branch") |
 | Market conditions | Load, rate limits, upstream outages |
 | Training a new hire | (meta) the onboarding docs Tome itself produces |
+
+**Business hierarchy:** the whole program = the business; deployable services or apps = branches of that business; modules/packages = departments within a branch.
 
 ## Usage guidance for the narrator
 

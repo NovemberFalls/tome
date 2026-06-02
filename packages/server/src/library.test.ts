@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 import type { TomeBundle } from "@tome/shared";
+import { scan, type ModelClient } from "@tome/engine";
 import {
   slugify,
   isSafeSlug,
@@ -390,6 +391,129 @@ test("listBooks/setTags: a legacy meta WITHOUT tags loads as []", async () => {
     const updated = await setTags(slug, ["new"], deps);
     assert.deepEqual(updated!.tags, ["new"]);
   } finally {
+    await cleanup();
+  }
+});
+
+// ── Narrate → save → load (persisted-side invariant) ────────────────────────
+//
+// The engine test (narrate.test.ts) asserts that scanWithPlatform marks
+// chapters `status:"complete"` in the IN-MEMORY bundle. This test mirrors that
+// expectation on the PERSISTED side: after narrating and saving, loadBook must
+// return a bundle whose successfully-narrated chapters carry status:"complete".
+//
+// Specifically, this test exercises the path that handleNarrate in server.ts
+// follows: scan(path, { narrator }) → saveBook(bundle) → loadBook(slug).
+
+/**
+ * A ModelClient that narrates any chapter by producing one block that cites
+ * line 2 of the first file in the prompt. Works for any fixture because it
+ * reads the real line-2 text out of the rendered prompt so the citation verifies.
+ */
+class PipelineMockClient implements ModelClient {
+  calls = 0;
+  async complete(req: { system: string; prompt: string; model: string }) {
+    this.calls++;
+    const fileMatch = req.prompt.match(/=== FILE: (\S+) /);
+    const file = fileMatch?.[1] ?? "unknown.js";
+    // Find line "2  <text>" in the prompt (the narrate prompt renders files
+    // with 1-based line gutters as " N  <content>").
+    const lineMatch = req.prompt.match(/\n\s*2  (.*)/);
+    const line2 = lineMatch?.[1] ?? "export {};";
+    const reply = {
+      blocks: [
+        { type: "heading", level: "exec", text: "Narrated", depth: 1 },
+        { type: "prose", level: "exec", markdown: `Opens here [${file}:2](tome:cite/c1).` },
+        { type: "code", level: "deep", citationId: "c1", language: "js" },
+      ],
+      citations: [
+        {
+          id: "c1",
+          file,
+          startLine: 2,
+          endLine: 2,
+          snippet: line2,
+          language: "js",
+        },
+      ],
+    };
+    return { text: JSON.stringify(reply), usage: { inputTokens: 10, outputTokens: 5, costUsd: 0.001 } };
+  }
+}
+
+test("narrate→save→load: persisted bundle has status:complete for narrated chapters", async () => {
+  // Build a minimal two-file fixture so we get at least two chapters.
+  const projectDir = await mkdtemp(join(tmpdir(), "tome-lib-narrate-"));
+  const { deps, cleanup } = await freshDeps();
+  try {
+    await writeFile(
+      join(projectDir, "package.json"),
+      JSON.stringify({ name: "narrate-lib-test", version: "1.0.0", main: "src/index.js" }, null, 2),
+    );
+    await mkdir(join(projectDir, "src"), { recursive: true });
+    await writeFile(
+      join(projectDir, "src", "index.js"),
+      ["// entry", "export function start() {", "  return true;", "}"].join("\n") + "\n",
+    );
+
+    const mock = new PipelineMockClient();
+
+    // Mirror the exact call in handleNarrate (server.ts): scan with a narrator.
+    const bundle = await scan(projectDir, {
+      narrator: { client: mock, model: "opus", provider: "claude-cli" },
+    });
+
+    // The in-memory bundle should already be correct (engine test covers this).
+    // This test's concern is the PERSISTED side.
+    assert.ok(
+      bundle.book.chapters.some((c) => c.status === "complete"),
+      "at least one chapter complete in the in-memory bundle",
+    );
+
+    // Mirror the exact call in autoSave (server.ts).
+    const meta = await saveBook(bundle, { sourcePath: resolve(projectDir) }, deps);
+    assert.ok(meta.narrated, "BookMeta.narrated is true after narration");
+
+    // Mirror the exact call in handleLibraryBook GET (server.ts).
+    const loaded = await loadBook(meta.slug, deps);
+    assert.ok(loaded, "loadBook returns a bundle for the saved slug");
+
+    // THE INVARIANT: every successfully-narrated chapter must persist as complete.
+    // The viewer renders chapter.status !== "complete" as "Not yet written" on
+    // reopen — so a pending status in the persisted bundle IS the bug.
+    const narrated = loaded!.book.chapters.filter((c) => c.status === "complete");
+    const pending = loaded!.book.chapters.filter((c) => c.status !== "complete");
+
+    assert.ok(narrated.length >= 1, "at least one chapter persisted as complete");
+    assert.equal(
+      narrated.length,
+      mock.calls,
+      "every chapter the model narrated is persisted as complete (one call = one complete chapter)",
+    );
+    // A chapter that was NOT narrated (e.g. skipped by a cap) stays pending.
+    // If mock.calls === total chapters, all should be complete.
+    if (mock.calls === bundle.book.chapters.length) {
+      assert.equal(
+        pending.length,
+        0,
+        "all chapters complete when every chapter was narrated",
+      );
+    }
+
+    // The blocks in the persisted bundle are the narrated blocks, not the structural stubs.
+    for (const ch of narrated) {
+      assert.ok(ch.blocks.length > 0, `chapter ${ch.id}: has blocks after narration`);
+      // The "Narration pending" stub callout must be gone.
+      const hasPendingStub = ch.blocks.some(
+        (b) => b.type === "callout" && b.title === "Narration pending",
+      );
+      assert.ok(
+        !hasPendingStub,
+        `chapter ${ch.id}: structural "Narration pending" stub must be replaced by narrated blocks`,
+      );
+    }
+  } finally {
+    await rm(projectDir, { recursive: true, force: true });
     await cleanup();
   }
 });

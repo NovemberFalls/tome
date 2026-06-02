@@ -63,11 +63,21 @@ export interface EntryPoint {
   symbol?: string | null;
 }
 
-/** One "building" of the business — a single entry point / deployable surface. */
+/**
+ * Business pillar: the two high-level divisions every business has. Frontend
+ * surfaces face the customer (app, website, extension). Backend surfaces run
+ * the operations (service, API, integration). Every surface belongs to exactly
+ * one pillar; the classification is deterministic (no LLM).
+ */
+export type Pillar = "frontend" | "backend";
+
+/** One "branch" of the business — a single entry point / deployable surface. */
 export interface Surface {
   id: string;
   name: string;
   role?: string;
+  /** Which business division this surface belongs to. Optional for compat. */
+  pillar?: Pillar;
   path?: string;
   language?: string;
   entryPoints: EntryPoint[];
@@ -141,12 +151,20 @@ export interface Citation {
 }
 
 export type MapNodeKind =
-  | "building"
+  | "branch"
   | "department"
   | "entrypoint"
   | "store"
   | "supplier"
-  | "records";
+  | "records"
+  /**
+   * A top-level grouping node in the business overview map. Represents one of
+   * the two business divisions: "Frontend" or "Backend". Pillar nodes carry no
+   * `chapterId` or `mapId` of their own — they are structural headers only.
+   * Branch nodes (the surfaces) reference their pillar via the `pillar` field
+   * on `MapNode`; edge kind "contains" connects pillar→branch.
+   */
+  | "pillar";
 
 export interface MapNode {
   id: string;
@@ -159,9 +177,21 @@ export interface MapNode {
   color?: string;
   chapterId?: string;
   surfaceId?: string;
+  /**
+   * Links this node to a detail map (used by overview branch nodes to drill
+   * into their per-branch flow map). Optional — existing maps are unaffected.
+   */
+  mapId?: string;
+  /**
+   * Which business pillar this node belongs to. Set on `kind:"branch"` nodes
+   * in the overview map so the viewer can group/colour branches without
+   * traversing edges. Also set on `kind:"pillar"` nodes themselves (redundant
+   * but explicit). Optional for compat with existing bundles.
+   */
+  pillar?: Pillar;
 }
 
-export type MapEdgeKind = "flow" | "supply" | "depends";
+export type MapEdgeKind = "flow" | "supply" | "depends" | "contains";
 
 export interface MapEdge {
   id: string;
@@ -171,11 +201,11 @@ export interface MapEdge {
   kind?: MapEdgeKind;
 }
 
-/** A curated spatial floor-plan — the campus map or a per-surface view. */
+/** A curated spatial floor-plan — the business map or a per-surface view. */
 export interface FloorMap {
   id: string;
   title?: string;
-  scope?: "campus" | "surface";
+  scope?: "business" | "surface";
   surfaceId?: string;
   nodes: MapNode[];
   edges: MapEdge[];

@@ -3,13 +3,13 @@
  *
  * `scanWithPlatform(platform, opts)` runs every structural pass (NO LLM) over a
  * `Platform` adapter (Node or browser) and returns a schema-valid `TomeBundle`:
- * a book of HONEST `pending` chapter stubs plus the full campus map, dependency
+ * a book of HONEST `pending` chapter stubs plus the business map, dependency
  * graph, and manifests. NO `node:` imports — file access is via `platform.fs`,
  * and every analysis pass consumes the read-once `FileMap` rather than the fs.
  *
  * Pipeline:
  *   walk(→ fileMap) → languages → loc → imports(classify) → surfaces →
- *   manifests → graph → chapters(+citations) → campus map → assemble(+validate)
+ *   manifests → graph → chapters(+citations) → business map → assemble(+validate)
  */
 
 import type {
@@ -19,6 +19,7 @@ import type {
   SourceStamp,
   ProjectInfo,
   Chapter,
+  Block,
   Citation,
   ModelStamp,
 } from "@tome/shared";
@@ -46,7 +47,7 @@ import {
 } from "./manifest.js";
 import { buildGraph, type FileImports } from "./graph.js";
 import { buildChapters, type ChapterBuildResult } from "./chapters.js";
-import { buildCampusMap } from "./map.js";
+import { buildMapSet } from "./map.js";
 import { assembleBundle } from "./bundle.js";
 import {
   narrateChapter,
@@ -109,8 +110,10 @@ export type NarrateProgress =
   | {
       type: "chapter_done";
       chapterId: string;
-      blocks: number;
-      citations: number;
+      /** The narrated blocks for this chapter — the viewer uses these for live DOM updates. */
+      blocks: Block[];
+      /** The verified citations keyed by global id — the viewer merges these into the bundle. */
+      citations: Record<string, Citation>;
       droppedCitations: number;
       downgradedWhys: number;
       usage?: ModelUsage;
@@ -217,7 +220,7 @@ export async function scanWithPlatform(
     fileMap,
   );
 
-  // 5. Surfaces (campus) + file→surface assignment.
+  // 5. Surfaces (business branches) + file→surface assignment.
   emit({ phase: "entrypoints", filesSeen: files.length });
   const { surfaces: detected, fileSurface } = detectSurfaces(
     files,
@@ -270,13 +273,20 @@ export async function scanWithPlatform(
   // Structural pipeline complete (narration, if any, has finished).
   emit({ phase: "done", filesSeen: files.length });
 
-  // 9. Campus map.
-  const campusMap = buildCampusMap({
+  // 9. Map set (overview + per-branch flow maps).
+  // Build a file→chapterId map so the flow maps can aggregate import edges.
+  const fileChapter = buildFileChapterMap(
+    chapterResult.chapterFiles,
+    chapterResult.openingChapterId,
+  );
+  const maps = buildMapSet({
     surfaces: detected,
+    businessName: projectName,
     openingChapterId: chapterResult.openingChapterId,
     subsystemChapters: chapterResult.subsystemChapters,
     fileSurface,
     resolvedEdges,
+    fileChapter,
   });
 
   // 10. Project info + emitted surfaces (now wired to their chapter ids).
@@ -310,7 +320,7 @@ export async function scanWithPlatform(
     surfaces: emittedSurfaces,
     chapters: chapterResult.chapters,
     citations: chapterResult.citations,
-    maps: [campusMap],
+    maps,
     graph,
     manifests,
     model: modelStamp,
@@ -418,8 +428,8 @@ async function narrateAllChapters(input: NarrateAllInput): Promise<ModelStamp> {
       narrator.onProgress?.({
         type: "chapter_done",
         chapterId: chapter.id,
-        blocks: result.blocks.length,
-        citations: citeIds.length,
+        blocks: result.blocks,
+        citations: result.citations,
         droppedCitations: result.droppedCitations,
         downgradedWhys: result.downgradedWhys,
         usage: result.usage,
@@ -566,6 +576,32 @@ function toFileImportsList(map: ImportMap): FileImports[] {
   const out: FileImports[] = [];
   for (const [from, imports] of map) out.push({ from, imports });
   return out;
+}
+
+/**
+ * Build a file → chapterId map from the chapter build result. Every file that
+ * appears in a chapter's file list is mapped to that chapter's id. Used by the
+ * map builder to aggregate file-level import edges into inter-chapter edges.
+ */
+function buildFileChapterMap(
+  chapterFiles: Map<string, string[]>,
+  openingChapterId: Map<string, string>,
+): Map<string, string> {
+  const fileChapter = new Map<string, string>();
+  for (const [chapterId, files] of chapterFiles) {
+    for (const rel of files) {
+      fileChapter.set(rel, chapterId);
+    }
+  }
+  // openingChapterId entries are already in chapterFiles (the opening chapter
+  // lists its entry-point files there), but we re-check for completeness.
+  for (const chapterId of openingChapterId.values()) {
+    const files = chapterFiles.get(chapterId);
+    if (files) {
+      for (const rel of files) fileChapter.set(rel, chapterId);
+    }
+  }
+  return fileChapter;
 }
 
 /**

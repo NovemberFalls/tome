@@ -176,8 +176,8 @@ a{color:inherit;text-decoration:none}
 /* shelf — compact book switcher */
 .shelf{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px;
   border-bottom:var(--border-w) solid var(--line-soft);margin-bottom:6px}
-.shelf .book{display:flex;gap:11px;align-items:flex-start;padding:11px;border-radius:var(--radius-sm);
-  border:var(--border-w) solid transparent;cursor:pointer;transition:.16s;position:relative}
+.shelf .book{display:block;border-radius:var(--radius-sm);
+  border:var(--border-w) solid transparent;transition:.16s;position:relative}
 .shelf .book:hover{background:var(--surface-2);border-color:var(--line)}
 .shelf .book.active{background:var(--surface-2);border-color:var(--accent);box-shadow:var(--glow)}
 .shelf .spine{width:30px;height:42px;border-radius:3px;flex-shrink:0;position:relative;overflow:hidden;
@@ -217,13 +217,21 @@ body.shelf-collapsed #shelf{display:none}
   color:var(--ink-faint);padding:8px 10px}
 .toc-list{list-style:none}
 .toc-item{margin:1px 0}
+/* toc-link: flex column so business title stacks above technical subtitle.
+   min-width:0 on the link prevents flex-child overflow on narrow rails. */
 .toc-link{display:flex;flex-direction:column;gap:1px;padding:9px 11px;border-radius:var(--radius-sm);
-  border-left:2px solid transparent;transition:.14s;position:relative}
+  border-left:2px solid transparent;transition:.14s;position:relative;min-width:0;overflow:hidden}
 .toc-link:hover{background:var(--surface-2)}
 .toc-item.is-active>.toc-link{background:var(--accent-soft);border-left-color:var(--accent)}
-.toc-business{font-family:var(--font-display);font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.25}
+/* Business title: wrap to at most 2 lines, ellipsis on overflow.
+   -webkit-line-clamp is broadly supported and avoids mid-word clipping. */
+.toc-business{font-family:var(--font-display);font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.25;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  word-break:break-word}
 .toc-item.is-active .toc-business{color:var(--accent)}
-.toc-technical{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-faint)}
+/* Technical subtitle: single line, ellipsis. */
+.toc-technical{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-faint);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toc-badge{position:absolute;right:10px;top:9px;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--ink-faint);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
 .toc-livestate{display:none}
@@ -233,7 +241,13 @@ body.shelf-collapsed #shelf{display:none}
   font-size:10.5px;color:var(--ink-faint);font-family:var(--font-mono)}
 
 /* ---------- reader ---------- */
-.reader{grid-row:2;grid-column:2;overflow-y:auto;position:relative;scroll-behavior:smooth}
+/* display:flex + flex-direction:column turns .reader into a flex container so
+   that .layout (the content wrapper) can grow with flex:1 0 auto and push the
+   sticky .pagenav to the viewport bottom on short pages (landing, cover). On
+   long chapters overflow-y:auto kicks in and position:sticky;bottom:0 on
+   .pagenav keeps it pinned while scrolling. */
+.reader{grid-row:2;grid-column:2;overflow-y:auto;position:relative;scroll-behavior:smooth;
+  display:flex;flex-direction:column}
 .reader::-webkit-scrollbar{width:11px}.reader::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
 
 /* slim reading toolbar (altitude relocates here) */
@@ -260,57 +274,76 @@ body.shelf-collapsed #shelf{display:none}
 .altitude-readout{font-family:var(--font-mono);font-size:11px;color:var(--accent);white-space:nowrap;max-width:220px;
   overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- two-up reader content: reading text (left) + side panel (right) ----------
-   The reader's content area is a flex ROW. The reading column gets a readable
-   measure and sits LEFT (no auto-centering). The side panel takes the remaining
-   width and is sticky, so the campus map + outline stay visible while the prose
-   scrolls. Together they fill the reader — no empty centre/right gap. */
-.reader-content{display:flex;align-items:flex-start;gap:34px;padding:0 28px 0 28px}
+/* .layout is the in-flow content wrapper that is a direct flex child of
+   .reader. flex:1 0 auto makes it grow to fill available space so the
+   .pagenav (next sibling) is always pushed to the bottom of the reader
+   viewport on short pages. min-height:0 is not needed here because
+   flex-direction:column + overflow-y:auto on .reader already handles overflow. */
+.layout{flex:1 0 auto}
 
-/* the reading column — readable measure, LEFT-aligned (NOT centred) */
-.reading{flex:0 1 var(--measure);min-width:0;max-width:var(--measure);padding:0 0 160px}
+/* ---------- responsive reading column ----------
+   LAYOUT MODEL (wide-first, fluid):
+     .reader-content   — full-width container with viewport-scaled gutters.
+                         Gutters use clamp() so they breathe with the viewport
+                         instead of dumping all slack into dead fixed margins.
+     .reading          — fills 100% of reader-content; no fixed width cap here.
+   ALL BLOCKS — prose, headings, code, callouts, tables, diagrams, the
+     floor-plan, the cover — render at the container's full width. Prose used to
+     cap at a reading measure, but the asymmetry (narrow prose next to a
+     full-width callout) read as broken; per the owner, prose now matches the
+     wide blocks so the whole column reads at one consistent width. The single
+     gutter is the viewport-scaled padding on .reader-content. */
+.reader-content{padding-inline:clamp(20px,4vw,72px)}
 
-/* the right side panel — fills the remaining width, sticky, sensibly capped so
-   it never gets absurd on a 5K monitor. */
-.sidepanel{flex:1 1 0;min-width:0;max-width:2400px;position:sticky;top:64px;
-  align-self:flex-start;display:flex;flex-direction:column;gap:18px;
-  padding:24px 0 40px;max-height:calc(100vh - var(--topbar-h) - 24px);overflow-y:auto}
-.sidepanel[hidden]{display:none}
-.sidepanel::-webkit-scrollbar{width:9px}
-.sidepanel::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+/* reading column — full width of .reader-content; wide blocks use it all */
+.reading{width:100%;padding:0 0 160px}
 
-/* side-panel cards share a quiet bordered surface */
-.panel-card{border:var(--border-w) solid var(--line);border-radius:var(--radius);
-  background:var(--surface);padding:16px 18px}
-.panel-title{font-family:var(--font-ui);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--ink-faint);margin-bottom:12px}
+/* ---------- rail book-tree: folder-tree model ----------
+   Each .book[data-slug] node in #shelf is now a TREE NODE: a .book-head row
+   (spine + title + caret) that toggles an inline .book-toc chapter list.
+   .book.is-open reveals its .book-toc; .book:not(.is-open) hides it.
+   library.ts (Tier 2) sets .is-open on the active book and removes it from
+   others. The active chapter is highlighted via .toc-item.is-active on the
+   .toc-item rows inside .book-toc (same selectors layout.ts spy already uses).
 
-/* the floor-plan card (relocated here from the reading flow) */
-.sidepanel .floorplan{padding:16px 18px;border-bottom:none}
-.sidepanel .floorplan .floorplan-head{margin-bottom:14px}
-.sidepanel .floorplan .floorplan-title{font-size:18px}
-.sidepanel .floorplan .floorplan-hint{font-size:13px;margin-top:3px}
-.sidepanel .floorplan-svg{padding:10px}
+   Existing .shelf .book styles (border, background, hover, active) are KEPT
+   for the card-body treatment when the book is closed. When open, the card
+   expands to reveal its chapter list below the head row. */
 
-/* "In this chapter" outline — a compact quick-jump list */
-.panel-outline-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
-.panel-outline-item{margin:0}
-.panel-outline-link{display:flex;gap:10px;align-items:baseline;padding:7px 9px;border-radius:var(--radius-sm);
-  border-left:2px solid transparent;transition:.14s;text-decoration:none}
-.panel-outline-link:hover{background:var(--surface-2)}
-.panel-outline-item.is-active>.panel-outline-link{background:var(--accent-soft);border-left-color:var(--accent)}
-.panel-outline-num{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-faint);flex-shrink:0}
-.panel-outline-item.is-active .panel-outline-num{color:var(--accent)}
-.panel-outline-label{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--ink-soft);
-  line-height:1.3;overflow:hidden;text-overflow:ellipsis}
-.panel-outline-item.is-active .panel-outline-label{color:var(--accent)}
-.panel-outline-empty{font-family:var(--font-body);font-size:13px;color:var(--ink-faint);font-style:italic}
+/* book head row: spine + meta + disclosure caret — all in a flex row */
+.book-head{display:flex;align-items:flex-start;gap:11px;width:100%;
+  background:none;border:none;cursor:pointer;padding:11px;
+  border-radius:var(--radius-sm);text-align:left;color:inherit;
+  transition:.16s;position:relative}
+.book-head:hover{background:var(--surface-2)}
+.shelf .book.is-open>.book-head{background:var(--surface-2)}
 
-/* reserved "Nodes" slot — the dependency graph lands here in a later task */
-.panel-nodes{flex:0 0 auto}
-.panel-nodes-stub{min-height:120px;display:grid;place-items:center;text-align:center;
-  border:var(--border-w) dashed var(--line);border-radius:var(--radius-sm);
-  font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);padding:18px}
+/* disclosure caret — sits after the book-meta, before the delete button */
+.book-caret{display:inline-block;font-size:9px;color:var(--ink-faint);
+  flex-shrink:0;align-self:center;transition:transform .2s;margin-left:auto;
+  padding-right:4px}
+.shelf .book.is-open>.book-head .book-caret{transform:rotate(90deg);color:var(--accent)}
+
+/* chapter list inside an open book — hidden by default, revealed when .is-open.
+   list-style:none + padding/margin reset kills the raw "1. 2. 3." <ol> markers.
+   Left indent + a vertical guide line visually parents chapters under the book. */
+.book-toc{display:none;list-style:none;padding:0;margin:0;
+  border-top:var(--border-w) solid var(--line-soft)}
+.shelf .book.is-open>.book-toc{display:block}
+
+/* tree indentation: chapter rows are indented under the book head.
+   margin-left creates the indent offset from the left edge of the book card.
+   border-left draws the subtle vertical guide line that visually connects
+   chapters as children of their open book. */
+.book-toc .toc-item{margin:0 0 0 14px;padding-left:18px;border-left:2px solid var(--line-soft)}
+
+/* home link at the top of each book's chapter list */
+.toc-home>.toc-link{font-family:var(--font-ui);font-size:12px;color:var(--ink-soft);font-weight:600}
+
+/* ghost / back button for folder browser (Tier 2 adds the element) */
+.btn-ghost{padding:7px 12px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
+  background:none;color:var(--ink-soft);font-size:13px;font-weight:600;transition:.16s}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
 
 /* cover / front matter */
 .cover{padding:80px 0 56px;border-bottom:var(--border-w) solid var(--line);text-align:left}
@@ -338,14 +371,85 @@ body.shelf-collapsed #shelf{display:none}
 .fp-rect{fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;transition:.18s}
 .fp-clickable{cursor:pointer}
 .fp-clickable:hover .fp-rect,.fp-clickable:focus .fp-rect{stroke:var(--accent);fill:var(--surface-3);filter:drop-shadow(0 0 6px var(--accent))}
-.fp-kind-building .fp-rect{stroke:var(--accent)}
+/* Branch nodes: overview cards — accent outline */
+.fp-kind-branch .fp-rect{stroke:var(--accent)}
+/* Entrypoint nodes: prominent accent fill + stronger border — the flow's root */
+.fp-kind-entrypoint .fp-rect{fill:color-mix(in srgb,var(--accent) 18%,var(--surface-2));stroke:var(--accent);stroke-width:2.5}
+.fp-kind-entrypoint .fp-label-main{fill:var(--ink)}
+/* Kind tags: colour per kind */
+.fp-kind-entrypoint .fp-kind-tag{fill:var(--accent)}
+.fp-kind-branch .fp-kind-tag{fill:var(--accent-2)}
+.fp-kind-department .fp-kind-tag{fill:var(--ink-faint)}
+/* Labels — font-size is overridden inline per-tspan by the auto-fit logic;
+   these declarations set the baseline color and family. */
 .fp-label-main{fill:var(--ink);font-family:var(--font-display);font-weight:600;font-size:17px}
 .fp-label-sub{fill:var(--ink-soft);font-family:var(--font-mono);font-size:12px}
 .fp-kind-tag{fill:var(--ink-faint);font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+/* Edges */
 .fp-edge{stroke:var(--line)}
 .fp-edge-flow{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4;opacity:.5}
+/* depends edges: solid, slightly more visible than the baseline line token */
+.fp-edge-depends{stroke:var(--ink-faint);stroke-width:1.5}
+/* contains edges (pillar→branch): drawn subtly or skipped in favour of column
+   bands. Class provided for completeness; the JS currently skips rendering them. */
+.fp-edge-contains{stroke:var(--line-soft);stroke-width:1;opacity:.4}
 .fp-edge-label{fill:var(--ink-faint);font-family:var(--font-mono);font-size:10px}
 .fp-arrowhead{fill:var(--accent)}
+/* Back button: lives in .floorplan-head above the SVG */
+.fp-back-btn{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;
+  padding:6px 12px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
+  background:var(--bg);color:var(--accent);font-family:var(--font-mono);font-size:12px;
+  font-weight:600;cursor:pointer;transition:.16s}
+.fp-back-btn:hover{border-color:var(--accent);box-shadow:var(--glow)}
+
+/* ── Pillar column bands (overview map grouping regions) ─────────────────
+   Two subtle labeled background regions: "Frontend" column (left) and
+   "Backend" column (right). The band rect uses a very low-opacity fill to
+   hint at the grouping without overwhelming the node cards it contains.
+   Pillar header nodes (.fp-kind-pillar) render as prominent section labels
+   inside the band, NOT as interactive cards. ─────────────────────────── */
+
+/* Column band background rect */
+.fp-pillar-band{
+  fill:var(--surface-2);
+  stroke:var(--line);
+  stroke-width:1;
+  opacity:.55;
+}
+/* Differentiate the two pillars subtly with a tinted stroke */
+.fp-pillar-band-frontend{stroke:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.fp-pillar-band-backend{stroke:color-mix(in srgb,var(--accent-2) 40%,var(--line))}
+
+/* Pillar node rect: transparent fill — the band rect behind it IS the region;
+   the pillar rect just provides a visible header card at the top of the column. */
+.fp-kind-pillar .fp-rect{
+  fill:color-mix(in srgb,var(--accent) 10%,var(--surface));
+  stroke:var(--accent);
+  stroke-width:2;
+  rx:12;
+}
+.fp-kind-pillar.fp-kind-backend .fp-rect{
+  fill:color-mix(in srgb,var(--accent-2) 10%,var(--surface));
+  stroke:var(--accent-2);
+}
+
+/* Pillar label: large, bold section heading — the primary text in the header rect */
+.fp-pillar-label{dominant-baseline:auto}
+.fp-pillar-label-text{
+  fill:var(--accent);
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:20px;
+  letter-spacing:.01em;
+}
+
+/* Paper theme: pillar tints adjust to light background */
+[data-theme="paper"] .fp-pillar-band{fill:var(--surface-3);opacity:.45}
+[data-theme="paper"] .fp-pillar-label-text{fill:var(--accent)}
+/* CLI theme: keep the monospace aesthetic */
+[data-theme="cli"] .fp-pillar-band{fill:var(--surface-2);opacity:.6;rx:0}
+[data-theme="cli"] .fp-kind-pillar .fp-rect{rx:0}
+[data-theme="cli"] .fp-pillar-label-text{font-family:var(--font-mono);font-size:14px;letter-spacing:.08em}
 
 /* ---------- chapters ---------- */
 .chapter{padding:64px 0;border-bottom:var(--border-w) solid var(--line-soft)}
@@ -363,6 +467,10 @@ body.shelf-collapsed #shelf{display:none}
 .chapter-livestate{display:none}
 .chapter-empty{font-family:var(--font-body);font-size:16px;color:var(--ink-faint);font-style:italic}
 
+/* All chapter-body blocks render at the container's full width — prose, headings,
+   code, callouts, tables, diagrams. Prose previously capped at a reading measure,
+   but the owner wants body text to match the full-width callouts/code so the
+   column reads at one consistent width (no narrow-prose-beside-wide-callout). */
 .chapter-body{display:flex;flex-direction:column;gap:22px}
 .block-prose .md,.md{font-family:var(--font-body);font-size:18.5px;line-height:1.75;color:var(--ink-soft)}
 .md p{margin-bottom:14px}.md p:last-child{margin-bottom:0}
@@ -384,11 +492,24 @@ code.inline,.inline{font-family:var(--font-mono);font-size:.86em;background:var(
 .md-table th,.md-table td{border:var(--border-w) solid var(--line);padding:8px 11px;text-align:left}
 .md-table th{color:var(--ink-faint);text-transform:uppercase;font-size:12px;letter-spacing:.06em;background:var(--surface-2)}
 
-/* diagrams (deferred mermaid → fenced code fallback) */
-.block-diagram{border:var(--border-w) solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+/* diagrams — live Mermaid SVG with pre fallback */
+.block-diagram{border:var(--border-w) solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--surface);box-shadow:var(--shadow);width:100%}
 .diagram-label{padding:9px 14px;font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);
   background:var(--surface-2);border-bottom:var(--border-w) solid var(--line);text-transform:uppercase;letter-spacing:.1em}
-.diagram{margin:0;padding:14px;overflow-x:auto}
+/* SVG wrapper: centers the rendered SVG and ensures it fills container width */
+.diagram-svg-wrap{padding:20px;display:flex;justify-content:center;overflow-x:auto;background:var(--surface)}
+.diagram-svg-wrap:empty{display:none}
+.diagram-svg-wrap svg{max-width:100%;height:auto;display:block}
+/* Placeholder shown while Mermaid is loading asynchronously */
+.diagram-placeholder{padding:18px 20px;font-family:var(--font-mono);font-size:12px;
+  color:var(--ink-faint);font-style:italic;letter-spacing:.04em}
+/* Fallback: shown when source is empty or mermaid throws */
+.diagram-fallback{display:flex;flex-direction:column}
+.diagram-fallback-note{padding:8px 14px;font-family:var(--font-mono);font-size:10.5px;
+  color:var(--warn);background:var(--surface-2);border-bottom:var(--border-w) solid var(--line)}
+/* Shared pre/code used by both fallback path and the old stub */
+.diagram{margin:0;padding:14px;overflow-x:auto;background:var(--surface)}
 .diagram code{font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--code-pln);white-space:pre}
 .block-unknown pre{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);
   background:var(--surface-2);border:var(--border-w) solid var(--line);border-radius:var(--radius-sm);padding:12px;overflow-x:auto}
@@ -470,13 +591,33 @@ body[data-tier="contributor"] [data-level="deep"]{display:none}
    so it sits directly under the active book card (between the shelf and Contents).
    It is the PRIMARY home for "Narrate this book" — contextual to the on-screen
    book, NOT buried in the ⚙ Tools panel. It is shown only while a book is on
-   screen (the launcher toggles [hidden]). It lays out as a compact stacked card
-   to fit the rail width. */
+   screen (the launcher toggles [hidden]).
+
+   COLLAPSED BY DEFAULT: only the .nb-trigger row (compact button) is visible.
+   Clicking it sets [data-nb-open] on .narrate-bar-rail to reveal the full panel.
+   The live progress/heartbeat appears whenever a run is active, regardless of
+   collapsed/expanded state. */
 .narrate-bar{display:block}
 .narrate-bar[hidden]{display:none}
-.narrate-bar-rail{padding:12px 14px 14px;border-bottom:var(--border-w) solid var(--line-soft);
+.narrate-bar-rail{padding:8px 14px 10px;border-bottom:var(--border-w) solid var(--line-soft);
   margin-bottom:6px}
 .narrate-bar-inner{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+
+/* Collapsed trigger row: a small labelled button + optional stamp */
+.nb-trigger{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;
+  border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
+  background:var(--bg);color:var(--ink-soft);font-family:var(--font-ui);
+  font-size:12px;font-weight:600;transition:.16s;text-align:left;cursor:pointer}
+.nb-trigger:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+.nb-trigger-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nb-trigger-caret{font-size:9px;color:var(--ink-faint);transition:transform .2s;flex-shrink:0}
+[data-nb-open] .nb-trigger-caret{transform:rotate(90deg);color:var(--accent)}
+[data-nb-open] .nb-trigger{border-color:var(--accent);color:var(--accent)}
+
+/* The expandable body: hidden until the trigger is clicked */
+.nb-body{display:none;flex-direction:column;gap:10px;padding-top:10px}
+[data-nb-open] .nb-body{display:flex}
+
 .nb-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .nb-heading{font-family:var(--font-ui);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-faint)}
@@ -493,7 +634,8 @@ body[data-tier="contributor"] [data-level="deep"]{display:none}
 .nb-select:focus,.nb-input:focus{border-color:var(--accent);box-shadow:var(--glow)}
 .nb-input{width:64px}
 .nb-go{white-space:nowrap;width:100%;justify-content:center}
-.nb-live{display:flex;flex-direction:column;gap:2px;min-width:0}
+/* Live progress: always visible when active, even when the body is collapsed */
+.nb-live{display:flex;flex-direction:column;gap:2px;min-width:0;padding-top:4px}
 .nb-progress{font-family:var(--font-mono);font-size:11.5px;color:var(--accent);
   overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .nb-progress:empty,.nb-heartbeat:empty{display:none}
@@ -647,15 +789,8 @@ body:not(.launcher-mode) .launcher-only{display:none}
 @media (max-width:1240px){
   .read-toolbar{flex-wrap:wrap;row-gap:10px}
 }
-/* Below ~1200px the two-up layout is too cramped: STACK the side panel BELOW
-   the reading column (full width, no longer sticky) so the campus map / outline
-   / nodes still appear but nothing is squeezed. */
-@media (max-width:1200px){
-  .reader-content{flex-direction:column;gap:0}
-  .reading{flex:1 1 auto;max-width:var(--measure);width:100%;padding-bottom:36px}
-  .sidepanel{position:static;max-width:none;width:100%;max-height:none;overflow:visible;
-    flex:1 1 auto;padding:8px 0 120px;border-top:var(--border-w) solid var(--line-soft)}
-}
+/* Single-column layout: no side panel breakpoint needed.
+   The reading column is already centered at all widths via margin:0 auto. */
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
   .side{position:fixed;inset:var(--topbar-h) auto 0 0;width:var(--rail);z-index:70;

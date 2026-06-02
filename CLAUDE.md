@@ -28,7 +28,7 @@ Status: **Design / scaffold phase (started 2026-06-01).** The exterior (docs, li
 | Model | Quality = `f(model)`. **Recommend Opus 1M for the initial full-codebase passes.** Stamp model + quality tier into the vault + bundle. |
 | The "why" | Sourced from the code's **own comments + git history/commits/PRs**. **Never invented** — unknown is a valid answer. |
 | Language | **TypeScript / Node.** Unifies engine + viewer, `npx tome` zero-friction install, WASM tree-sitter (adaptable, no native build), strong async fan-out. |
-| Multi-surface | Real repos are monorepos with several entry points. Model each as a **branch/building** of the same business; draw inter-building supply lines. |
+| Multi-surface | Real repos are monorepos with several entry points. Model each as a **branch** of the same business; draw inter-branch supply lines. |
 
 Full rationale + pipeline: [`docs/DESIGN.md`](docs/DESIGN.md).
 
@@ -56,7 +56,7 @@ tome/
 ## The pipeline (what the engine will do)
 
 1. **Structural scan** (deterministic, no LLM) — file tree, languages, manifests, **dependency graph**, entry-point candidates. WASM tree-sitter. Respects `.gitignore`; skips `node_modules`, `target/`, `build/`, `dist/`, vendored dirs. **Can reconstruct a missing manifest** (e.g. `requirements.txt`/`package.json`) by resolving imports → packages.
-2. **Entry-point detection** — find the front door(s). May be plural ("campus").
+2. **Entry-point detection** — find the front door(s). May be plural (a multi-branch business).
 3. **Flow-trace & chapterize** — walk from each entry point; dependency order → chapter order.
 4. **Narration** (LLM) — per chapter: what / how / **why** + `file:line` citations. Parallel, streamed.
 5. **Synthesis** — cross-links, MOC, glossary, the Canvas/relationship graph, system outlines → emits **Markdown vault + `.tome` bundle**.

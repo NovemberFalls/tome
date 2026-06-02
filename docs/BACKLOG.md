@@ -32,8 +32,8 @@ Each story: `ID — title` · **AC** acceptance criteria · **Dep** dependencies
 | E1.4 | **Manifest reconstruction** from imports when none exists; `evidence` + `confidence` | ✅ | a folder with imports but no manifest yields a reconstructed `Manifest{existed:false}` | E1.5 |
 | E1.5 | Import extraction (heuristic, with a `Parser` seam for tree-sitter) → dep edges | ✅ | resolves relative + bare imports for JS/TS; bare → package name | E1.1 |
 | E1.6 | Dependency graph + metrics (`loc`, `fanIn`, `fanOut`) | ✅ | graph nodes/edges for this repo; metrics non-zero | E1.5 |
-| E1.7 | Entry-point + **surface (campus)** detection (bin, main, server bootstrap, framework) | ✅ | detects ≥1 surface; multi-entry repo → multiple surfaces | E1.5 |
-| E1.8 | Deterministic floor-plan `map` emission (campus + seeded positions) | ✅ | a valid `maps[]` whose nodes/edges pass referential checks | E1.7 |
+| E1.7 | Entry-point + **surface (branch)** detection (bin, main, server bootstrap, framework) | ✅ | detects ≥1 surface; multi-entry repo → multiple surfaces | E1.5 |
+| E1.8 | Deterministic floor-plan `map` emission (business + seeded positions) | ✅ | a valid `maps[]` whose nodes/edges pass referential checks | E1.7 |
 | E1.9 | Bundle assembler → schema-valid `.tome` (chapters = `pending` stubs from subsystems) | ✅ | output passes `validateBundle()` **and** `validate-bundle.mjs` | E1.2–E1.8 |
 | E1.10 | NDJSON stream emitter (`.tome.ndjson`); snapshot = fold of events | ✅ | stream folds to the same bundle | E1.9 |
 | E1.11 | CLI: `tome scan <path> [--out] [--ndjson]` | ✅ | `tome scan .` writes a valid bundle | E1.9 |
@@ -66,7 +66,7 @@ Each story: `ID — title` · **AC** acceptance criteria · **Dep** dependencies
 | E4.2 | Block renderers (heading/prose/mermaid/callout/code/table) | ✅ | every block type renders; inline `tome:cite` markers become chips | E4.1 |
 | E4.3 | **Live altitude slider** (filter blocks by `level`, instant) | ✅ | sliding exec↔deep shows/hides blocks with no reflow flicker | E4.2 |
 | E4.4 | **Inline code on citation hover** (snippet from `citations`) | ✅ | hovering a chip shows the real source slice | E4.2 |
-| E4.5 | **Interactive floor-plan home** (render `maps`; click node → chapter) | ✅ | campus map renders; nodes link to chapters | E4.1 |
+| E4.5 | **Interactive floor-plan home** (render `maps`; click node → chapter) | ✅ | business map renders; nodes link to chapters | E4.1 |
 | E4.6 | Self-contained / embeddable bundle; `tome serve` | 🟦 | single static dir opens with no server; serve helper | E4.1 |
 | E4.7 | **Live-streaming generation** (subscribe to `.tome.ndjson`, blocks pop in) | ⛔ next | map renders first, chapters appear as they land | E1.10 |
 
@@ -263,7 +263,7 @@ the CSS-variable set + font/layout choices) users can export, import, and trade.
 
 ### K. Reach — Competitive
 | E24 | CI integration — `tome-action`: run on PR, commit/PR the bundle, optional fail-on-stale (Swimm's moat) |
-| E25 | Cross-repo supply lines — multiple repos as campus buildings; inter-repo edges |
+| E25 | Cross-repo supply lines — multiple repos as branches of one business; inter-repo edges |
 | E26 | Analogy quality feedback — local thumbs up/down per chapter; refine ontology; no telemetry |
 
 ### L. Process

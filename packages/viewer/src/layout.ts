@@ -35,6 +35,8 @@ import {
   getShelfCollapsed,
   setShelfCollapsed,
 } from "./store.js";
+import { writeRoute, chapterSlug, saveScroll } from "./router.js";
+import { getActiveSlug } from "./library.js";
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document): T | null =>
   root.querySelector<T>(sel);
@@ -56,14 +58,18 @@ let scrim: HTMLElement | null = null;
 let mq: MediaQueryList | null = null;
 let curIdx = 0;
 let rafHandle = 0;
+/** Last chapter index seen during scroll-spy — used to throttle writeRoute calls. */
+let lastRouteIdx = -1;
+/** Debounce handle for saveScroll (scroll position) writes. */
+let scrollSaveHandle = 0;
 
 /* ── section helpers ───────────────────────────────────────────────────────── */
 
 function sections(): HTMLElement[] {
   if (!reader) return [];
-  // The floor-plan now lives in the sticky side panel (#sidepanel), OUT of the
-  // reading scroll flow, so it is no longer a scroll-spy target. Front matter in
-  // the flow is just the cover.
+  // The floor-plan is an in-flow section (#floorplan) INSIDE #book but it has
+  // neither #cover's id nor .chapter class, so it is not a scroll-spy target.
+  // Front matter in the spy flow is just the cover; chapters follow.
   return $$<HTMLElement>("#cover, .chapter", reader).filter(
     (s) => !s.hidden && s.offsetParent !== null,
   );
@@ -113,6 +119,7 @@ function spy(): void {
     if (prevBtn) prevBtn.disabled = true;
     if (nextBtn) nextBtn.disabled = true;
     curIdx = 0;
+    lastRouteIdx = -1;
     return;
   }
   const y = reader.scrollTop + 90;
@@ -122,11 +129,16 @@ function spy(): void {
   }
   curIdx = idx;
 
-  const total = reader.scrollHeight - reader.clientHeight;
-  const p = total > 0 ? Math.min(100, Math.round((reader.scrollTop / total) * 100)) : 0;
-  if (progBar) progBar.style.width = `${p}%`;
-
+  // Progress bar tracks progress WITHIN the current section (not whole-document).
   const cur = secs[idx];
+  const next = secs[idx + 1];
+  const secTop = cur.offsetTop;
+  const secHeight = next ? next.offsetTop - secTop : reader.scrollHeight - secTop;
+  const secProgress = secHeight > 0
+    ? Math.max(0, Math.min(100, Math.round(((reader.scrollTop - secTop + 90) / secHeight) * 100)))
+    : 0;
+  if (progBar) progBar.style.width = `${secProgress}%`;
+
   const chapterCount = reader ? $$(".chapter", reader).filter((c) => !(c as HTMLElement).hidden).length : 0;
   if (pct) {
     // Chapters are 1-indexed for the reader; cover/floorplan are front-matter.
@@ -141,11 +153,34 @@ function spy(): void {
   if (prevBtn) prevBtn.disabled = idx <= 0;
   if (nextBtn) nextBtn.disabled = idx >= secs.length - 1;
 
-  // sync the active TOC item AND the side-panel outline row
+  // Sync the active TOC item (`.book-toc` rows — `.panel-outline-item` is gone).
   const ch = cur.getAttribute("data-chapter");
-  $$(".toc-item, .panel-outline-item").forEach((li) =>
+  $$(".toc-item").forEach((li) =>
     li.classList.toggle("is-active", Boolean(ch) && li.getAttribute("data-chapter") === ch),
   );
+
+  // Routing hooks: only fire when the chapter index changes to avoid flooding
+  // replaceState on every scroll tick.
+  if (idx !== lastRouteIdx) {
+    lastRouteIdx = idx;
+    const activeSlug = getActiveSlug();
+    if (activeSlug) {
+      const chSlug = ch
+        ? chapterSlug(titleOf(cur))
+        : null;
+      writeRoute(activeSlug, chSlug, { replace: true });
+    }
+  }
+
+  // Debounced scroll position save (fires ~400ms after last scroll tick).
+  clearTimeout(scrollSaveHandle);
+  scrollSaveHandle = window.setTimeout(() => {
+    const activeSlug = getActiveSlug();
+    if (activeSlug && reader) {
+      const chSlug = ch ? chapterSlug(titleOf(cur)) : null;
+      saveScroll(activeSlug, chSlug, reader.scrollTop);
+    }
+  }, 400);
 }
 
 /** How many leading non-chapter sections (cover/floorplan) precede chapters. */
@@ -182,31 +217,61 @@ export function enhanceOnce(): void {
 
   reader = document.getElementById("reader");
 
-  /* 1. Relocate the Narrate control (#narrate-bar) and Contents (#toc) into the
-        rail. Order is: shelf → Narrate (contextual to the active book) → Contents.
-        The Narrate control is the PRIMARY home for "Narrate this book": it sits
-        directly under the shelf (the active book card) so the action is contextual
-        to what the reader is showing — not buried in the ⚙ Tools panel. */
+  /* 1. Remove the vestigial #toc nav (the TOC now lives inside `.book-toc` tree
+        nodes rendered by library.ts — the old standalone #toc nav is gone).
+        Relocate the Narrate control (#narrate-bar) into the rail, between the
+        shelf and the side foot. The Narrate control is the PRIMARY home for
+        "Narrate this book": it sits directly under the shelf (the active book
+        card) so the action is contextual to what the reader is showing. */
+  document.getElementById("toc")?.remove();
+
   const side = $(".side");
-  const toc = document.getElementById("toc");
   const foot = document.getElementById("side-foot");
   if (side) {
-    // ORDER MATTERS: move the Contents/TOC into the rail FIRST, so it is a child
-    // of `side` before we try to insert the Narrate bar *before* it. (Inserting
-    // before a non-child throws DOM NotFoundError, which killed boot.)
-    if (toc) {
-      if (foot) side.insertBefore(toc, foot);
-      else side.appendChild(toc);
-    }
     const nb = document.getElementById("narrate-bar");
     if (nb) {
       nb.classList.add("narrate-bar-rail");
-      // Now place the Narrate control between the shelf and the (relocated) TOC.
-      // The launcher fills it for the active book and toggles its [hidden].
-      if (toc) side.insertBefore(nb, toc);
-      else if (foot) side.insertBefore(nb, foot);
+      // Place the Narrate control between the shelf and the side foot.
+      if (foot) side.insertBefore(nb, foot);
       else side.appendChild(nb);
     }
+
+    /* Event delegation for ALL .toc-link clicks on the rail.
+       Bound ONCE here (order-proof: fires regardless of when library.ts
+       renders .book-toc nodes into the rail).
+       THE INVARIANT: e.preventDefault() stops any raw #ch-anchor-... hash
+       from ever reaching the address bar — only router.writeRoute writes the
+       URL hash, always in #/<book>/<chapter> format. */
+    side.addEventListener("click", (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLElement>(".toc-link");
+      if (!link) return;
+      e.preventDefault();
+
+      const li = link.closest<HTMLElement>(".toc-item");
+      if (!li) return;
+
+      if (li.classList.contains("toc-home")) {
+        // Home link: scroll reader to top and write cover route.
+        reader?.scrollTo({ top: 0, behavior: "smooth" });
+        const slug = getActiveSlug();
+        if (slug) writeRoute(slug, null, { replace: true });
+      } else {
+        const ch = li.getAttribute("data-chapter");
+        if (ch) {
+          goChapter(ch);
+          // Write a clean route immediately so a click that doesn't trigger
+          // the scroll-spy still yields #/<book>/<chapter> in the address bar.
+          const slug = getActiveSlug();
+          if (slug) {
+            const businessTitle =
+              li.querySelector<HTMLElement>(".toc-business")?.textContent?.trim() ?? "";
+            if (businessTitle) writeRoute(slug, chapterSlug(businessTitle), { replace: true });
+          }
+        }
+      }
+
+      closeMobile();
+    });
   }
 
   /* 2. Slim reading toolbar (breadcrumb + the relocated altitude mount). The
@@ -462,58 +527,51 @@ type Bindable = Element & { [BOUND]?: boolean };
 export function enhanceAfterRender(): void {
   if (!built) enhanceOnce();
   if (!reader) reader = document.getElementById("reader");
+  // Reset the route-throttle index so the first spy() after a book switch
+  // immediately fires a writeRoute for the new book's starting position.
+  lastRouteIdx = -1;
 
-  // TOC links → smooth-scroll (floor-plan home → top).
-  $$<HTMLAnchorElement>(".toc-link").forEach((a) => {
-    const el = a as unknown as Bindable;
-    if (el[BOUND]) return;
-    el[BOUND] = true;
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      const li = a.closest(".toc-item");
-      const ch = li?.getAttribute("data-chapter");
-      if (li?.classList.contains("toc-home")) {
-        reader?.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (ch) {
-        goChapter(ch);
-      }
-      closeMobile();
-    });
-  });
+  // TOC links are handled by event delegation bound once in enhanceOnce() on
+  // the .side rail — no per-element binding here. This avoids double-binding
+  // and makes the handler order-proof against library.ts rendering .book-toc
+  // nodes after enhanceAfterRender() runs in the same render cycle.
 
-  // Side-panel "In this chapter" outline rows → smooth-scroll to chapter. The
-  // links carry real #ch-anchor hrefs (Obsidian/no-JS friendly) but the reader
-  // is the scroll container, so we drive the scroll ourselves like the TOC.
-  $$<HTMLAnchorElement>(".panel-outline-link").forEach((a) => {
-    const el = a as unknown as Bindable;
-    if (el[BOUND]) return;
-    el[BOUND] = true;
-    a.addEventListener("click", (e) => {
-      const ch = a.closest(".panel-outline-item")?.getAttribute("data-chapter");
-      if (ch) {
-        e.preventDefault();
-        goChapter(ch);
-      }
-    });
-  });
-
-  // Floor-plan nodes → smooth-scroll to chapter. (floorplan.ts also wires its
-  // own scrollIntoView; binding here is harmless + keeps mobile-rail closing.)
-  $$<Element>(".fp-clickable").forEach((node) => {
-    const el = node as Bindable;
-    if (el[BOUND]) return;
-    el[BOUND] = true;
-    const ch = node.getAttribute("data-chapter");
-    if (!ch) return;
-    node.addEventListener("click", () => goChapter(ch));
-    node.addEventListener("keydown", (e) => {
-      const ke = e as KeyboardEvent;
-      if (ke.key === "Enter" || ke.key === " ") {
-        ke.preventDefault();
-        goChapter(ch);
-      }
-    });
-  });
+  // Floor-plan chapter navigation → delegated on #reader (stable ancestor).
+  // Matches .fp-clickable[data-chapter] ONLY — nodes with data-mapid (branch
+  // drill-in) are handled exclusively by floorplan.ts's own delegated listener
+  // on the mount, so they are intentionally excluded here.
+  // This delegation survives internal map-switches (floorplan.ts re-renders its
+  // SVG content inside #floorplan, but #reader never moves).
+  if (reader) {
+    const readerEl = reader as Bindable;
+    if (!readerEl[BOUND]) {
+      readerEl[BOUND] = true;
+      reader.addEventListener("click", (e) => {
+        const target = e.target as Element;
+        const node = target.closest<Element>(".fp-clickable[data-chapter]");
+        if (!node) return;
+        // Exclude branch nodes that carry data-mapid — those are handled by
+        // floorplan.ts. A node with both attributes should not exist per the
+        // contract, but guard anyway.
+        if (node.hasAttribute("data-mapid")) return;
+        const ch = node.getAttribute("data-chapter");
+        if (ch) goChapter(ch);
+      });
+      reader.addEventListener("keydown", (e) => {
+        const ke = e as KeyboardEvent;
+        if (ke.key !== "Enter" && ke.key !== " ") return;
+        const target = ke.target as Element;
+        const node = target.closest<Element>(".fp-clickable[data-chapter]");
+        if (!node) return;
+        if (node.hasAttribute("data-mapid")) return;
+        const ch = node.getAttribute("data-chapter");
+        if (ch) {
+          ke.preventDefault();
+          goChapter(ch);
+        }
+      });
+    }
+  }
 
   updateShelfCount();
   // Re-run scroll-spy so newly-rendered chapters are reflected immediately.

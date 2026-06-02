@@ -197,7 +197,7 @@ Use EXACTLY this fixed vocabulary, every time:
 | Closing time / locking up | Graceful shutdown / teardown |
 | "Stay open if a worker faints" | Crash resilience / error survival |
 | Renovations / closed for maintenance | Migrations / deploys / maintenance mode |
-| Multiple branches / locations | Multiple services or apps in a monorepo (the "campus") |
+| Multiple branches / locations | Multiple services or apps in a monorepo (each a "branch") |
 
 The analogy is an ISOMORPHISM, not decoration — never force it. When a mechanism
 is genuinely novel, explain it plainly first, THEN anchor it to the business.

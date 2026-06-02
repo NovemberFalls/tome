@@ -6,10 +6,11 @@
   "license": "MIT",
   "dependencies": {
     "@tome/shared": "*",
-    "@tome/engine": "*"
+    "@tome/engine": "*",
+    "mermaid": "^11.4.1"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "build": "tsc --noEmit -p tsconfig.json && esbuild src/main.ts --bundle --platform=browser --format=esm --outfile=public/app/main.js"
+    "build": "tsc --noEmit -p tsconfig.json && esbuild src/main.ts --bundle --platform=browser --format=esm --splitting --outdir=public/app --entry-names=[name]"
   }
 }

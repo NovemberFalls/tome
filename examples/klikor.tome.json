@@ -28,7 +28,7 @@
     "cover": {
       "title": "Klikor, the Business",
       "blurb": "Klikor's backend explained as a small service shop — two front doors, a three-tier bouncer, and a worker who presses the keys.",
-      "mapId": "campus"
+      "mapId": "business"
     },
     "chapters": [
       {
@@ -108,9 +108,9 @@
 
   "maps": [
     {
-      "id": "campus",
+      "id": "business",
       "title": "The Klikor business",
-      "scope": "campus",
+      "scope": "business",
       "nodes": [
         { "id": "staffdoor", "label": "Staff door\nHTTP :5000", "kind": "entrypoint", "x": -560, "y": -40, "w": 200, "h": 110, "chapterId": "ch-02" },
         { "id": "publicdoor", "label": "Public door\nHTTPS :5443", "kind": "entrypoint", "x": -560, "y": 200, "w": 200, "h": 110, "chapterId": "ch-02" },

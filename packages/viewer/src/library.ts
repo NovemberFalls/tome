@@ -3,17 +3,34 @@
  *
  * Unlike Obsidian's one-vault-at-a-time model, Tome keeps a persistent shelf of
  * every book you have built and lets you CYCLE between them on demand from the
- * left sidebar. The shelf is server-backed (launcher mode only):
+ * left rail. The shelf is server-backed (launcher mode only):
  *
  *   GET    /api/library          → { books: BookMeta[] }   (the shelf)
  *   GET    /api/library/<slug>   → TomeBundle              (load one, render it)
  *   DELETE /api/library/<slug>   → { deleted }             (remove one)
  *
- * Clicking a spine fetches that book's bundle and renders it through the
- * existing viewer path (cover · TOC · floor plan · chapters · altitude · cites)
- * — that's the cycle-on-demand goal. The active book is highlighted. A `saved`
- * SSE event (scan/narrate) refreshes the shelf and highlights the new/updated
- * book. Each card carries a Delete affordance.
+ * Tier-2C DOM contract: each book is a COLLAPSIBLE TREE NODE in the left rail.
+ *
+ *   <div class="book" data-slug="<slug>" role="listitem" aria-expanded="false">
+ *     <button class="book-head" type="button"
+ *             aria-controls="book-toc-<slug>" aria-expanded="false">
+ *       <div class="spine" aria-hidden="true"></div>
+ *       <div class="book-meta">…title / sub / badges…</div>
+ *       <span class="book-caret" aria-hidden="true">▸</span>
+ *     </button>
+ *     <ol class="book-toc toc" id="book-toc-<slug>" aria-label="Chapters">
+ *       …renderChapterList fills this for the active book…
+ *     </ol>
+ *     <button class="book-delete" type="button" aria-label="Delete …">✕</button>
+ *   </div>
+ *
+ * The active book has class `is-open` + `aria-expanded="true"` on both .book and
+ * .book-head, and its .book-toc is populated via renderChapterList.
+ * Clicking .book-head on an already-open book collapses it (toggle is-open)
+ * without re-fetching. Clicking it on a different book opens that book.
+ *
+ * Active-chapter highlight (.toc-item.is-active) is managed by the Tier-2D
+ * scroll-spy — this module does NOT touch it.
  *
  * STATIC mode (no session token) has no library API, so the shelf is hidden and
  * a "launcher only" note is shown instead.
@@ -21,6 +38,7 @@
 import type { TomeBundle } from "@tome/shared";
 import { apiFetch, ApiError } from "./session.js";
 import { clear, el } from "./dom.js";
+import { renderChapterList } from "./render/book.js";
 
 /** The lightweight shelf card the server lists (mirrors server `BookMeta`). */
 export interface BookMeta {
@@ -66,6 +84,8 @@ interface LibraryState {
   foot: HTMLElement;
   books: BookMeta[];
   activeSlug: string | null;
+  /** The full bundle for the currently active book (needed to render its TOC). */
+  activeBundle: TomeBundle | null;
 }
 
 let state: LibraryState | null = null;
@@ -80,7 +100,7 @@ export async function initLibrary(
   foot: HTMLElement,
   deps: LibraryDeps,
 ): Promise<void> {
-  state = { deps, shelf, foot, books: [], activeSlug: null };
+  state = { deps, shelf, foot, books: [], activeSlug: null, activeBundle: null };
   await refreshLibrary();
 }
 
@@ -149,7 +169,11 @@ async function openBook(slug: string): Promise<void> {
       `/api/library/${encodeURIComponent(slug)}`,
       state.deps.token,
     );
+    // Store as the active bundle so renderShelf can populate this book's TOC.
+    state.activeBundle = bundle;
     state.deps.render(bundle);
+    // Re-render now that we have the bundle so the TOC is populated.
+    renderShelf();
     // Bind the rail Narrate control to the book now on screen so "Narrate this
     // book" targets its sourcePath (cycle-on-demand → narrate-on-demand).
     const meta = state.books.find((b) => b.slug === slug);
@@ -160,6 +184,18 @@ async function openBook(slug: string): Promise<void> {
   }
 }
 
+/**
+ * Open a book by slug (for deep-link restore). Returns false if the slug is not
+ * on the shelf. Tier 2D calls this on boot when a book slug is in the URL hash.
+ */
+export async function openBookBySlug(slug: string): Promise<boolean> {
+  if (!state) return false;
+  const found = state.books.some((b) => b.slug === slug);
+  if (!found) return false;
+  await openBook(slug);
+  return true;
+}
+
 async function removeBook(slug: string): Promise<void> {
   if (!state) return;
   try {
@@ -167,12 +203,15 @@ async function removeBook(slug: string): Promise<void> {
       method: "DELETE",
     });
     // If the book we just deleted was the one on screen, the reader is now showing
-    // stale content with nothing backing it. Clear the active slug and ask the
-    // caller to reset the reader to landing — otherwise the user is "locked" on a
-    // cover/floor-plan/chapters for a book that no longer exists. Deleting a
+    // stale content with nothing backing it. Clear the active slug + bundle and ask
+    // the caller to reset the reader to landing — otherwise the user is "locked" on
+    // a cover/floor-plan/chapters for a book that no longer exists. Deleting a
     // NON-active book only removes its card (handled by the refresh below).
     const wasActive = state.activeSlug === slug;
-    if (wasActive) state.activeSlug = null;
+    if (wasActive) {
+      state.activeSlug = null;
+      state.activeBundle = null;
+    }
     await refreshLibrary();
     if (wasActive) state.deps.onActiveCleared?.();
   } catch (err) {
@@ -195,7 +234,8 @@ function renderShelf(): void {
     );
   } else {
     for (const book of books) {
-      shelf.append(bookCard(book, book.slug === activeSlug));
+      const isActive = book.slug === activeSlug;
+      shelf.append(bookCard(book, isActive, isActive ? state.activeBundle : null));
     }
   }
 
@@ -206,18 +246,40 @@ function renderShelf(): void {
       : `${books.length} book${books.length === 1 ? "" : "s"} · ${total} chapter${total === 1 ? "" : "s"}`;
 }
 
-function bookCard(book: BookMeta, active: boolean): HTMLElement {
-  const card = el("div", {
-    class: `book${active ? " active" : ""}`,
-    role: "button",
-    tabindex: "0",
+/**
+ * Build a `.book` tree node per the Tier-1 DOM contract.
+ *
+ * Active books: `is-open` + `aria-expanded="true"` on `.book` and `.book-head`;
+ *   `.book-toc` populated via renderChapterList (requires the full bundle).
+ * Collapsed books: no `is-open`; `.book-toc` is empty (CSS hides it anyway).
+ *
+ * `.book-head` click behaviour:
+ *   - Different book → openBook(slug)  (fetch + render + becomes active+open)
+ *   - Same active book → toggle is-open (collapse/expand without re-fetching)
+ * `.book-delete` click → removeBook(slug) (stopPropagation so it doesn't open)
+ */
+function bookCard(
+  book: BookMeta,
+  active: boolean,
+  bundle: TomeBundle | null,
+): HTMLElement {
+  const isOpen = active && bundle !== null;
+  const node = el("div", {
+    class: `book${isOpen ? " is-open" : ""}`,
+    role: "listitem",
     "data-slug": book.slug,
-    "aria-pressed": String(active),
-    "aria-label": `Open ${book.title}${active ? " (current)" : ""}`,
+    "aria-expanded": String(isOpen),
   });
 
-  // Spine: a gradient bar (codex). The accent gradient comes from tokens.
-  card.append(el("div", { class: "spine", "aria-hidden": "true" }));
+  // ── .book-head: the clickable spine/meta/caret row ──────────────────────
+  const head = el("button", {
+    type: "button",
+    class: "book-head",
+    "aria-controls": `book-toc-${book.slug}`,
+    "aria-expanded": String(isOpen),
+  });
+
+  head.append(el("div", { class: "spine", "aria-hidden": "true" }));
 
   const meta = el("div", { class: "book-meta" });
   meta.append(el("div", { class: "book-title" }, [book.title]));
@@ -235,34 +297,56 @@ function bookCard(book: BookMeta, active: boolean): HTMLElement {
       : el("span", { class: "book-badge badge-structural" }, ["structural"]),
   );
   meta.append(badges);
-  card.append(meta);
+  head.append(meta);
 
-  // Delete affordance — a small trash button that doesn't trigger open.
-  const del = el(
-    "button",
-    {
-      type: "button",
-      class: "book-delete",
-      "aria-label": `Delete ${book.title}`,
-      title: "Delete this book",
-    },
-    ["✕"],
-  );
+  head.append(el("span", { class: "book-caret", "aria-hidden": "true" }, ["▸"]));
+
+  // ── .book-toc: the chapter list (only populated for the active book) ────
+  const tocOl = el("ol", {
+    class: "book-toc toc",
+    id: `book-toc-${book.slug}`,
+    "aria-label": "Chapters",
+  });
+  if (active && bundle !== null) {
+    renderChapterList(bundle, tocOl);
+  }
+
+  // ── .book-delete: removes the book from the shelf ───────────────────────
+  const del = el("button", {
+    type: "button",
+    class: "book-delete",
+    "aria-label": `Delete ${book.title}`,
+    title: "Delete this book",
+  }, ["✕"]);
+
   del.addEventListener("click", (e) => {
     e.stopPropagation();
     void removeBook(book.slug);
   });
-  card.append(del);
 
-  // Click / keyboard to open (cycle-on-demand).
-  card.addEventListener("click", () => void openBook(book.slug));
-  card.addEventListener("keydown", (e) => {
+  node.append(head, tocOl, del);
+
+  // ── Click / keyboard on .book-head ─────────────────────────────────────
+  const onHeadActivate = (): void => {
+    if (!state) return;
+    if (state.activeSlug === book.slug) {
+      // Toggle collapse/expand without re-fetching.
+      const nowOpen = node.classList.toggle("is-open");
+      node.setAttribute("aria-expanded", String(nowOpen));
+      head.setAttribute("aria-expanded", String(nowOpen));
+    } else {
+      void openBook(book.slug);
+    }
+  };
+
+  head.addEventListener("click", onHeadActivate);
+  head.addEventListener("keydown", (e) => {
     const ke = e as KeyboardEvent;
     if (ke.key === "Enter" || ke.key === " ") {
       ke.preventDefault();
-      void openBook(book.slug);
+      onHeadActivate();
     }
   });
 
-  return card;
+  return node;
 }

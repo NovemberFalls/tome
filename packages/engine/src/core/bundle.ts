@@ -46,7 +46,10 @@ const GENERATOR_VERSION = "0.1.0";
 
 export function assembleBundle(input: AssembleInput): TomeBundle {
   const coverTitle = `${input.project.name}, the Business`;
-  const campusMapId = input.maps.find((m) => m.id === "campus")?.id;
+  // For single-surface repos there is no "business" overview; the cover's
+  // default map is the first available map (the branch flow map).
+  const businessMapId =
+    input.maps.find((m) => m.id === "business")?.id ?? input.maps[0]?.id;
 
   const bundle: TomeBundle = {
     schemaVersion: "1.0",
@@ -68,10 +71,10 @@ export function assembleBundle(input: AssembleInput): TomeBundle {
         title: coverTitle,
         blurb:
           `Structural scan of ${input.project.name} — ` +
-          `${input.surfaces.length} building${input.surfaces.length === 1 ? "" : "s"}, ` +
+          `${input.surfaces.length} branch${input.surfaces.length === 1 ? "" : "es"}, ` +
           `${input.chapters.length} chapter stub${input.chapters.length === 1 ? "" : "s"}. ` +
           `Narration pending (run Tome with a model).`,
-        mapId: campusMapId,
+        mapId: businessMapId,
       },
       chapters: input.chapters,
     },
@@ -90,7 +93,7 @@ export function assembleBundle(input: AssembleInput): TomeBundle {
 
 /** Build a flat-ish outline tree: one node per chapter, in order. */
 function buildOutline(chapters: Chapter[]): OutlineNode[] {
-  // Group by surface so the outline mirrors the campus → buildings → chapters.
+  // Group by surface so the outline mirrors the business → branches → chapters.
   const bySurface = new Map<string | undefined, Chapter[]>();
   for (const ch of chapters) {
     const arr = bySurface.get(ch.surfaceId) ?? [];
@@ -101,7 +104,7 @@ function buildOutline(chapters: Chapter[]): OutlineNode[] {
   const out: OutlineNode[] = [];
   for (const [, chs] of bySurface) {
     const sorted = chs.slice().sort((a, b) => a.order - b.order);
-    // The first chapter (opening) heads the building; the rest are children.
+    // The first chapter (opening) heads the branch; the rest are children.
     const [head, ...rest] = sorted;
     if (!head) continue;
     out.push({

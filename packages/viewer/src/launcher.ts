@@ -31,9 +31,10 @@ import { mountFolderBrowser } from "./folderBrowser.js";
 import { pickFolderNative } from "./nativePicker.js";
 import { startScan, startNarrate, type NarrateParams } from "./narrateController.js";
 import { setChapterState } from "./live.js";
-import { setLastFolder, getModel, setModel } from "./store.js";
-import { initLibrary, onBookSaved, bookCount, type BookMeta } from "./library.js";
+import { setLastFolder, getModel, setModel, getAuthMode, getByokKey } from "./store.js";
+import { initLibrary, onBookSaved, bookCount, openBookBySlug, type BookMeta } from "./library.js";
 import { enhanceAfterRender } from "./layout.js";
+import { readRoute, writeRoute, onRouteChange, chapterSlug, loadScroll } from "./router.js";
 
 export interface LauncherDeps {
   /** Render a full bundle through the existing viewer path. */
@@ -81,7 +82,29 @@ export async function runLauncher(token: string, deps: LauncherDeps): Promise<vo
   let activeBook: ActiveBook | null = null;
 
   // ── Step 2: auth gate ──────────────────────────────────────────────────
+  //
+  // Resume-aware fast-path: if auth is already persisted (BYOK key stored), we
+  // skip the overlay entirely and return immediately. For subscription mode we
+  // still need to call mountAuthGate because it must check /api/auth live — but
+  // the gate resolves quickly and only shows blocking UI when the user isn't authed.
   async function authStep(): Promise<AuthContext> {
+    // BYOK fast-path: key already in storage → skip the overlay completely.
+    const savedMode = getAuthMode();
+    if (savedMode === "byok") {
+      const key = getByokKey();
+      if (key) {
+        const ctx: AuthContext = { mode: "byok", byokKey: key };
+        renderTopbarAuth(mounts.topbarAuth, ctx, () => {
+          scanEs?.close();
+          narrateEs?.close();
+        });
+        return ctx;
+      }
+    }
+    // Subscription (or no persisted mode): show the auth gate.
+    // For a returning subscription user `mountAuthGate` calls /api/auth and
+    // resolves immediately with no blocking UI (just renders a "Connected" banner
+    // inside the overlay, then the caller hides it in hideOverlay).
     showOverlay(mounts.overlay);
     const { ctx, onLogout } = await mountAuthGate(mounts.overlay, token);
     // Persist a compact connected banner + Logout in the topbar.
@@ -133,7 +156,10 @@ export async function runLauncher(token: string, deps: LauncherDeps): Promise<vo
       // the native dialog can't appear on this host, or opens behind the window.
       const browseManually = (): void => {
         if (settled) return;
-        mountFolderBrowser(mounts.overlay, token, { onScan: (path) => settle(path) });
+        mountFolderBrowser(mounts.overlay, token, {
+          onScan: (path) => settle(path),
+          onCancel: () => settle(null),
+        });
       };
       renderNativePickWait(mounts.overlay, browseManually);
       void pickFolderNative(token).then((res) => {
@@ -232,7 +258,14 @@ export async function runLauncher(token: string, deps: LauncherDeps): Promise<vo
 
   async function boot(): Promise<void> {
     authCtx = await authStep();
-    await themeStep();
+
+    // Resume-aware: skip the theme picker if a theme is already persisted.
+    // A returning user with a saved theme lands straight on their library.
+    // A first-run user (no saved theme) still gets the full picker flow.
+    if (!loadSavedTheme()) {
+      await themeStep();
+    }
+
     hideOverlay(mounts.overlay);
     // The shelf is the headline feature: bring it up the moment we're authed +
     // themed, so it's present the WHOLE time and the user can cycle between books.
@@ -258,14 +291,46 @@ export async function runLauncher(token: string, deps: LauncherDeps): Promise<vo
           },
           authCtx,
         );
+        // Update the URL so the browser's address bar reflects the open book.
+        if (meta.slug) writeRoute(meta.slug, null);
       },
       // The active book was deleted → the reader is showing stale content with
       // nothing backing it. Reset to the landing/empty state so the user always
       // has an obvious next step (never a locked stale view).
       onActiveCleared: () => {
         resetReaderToLanding();
+        writeRoute(null, null);
       },
     });
+
+    // ── Deep-link restore ────────────────────────────────────────────────────
+    // Check if the URL hash encodes a book (and optional chapter) from a prior
+    // session. Try to open it before falling through to the normal shelf logic.
+    const initialRoute = readRoute();
+    if (initialRoute.book) {
+      const opened = await openBookBySlug(initialRoute.book);
+      if (opened) {
+        // The book is now rendered. If the route also names a chapter, scroll to it.
+        if (initialRoute.chapter && activeBundle) {
+          scrollToRouteChapter(initialRoute.chapter, initialRoute.book);
+        } else if (activeBundle && initialRoute.book) {
+          // No chapter — restore the last scroll position for the book's cover.
+          const savedScroll = loadScroll(initialRoute.book, null);
+          if (savedScroll !== null) {
+            const reader = document.getElementById("reader");
+            if (reader) reader.scrollTop = savedScroll;
+          }
+        }
+        // Register Back/Forward handler and exit boot.
+        registerRouteChange();
+        return;
+      }
+      // Slug not found on shelf → fall through to normal empty/shelf logic.
+    }
+
+    // Register Back/Forward listener regardless of how we land.
+    registerRouteChange();
+
     // Land on the shelf. If books already exist, show the landing prompt and let
     // the user click a spine (cycle-on-demand) or "Open folder" — the shelf stays
     // present the whole time. On a truly empty shelf (first run), jump straight
@@ -278,6 +343,56 @@ export async function runLauncher(token: string, deps: LauncherDeps): Promise<vo
       clearActiveBook();
       deps.clearError();
       showLandingPrompt();
+    }
+  }
+
+  /**
+   * Register the popstate/hashchange listener so browser Back/Forward correctly
+   * re-opens the book and chapter the user navigated away from.
+   * Only acts on genuine popState events (not our own writeRoute calls).
+   */
+  function registerRouteChange(): void {
+    onRouteChange(async (route, { popState }) => {
+      if (!popState) return; // ignore our own writeRoute calls
+      if (!route.book) {
+        showLandingPrompt();
+        clearActiveBook();
+        return;
+      }
+      const opened = await openBookBySlug(route.book);
+      if (!opened) return; // stale slug — do nothing
+      if (route.chapter && activeBundle) {
+        scrollToRouteChapter(route.chapter, route.book);
+      }
+    });
+  }
+
+  /**
+   * Scroll the reader to the chapter identified by `chapterSlugStr`.
+   * Matches by chapterSlug(ch.businessTitle) first, then falls back to ch.id.
+   * Also restores the persisted scroll position for that chapter if available.
+   */
+  function scrollToRouteChapter(chapterSlugStr: string, bookSlug: string): void {
+    if (!activeBundle) return;
+    const reader = document.getElementById("reader");
+    if (!reader) return;
+
+    const chapter = activeBundle.book.chapters.find(
+      (ch) => chapterSlug(ch.businessTitle) === chapterSlugStr || ch.id === chapterSlugStr,
+    );
+    if (!chapter) return;
+
+    // Try to restore persisted scroll position first.
+    const saved = loadScroll(bookSlug, chapterSlugStr);
+    if (saved !== null) {
+      reader.scrollTop = saved;
+      return;
+    }
+
+    // Fall back to scrolling to the chapter anchor.
+    const anchor = document.getElementById(`ch-anchor-${chapter.id}`);
+    if (anchor) {
+      reader.scrollTo({ top: (anchor as HTMLElement).offsetTop - 70, behavior: "smooth" });
     }
   }
 
@@ -302,10 +417,10 @@ export async function runLauncher(token: string, deps: LauncherDeps): Promise<vo
   async function runOnce(ctx: AuthContext): Promise<void> {
     const path = await folderStep();
     if (path === null) {
-      // The user dismissed the native dialog — do nothing, just return to where
-      // they were (the shelf/landing if books exist, else the empty overlay is
-      // hidden and the landing prompt is shown). No book is on screen, so keep
-      // the rail Narrate control hidden.
+      // The user cancelled the folder picker (or pressed "Back to library") —
+      // return to wherever they were. If the shelf has books, show the landing
+      // prompt so they can click one. If the shelf is truly empty, also show
+      // the landing hero so there's an obvious "Choose a folder" to retry.
       hideOverlay(mounts.overlay);
       clearActiveBook();
       deps.clearError();
@@ -317,6 +432,9 @@ export async function runLauncher(token: string, deps: LauncherDeps): Promise<vo
       // The freshly scanned book is now on screen (structural, not yet narrated)
       // and on the shelf. Bind the rail Narrate control to it.
       setActiveBook({ path, bundle, narrated: false }, ctx);
+      // Write the route for the freshly scanned book. The slug is set by the
+      // server via the `saved` SSE event (onBookSaved) but we write what we
+      // know here; the scroll-spy will refine it once the book renders.
     } catch {
       // scanStep already surfaced the error; reopen the folder picker.
       await runOnce(ctx);
@@ -375,24 +493,20 @@ function hideOverlay(overlay: HTMLElement): void {
  */
 function showLandingPrompt(): void {
   const landing = document.getElementById("landing");
-  const sidepanel = document.getElementById("sidepanel");
   const book = document.getElementById("book");
   if (landing) landing.hidden = false;
-  // The overview side panel (floor-plan + outline + nodes) lives alongside a
-  // book, so hide the whole panel on the landing prompt.
-  if (sidepanel) sidepanel.hidden = true;
   if (book) book.hidden = true;
 }
 
 /**
- * Empty the rendered book, TOC and floor-plan. Used when the active book is
- * deleted so the reader doesn't keep showing stale chapters/cover/floor-plan.
+ * Empty the rendered book. Used when the active book is deleted so the reader
+ * doesn't keep showing stale chapters/cover/floor-plan.
+ * The floor-plan now lives inside #book (rendered by renderBookColumn), so
+ * clearing #book is sufficient.
  */
 function clearReaderContent(): void {
-  for (const id of ["book", "toc", "floorplan", "chapter-outline-body"]) {
-    const node = document.getElementById(id);
-    if (node) node.innerHTML = "";
-  }
+  const book = document.getElementById("book");
+  if (book) book.innerHTML = "";
 }
 
 /** Reset the topbar "now reading" label to its default invitation. */
@@ -534,19 +648,39 @@ function mountNarrateBar(mount: HTMLElement, o: NarrateBarOptions): void {
   clear(mount);
   mount.hidden = false;
 
-  const bar = el("div", { class: "narrate-bar-inner" });
+  // The rail wrapper: holds the trigger row + expandable body + live readout.
+  // data-nb-open is toggled by the trigger to expand/collapse the controls.
+  const rail = el("div", { class: "narrate-bar-rail" });
 
-  // Header: a section label + (when the active book is already narrated) the
-  // model/quality stamp so the rail control reads as contextual to THIS book.
+  // ── Collapsed trigger row ──────────────────────────────────────────────────
+  // Default state: only this compact button is visible. The user never sees the
+  // full panel until they click it — keeps the rail tidy when not narrating.
+  const triggerLabel = o.narrated ? "Re-narrate" : "Narrate this book";
+  const trigger = el("button", {
+    type: "button",
+    class: "nb-trigger",
+    "aria-expanded": "false",
+    "aria-controls": "nb-body",
+  }) as HTMLButtonElement;
+  trigger.append(
+    el("span", { class: "nb-trigger-label" }, [triggerLabel]),
+    el("span", { class: "nb-trigger-caret", "aria-hidden": "true" }, ["▸"]),
+  );
+  rail.append(trigger);
+
+  // ── Expandable body: model selector + chapters cap + Narrate button ───────
+  // Hidden by default (CSS: .nb-body { display:none }; [data-nb-open] .nb-body { display:flex })
+  const body = el("div", { class: "nb-body", id: "nb-body" });
+
+  // Header label + stamp (visible inside the expanded panel).
   const head = el("div", { class: "nb-head" });
   head.append(el("span", { class: "nb-heading" }, [o.narrated ? "Re-narrate" : "Narrate this book"]));
   if (o.narrated && o.stamp) {
     head.append(el("span", { class: "nb-stamp", title: "Model · quality tier" }, [o.stamp]));
   }
-  bar.append(head);
+  body.append(head);
 
-  // Compact controls cluster (model + chapters cap) — kept tight so the Narrate
-  // button and the live progress readout stay the prominent elements.
+  // Compact controls cluster (model + chapters cap).
   const controls = el("div", { class: "nb-controls" });
 
   // Model selector.
@@ -576,20 +710,35 @@ function mountNarrateBar(mount: HTMLElement, o: NarrateBarOptions): void {
 
   controls.append(modelWrap, capWrap);
 
-  // Narrate button — the prominent action. "Re-narrate" when the book already
-  // has a narration; "Narrate this book" for a structural (un-narrated) book.
+  // Narrate button — the prominent action inside the expanded panel.
   const go = el("button", { type: "button", class: "btn btn-primary nb-go" }, [
     o.narrated ? "Re-narrate" : "Narrate this book",
   ]) as HTMLButtonElement;
 
-  // Live progress + heartbeat readouts (the live cost + token count live here).
+  body.append(controls, go);
+  rail.append(body);
+
+  // ── Live progress + heartbeat — always visible when a run is active ────────
+  // Rendered OUTSIDE the body so it shows even when the panel is collapsed.
   const live = el("div", { class: "nb-live" });
   const progress = el("span", { class: "nb-progress", role: "status", "aria-live": "polite" });
   const heartbeat = el("span", { class: "nb-heartbeat", "aria-live": "polite" });
   live.append(progress, heartbeat);
+  rail.append(live);
 
-  bar.append(controls, go, live);
-  mount.append(bar);
+  mount.append(rail);
+
+  // Toggle expand/collapse on trigger click.
+  trigger.addEventListener("click", () => {
+    const isOpen = rail.hasAttribute("data-nb-open");
+    if (isOpen) {
+      rail.removeAttribute("data-nb-open");
+      trigger.setAttribute("aria-expanded", "false");
+    } else {
+      rail.setAttribute("data-nb-open", "");
+      trigger.setAttribute("aria-expanded", "true");
+    }
+  });
 
   let running = false;
 

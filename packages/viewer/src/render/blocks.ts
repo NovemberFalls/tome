@@ -9,6 +9,7 @@ import type { Block, Citation, TomeBundle } from "@tome/shared";
 import { el, escapeHtml } from "../dom.js";
 import { renderMarkdown } from "../markdown.js";
 import { attachCitationInteractions } from "../citations.js";
+import { renderDiagram } from "../mermaid.js";
 
 function tag(block: Block, node: HTMLElement): HTMLElement {
   node.id = block.id;
@@ -38,13 +39,40 @@ function renderTable(block: Block): HTMLElement {
 }
 
 function renderMermaid(block: Block): HTMLElement {
-  // Live mermaid render is DEFERRED.
-  // <!-- TODO(E4): live mermaid -->
+  const source = block.diagram ?? "";
   const wrap = el("figure", { class: "block-diagram" });
+  // Stash the raw source on the element so the theme-switch re-renderer can
+  // recover it without needing to re-parse the bundle.
+  wrap.dataset.mermaidSource = source;
+
   wrap.append(el("figcaption", { class: "diagram-label" }, ["diagram"]));
-  const pre = el("pre", { class: "diagram" });
-  pre.append(el("code", {}, [block.diagram ?? ""]));
-  wrap.append(pre);
+
+  // Wrapper that will hold the rendered SVG.
+  const svgWrap = el("div", { class: "diagram-svg-wrap" });
+  wrap.append(svgWrap);
+
+  if (!source.trim()) {
+    // Empty source — fall straight to the fallback pre view; no async needed.
+    const fallback = el("div", { class: "diagram-fallback" });
+    fallback.append(el("p", { class: "diagram-fallback-note" }, ["diagram source (empty)"]));
+    const pre = el("pre", { class: "diagram" });
+    pre.append(el("code", {}, [""]));
+    fallback.append(pre);
+    wrap.append(fallback);
+    wrap.dataset.mermaidState = "error";
+    return tag(block, wrap);
+  }
+
+  // Show a lightweight placeholder while Mermaid loads asynchronously.
+  const placeholder = el("p", { class: "diagram-placeholder" }, ["Rendering diagram…"]);
+  wrap.append(placeholder);
+
+  // Kick off async render — renderMermaid itself remains synchronous (returns
+  // the container immediately). The idempotency guard inside renderDiagram
+  // ensures a block is never double-rendered if applyChapterBlocks calls us
+  // again on the same DOM node.
+  void renderDiagram(block.id, source, wrap);
+
   return tag(block, wrap);
 }
 

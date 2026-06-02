@@ -6,7 +6,7 @@
  * gitignored / binary files) must NOT produce a chapter. The real subsystem
  * still gets one, the surface's opening chapter is always kept (even when tiny),
  * and the emitted bundle stays referentially intact: no dangling chapterId in
- * `surface.chapterIds`, the campus map, or the outline, and `chapter.order` is
+ * `surface.chapterIds`, the business map, or the outline, and `chapter.order` is
  * contiguous (0..N-1).
  *
  * Driven through `scanWithPlatform` over an in-memory FileSource (the same
