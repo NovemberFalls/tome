@@ -1,0 +1,6 @@
+# Tauri / Rust build artifacts — never committed.
+# Generated once the Rust toolchain runs a build (see README.md).
+target/
+
+# Tauri v2 generated bindings (mobile projects, schemas, etc.).
+gen/

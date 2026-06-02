@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-theme="cli" data-theme-layout="terminal">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="tome-session-token" content="" />
+    <title>Tome — read code like a book</title>
+    <!--
+      Local-first: we use the codex font STACKS (themes.ts) but rely on SYSTEM
+      fallbacks (Georgia / system-ui / ui-monospace). NO Google Fonts <link> —
+      it would be a network request, violating local-first.
+      TODO(E12): vendor Fraunces/Newsreader/Sora/JetBrains Mono woff2 into public/fonts
+    -->
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-tier="contributor">
+    <a class="skip-link" href="#book">Skip to the book</a>
+
+    <!-- Atmospheric backdrop (neon gets a gradient mesh) + CRT scanline overlay. -->
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="scan" aria-hidden="true"></div>
+
+    <div class="app">
+      <!-- ===== Top bar: brand · now-reading · always-on theme switcher ===== -->
+      <header class="topbar" role="banner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">T</span>
+          <span class="brand-name"
+            >Tome<small>read code like a book</small></span
+          >
+        </div>
+
+        <div id="now-reading" class="now">Open a folder to begin</div>
+
+        <!-- Altitude slider (mounted once a book is on screen). -->
+        <div id="altitude-mount" class="topbar-altitude"></div>
+
+        <!-- Always-available theme switcher. -->
+        <div id="theme-switch" class="theme-switch" aria-label="Theme"></div>
+
+        <div class="topbar-actions">
+          <!-- Launcher-mode connected banner ("Connected as … · Logout"). -->
+          <div id="topbar-auth" class="topbar-auth" hidden></div>
+          <!-- Static-mode buttons (hidden in launcher mode by CSS). -->
+          <button id="choose-folder" type="button" class="btn btn-primary static-only">
+            Choose a folder
+          </button>
+          <button id="open-file" type="button" class="btn static-only">Open file…</button>
+        </div>
+      </header>
+
+      <!-- ===== Left "Library" sidebar shelf ===== -->
+      <aside class="side" id="side" aria-label="Library">
+        <h2 class="side-title">Library</h2>
+        <div class="openrow">
+          <button id="open-folder-side" type="button" class="open-btn launcher-only">
+            <span class="open-ic" aria-hidden="true">📂</span>Open folder
+          </button>
+          <button
+            id="open-url-side"
+            type="button"
+            class="open-btn launcher-only"
+            disabled
+            title="GitHub intake isn't built yet (E10)"
+          >
+            <span class="open-ic" aria-hidden="true">🔗</span>Repo URL
+            <span class="soon">soon</span>
+          </button>
+        </div>
+        <div class="shelf" id="shelf" role="list" aria-label="Books on the shelf"></div>
+        <div class="side-foot" id="side-foot">— shelf empty —</div>
+      </aside>
+
+      <!-- ===== Reader (main pane) ===== -->
+      <main class="reader" id="reader">
+        <!-- Launcher-mode narration control bar (model · chapters cap · Narrate). -->
+        <div id="narrate-bar" class="narrate-bar" hidden></div>
+
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+        <!-- Launcher onboarding overlay: auth → theme → folder → scan. -->
+        <div
+          id="launcher-overlay"
+          class="launcher-overlay"
+          role="region"
+          aria-label="Get started"
+          hidden
+        ></div>
+
+        <div class="layout">
+          <button
+            id="toc-toggle"
+            type="button"
+            class="toc-toggle btn"
+            aria-expanded="false"
+            aria-controls="toc"
+            hidden
+          >
+            Contents
+          </button>
+          <nav id="toc" class="toc" aria-label="Table of contents"></nav>
+
+          <!-- Two-up reader content: readable text (left) + a side panel that
+               fills the remaining width (right). The side panel holds the campus
+               floor-plan, an "In this chapter" outline, and a reserved Nodes slot
+               (the dependency graph lands there in a later task). -->
+          <div class="reader-content">
+            <div class="reading">
+              <section id="landing" class="landing" aria-label="Get started" hidden>
+                <div class="landing-card">
+                  <p class="landing-kicker">Turn a codebase into a book</p>
+                  <h1 class="landing-title">Read code<br />like a book.</h1>
+                  <p class="landing-blurb">
+                    Point Tome at a folder and it reframes the codebase as a
+                    sequential, book-like explanation — narrated as a business.
+                    Every book you build joins the shelf on the left, and you can
+                    jump between them instantly. Everything runs locally; nothing
+                    is uploaded.
+                  </p>
+                  <button id="choose-folder-hero" type="button" class="btn btn-primary btn-hero">
+                    Choose a folder
+                  </button>
+                  <p id="scan-status" class="scan-status" role="status" aria-live="polite"></p>
+                  <p class="landing-fallback static-only">
+                    No folder picker? You can still
+                    <button id="open-file-hero" type="button" class="btn-link">
+                      open a .tome.json file</button
+                    >, or
+                    <button id="try-example-hero" type="button" class="btn-link">
+                      try the example</button
+                    >.
+                  </p>
+                </div>
+              </section>
+
+              <article id="book" class="book" hidden></article>
+            </div>
+
+            <!-- Right side panel: sticky overview rail (fills remaining width). -->
+            <aside id="sidepanel" class="sidepanel" aria-label="Overview" hidden>
+              <section id="floorplan" class="floorplan panel-card" aria-label="Floor plan"></section>
+              <section id="chapter-outline" class="panel-card panel-outline" aria-label="In this chapter">
+                <h2 class="panel-title">In this chapter</h2>
+                <div id="chapter-outline-body" class="panel-outline-body"></div>
+              </section>
+              <section id="nodes-panel" class="panel-card panel-nodes" aria-label="Nodes">
+                <h2 class="panel-title">Nodes</h2>
+                <div class="panel-nodes-stub">
+                  Dependency graph lands here.
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+
+        <p class="drop-hint static-only">Drop a <code>.tome.json</code> anywhere to open it.</p>
+      </main>
+    </div>
+
+    <script type="module" src="./app/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "@tome/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared .tome bundle types + programmatic validator (engine↔viewer contract).",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

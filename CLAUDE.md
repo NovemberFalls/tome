@@ -70,6 +70,7 @@ Live altitude slider · inline code on citation hover · interactive floor-plan 
 ## Hard rules
 
 - **NEVER push to any remote without explicit confirmation** (global rule).
+- **The user never types a command.** The entire product interface is: **pick one folder → read the book.** `npx`, `tome scan`, `serve`, and any build step are *developer harness only* — never the user experience. Delivery (confirmed 2026-06-01): **web folder-picker first** (File System Access API, zero-install, Chromium), **Tauri desktop as the offline superset** — both run the *same* engine through a `FileSource` platform seam (`NodeFileSource` / `BrowserFileSource`). Many folders are fine; one is processed at a time.
 - **One analogy: business.** Don't add a second.
 - **Never fabricate a "why," a citation, or a commit hash.** Unknown is valid.
 - **Inference is the only clock** — never let non-model work block the user.

@@ -1,8 +1,10 @@
 # Tome — Roadmap
 
-Status as of **2026-06-01**: exterior scaffolded; engine + viewer not started.
+Status as of **2026-06-01**: deterministic engine + viewer core + the **zero-command web folder-picker** are built and gated (see `BACKLOG.md` epics E0–E1, E4, E6, E8–E9). LLM narration (E2–E3), viewer fast-follow (E5), and the Tauri native binary (E6.2) remain.
 
 Two workstreams run in parallel: **Engine** (generates the Markdown vault + `.tome` bundle) and **Viewer** (renders the bundle beautifully). They meet at the `.tome` bundle contract.
+
+**Delivery (locked 2026-06-01):** the user never types a command — *pick one folder → read the book*. **Web folder-picker first** (File System Access API, zero-install, runs the engine in-browser via the `FileSource` seam), **Tauri desktop as the offline superset next** (same engine, `NodeFileSource`). `tome serve`/`tome scan` are developer harness only.
 
 ## Phase 0 — Exterior ✅ (done 2026-06-01)
 - Repo, license, README, design + ontology docs, roadmap.

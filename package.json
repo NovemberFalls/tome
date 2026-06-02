@@ -1,0 +1,33 @@
+{
+  "name": "tome-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tome — turn a codebase into a book-like explanation, narrated as a business.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/shared",
+    "packages/engine",
+    "packages/server",
+    "packages/viewer"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b",
+    "test": "node --test \"packages/engine/dist/**/*.test.js\" \"packages/server/dist/**/*.test.js\" \"packages/shared/dist/**/*.test.js\"",
+    "scan": "node packages/engine/dist/cli.js",
+    "serve": "node packages/server/dist/cli.js",
+    "validate": "node scripts/validate-bundle.mjs",
+    "smoke": "node scripts/smoke-launcher.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "esbuild": "^0.28.0",
+    "playwright": "^1.60.0",
+    "typescript": "^6.0.3"
+  }
+}
