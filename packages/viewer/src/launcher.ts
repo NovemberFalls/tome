@@ -277,10 +277,13 @@ export async function runLauncher(token: string, deps: LauncherDeps): Promise<vo
       },
       showError: deps.showError,
       clearError: deps.clearError,
-      // A book was opened from the shelf (cycle-on-demand). Bind the rail Narrate
-      // control to it using its sourcePath so "Narrate this book" targets the
-      // on-screen book. If it's already narrated, the control offers "Re-narrate"
-      // + the model/quality stamp.
+      // The persistent #narrate-bar element. library.ts moves it into the active
+      // book card's .book-narrate-slot on each renderShelf call.
+      narrateBar: mounts.narrateBar,
+      // A book was opened from the shelf (cycle-on-demand). Bind the in-card
+      // Narrate control to it using its sourcePath so "Narrate this book" always
+      // targets the on-screen book. If it's already narrated, the control offers
+      // "Re-narrate" + the model/quality stamp.
       onActiveBook: (meta, b) => {
         setActiveBook(
           {

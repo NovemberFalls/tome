@@ -219,23 +219,13 @@ export function enhanceOnce(): void {
 
   /* 1. Remove the vestigial #toc nav (the TOC now lives inside `.book-toc` tree
         nodes rendered by library.ts — the old standalone #toc nav is gone).
-        Relocate the Narrate control (#narrate-bar) into the rail, between the
-        shelf and the side foot. The Narrate control is the PRIMARY home for
-        "Narrate this book": it sits directly under the shelf (the active book
-        card) so the action is contextual to what the reader is showing. */
+        The Narrate control (#narrate-bar) is now placed INSIDE the active book
+        card by library.ts (into a .book-narrate-slot div), NOT relocated here
+        into the rail bottom. library.ts owns its placement from here on. */
   document.getElementById("toc")?.remove();
 
   const side = $(".side");
-  const foot = document.getElementById("side-foot");
   if (side) {
-    const nb = document.getElementById("narrate-bar");
-    if (nb) {
-      nb.classList.add("narrate-bar-rail");
-      // Place the Narrate control between the shelf and the side foot.
-      if (foot) side.insertBefore(nb, foot);
-      else side.appendChild(nb);
-    }
-
     /* Event delegation for ALL .toc-link clicks on the rail.
        Bound ONCE here (order-proof: fires regardless of when library.ts
        renders .book-toc nodes into the rail).
@@ -282,7 +272,8 @@ export function enhanceOnce(): void {
   }
 
   /* 2. Slim reading toolbar (breadcrumb + the relocated altitude mount). The
-        Narrate control now lives in the rail (step 1), not here. */
+        Narrate control lives INSIDE the active book card (placed by library.ts),
+        not here in the toolbar. */
   if (reader) {
     const bar = document.createElement("div");
     bar.className = "read-toolbar";
@@ -336,7 +327,7 @@ function buildToolsPanel(): void {
   // sidebar open buttons in so they all live in one place.
   const openSlot = $('[data-slot="open"]', panel);
   if (openSlot) {
-    ["choose-folder", "open-file", "open-folder-side", "open-url-side"].forEach((id) => {
+    ["choose-folder", "open-file", "open-url-side"].forEach((id) => {
       const b = document.getElementById(id);
       if (b) openSlot.appendChild(b);
     });
@@ -348,9 +339,9 @@ function buildToolsPanel(): void {
     }
   }
 
-  // The Narrate control now lives in the LEFT RAIL, under the active book card
-  // (enhanceOnce step 1) — not here. The Tools panel keeps Connection + the live
-  // theme-token inspector; the rail Narrate control is the primary home.
+  // The Narrate control lives INSIDE the active book card (placed by library.ts
+  // into .book-narrate-slot) — not here. The Tools panel keeps Connection + the
+  // live theme-token inspector.
 
   // ⚙ topbar button.
   const toolsBtn = document.createElement("button");

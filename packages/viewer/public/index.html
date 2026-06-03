@@ -63,10 +63,23 @@
       -->
       <aside class="side" id="side" aria-label="Library">
         <h2 class="side-title">Library</h2>
-        <div class="openrow">
-          <button id="open-folder-side" type="button" class="open-btn launcher-only">
-            <span class="open-ic" aria-hidden="true">&#128194;</span>Open folder
-          </button>
+
+        <!-- Primary add-book CTA — always visible in launcher mode.
+             id="open-folder-side" is required: launcher.ts wires the click
+             handler to this exact id (wireSidebarOpen). Do NOT rename it. -->
+        <button
+          id="open-folder-side"
+          type="button"
+          class="add-book-cta launcher-only"
+          aria-label="Add a book — open a folder"
+        >
+          <span class="add-book-ic" aria-hidden="true">+</span>
+          <span class="add-book-label">Add book</span>
+        </button>
+
+        <!-- open-url-side is disabled/secondary; layout.ts moves it to the
+             Tools panel where it sits alongside other non-primary actions. -->
+        <div class="openrow openrow-secondary">
           <button
             id="open-url-side"
             type="button"

@@ -64,9 +64,17 @@ export interface LibraryDeps {
   showError: (msg: string) => void;
   clearError: () => void;
   /**
-   * A book just became the one on screen (opened from the shelf). The rail's
-   * Narrate control binds to this book's `sourcePath` + bundle so "Narrate this
-   * book" always targets what the reader is showing.
+   * The persistent #narrate-bar element. When a book is active+open, library.ts
+   * moves this element into the active card's .book-narrate-slot so it appears
+   * inline below the chapter list. When no book is active it remains detached
+   * (hidden, owned by the JS reference). Callers that do not supply this (e.g.
+   * static mode) simply omit it — the feature degrades gracefully.
+   */
+  narrateBar?: HTMLElement;
+  /**
+   * A book just became the one on screen (opened from the shelf). The narrate
+   * control (now embedded in the card) binds to this book's `sourcePath` +
+   * bundle so "Narrate this book" always targets what the reader is showing.
    */
   onActiveBook?: (meta: BookMeta, bundle: TomeBundle) => void;
   /**
@@ -86,6 +94,12 @@ interface LibraryState {
   activeSlug: string | null;
   /** The full bundle for the currently active book (needed to render its TOC). */
   activeBundle: TomeBundle | null;
+  /**
+   * The persistent #narrate-bar element (optional). renderShelf moves it into
+   * the active card's .book-narrate-slot on each render; clear(shelf) detaches
+   * it but the JS reference is kept so the next render can re-parent it.
+   */
+  narrateBar: HTMLElement | null;
 }
 
 let state: LibraryState | null = null;
@@ -100,7 +114,15 @@ export async function initLibrary(
   foot: HTMLElement,
   deps: LibraryDeps,
 ): Promise<void> {
-  state = { deps, shelf, foot, books: [], activeSlug: null, activeBundle: null };
+  state = {
+    deps,
+    shelf,
+    foot,
+    books: [],
+    activeSlug: null,
+    activeBundle: null,
+    narrateBar: deps.narrateBar ?? null,
+  };
   await refreshLibrary();
 }
 
@@ -223,19 +245,32 @@ async function removeBook(slug: string): Promise<void> {
 
 function renderShelf(): void {
   if (!state) return;
-  const { shelf, foot, books, activeSlug } = state;
+  const { shelf, foot, books, activeSlug, narrateBar } = state;
+  // NOTE: clear(shelf) detaches any child element — including #narrate-bar if it
+  // was inside a card from the previous render. The JS reference (narrateBar) is
+  // unaffected, so we can re-parent it below.
   clear(shelf);
 
   if (books.length === 0) {
     shelf.append(
       el("p", { class: "shelf-empty" }, [
-        "No books yet. Open a folder to build your first one — it joins the shelf automatically.",
+        "No books yet — your shelf will fill up here.",
       ]),
     );
   } else {
     for (const book of books) {
       const isActive = book.slug === activeSlug;
-      shelf.append(bookCard(book, isActive, isActive ? state.activeBundle : null));
+      const isOpen = isActive && state.activeBundle !== null;
+      const card = bookCard(book, isActive, isActive ? state.activeBundle : null);
+      shelf.append(card);
+
+      // Place the persistent narrate-bar into the active+open card's slot.
+      // appendChild MOVES the element (no clone, preserves listeners + content).
+      // The slot is inside the collapsible region so CSS hides it when collapsed.
+      if (isOpen && narrateBar) {
+        const slot = card.querySelector<HTMLElement>(".book-narrate-slot");
+        if (slot) slot.appendChild(narrateBar);
+      }
     }
   }
 
@@ -328,6 +363,17 @@ function bookCard(
     renderChapterList(bundle, tocOl);
   }
 
+  // ── .book-narrate-slot: placeholder for the persistent #narrate-bar element.
+  //    Only created for the active+open card. renderShelf moves #narrate-bar
+  //    into this slot after building the card. The slot sits inside the
+  //    collapsible region (hidden by CSS when .is-open is absent, same as
+  //    .book-toc). The narrate-bar element itself carries [hidden] when no book
+  //    is active (launcher's clearActiveBook sets it), so it stays invisible
+  //    even if it's inside this slot during a transition.
+  const narrateSlot = isOpen
+    ? el("div", { class: "book-narrate-slot", "aria-live": "polite" })
+    : null;
+
   // ── .book-delete: removes the book from the shelf ───────────────────────
   const del = el("button", {
     type: "button",
@@ -341,7 +387,11 @@ function bookCard(
     void removeBook(book.slug);
   });
 
-  node.append(head, tocOl, del);
+  if (narrateSlot) {
+    node.append(head, tocOl, narrateSlot, del);
+  } else {
+    node.append(head, tocOl, del);
+  }
 
   // ── Click / keyboard on .book-head ─────────────────────────────────────
   const onHeadActivate = (): void => {

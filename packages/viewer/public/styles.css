@@ -283,6 +283,21 @@ a{color:inherit;text-decoration:none}
 .side-title{font-family:var(--font-ui);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-faint);padding:16px 20px 8px}
 
+/* ── Add-book CTA: always-visible primary action in the Library rail ───────── */
+.add-book-cta{display:flex;align-items:center;gap:8px;width:calc(100% - 32px);margin:0 16px 14px;
+  padding:10px 14px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);
+  font-family:var(--font-ui);font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer;
+  transition:background .18s,box-shadow .18s;justify-content:center}
+.add-book-cta:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:var(--glow)}
+.add-book-cta:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.add-book-ic{font-size:17px;font-weight:400;line-height:1}
+.add-book-label{}
+
+/* Secondary openrow (URL etc.): the child button is moved to Tools panel by
+   layout.ts at runtime, leaving an empty wrapper — hide it so it takes no space. */
+.openrow-secondary{display:none}
+
 .openrow{display:flex;gap:8px;padding:0 16px 14px}
 .open-btn{flex:1;padding:11px 8px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
   background:var(--bg);color:var(--ink-soft);font-size:12px;font-weight:600;display:flex;flex-direction:column;
@@ -459,6 +474,24 @@ body.shelf-collapsed #shelf{display:none}
 
 /* home link at the top of each book's chapter list */
 .toc-home>.toc-link{font-family:var(--font-ui);font-size:12px;color:var(--ink-soft);font-weight:600}
+
+/* ── Narrate-bar slot: inline below the chapter list in the active book card ──
+   The slot is only created for active+open cards (library.ts), and the
+   persistent #narrate-bar element is moved into it by renderShelf.
+   Hidden when the card is collapsed (.book:not(.is-open)) — mirrors the
+   .book-toc display:none pattern. Also hidden when the narrate-bar itself
+   carries [hidden] (no active book / clearActiveBook called). */
+.book-narrate-slot{display:none;
+  border-top:var(--border-w) solid var(--line-soft);
+  padding:10px 14px 12px}
+.shelf .book.is-open>.book-narrate-slot{display:block}
+/* The narrate-bar inside the slot: fill the slot, reset outer spacing that was
+   tuned for the old free-floating rail position. The slot div now provides the
+   container padding and the top divider line. */
+.book-narrate-slot>.narrate-bar{display:block;margin:0;padding:0}
+/* The inner rail wrapper: remove the padding/border it had when standalone —
+   the slot already provides rhythm and separation. */
+.book-narrate-slot>.narrate-bar>.narrate-bar-rail{padding:0;border-bottom:none;margin-bottom:0}
 
 /* ghost / back button for folder browser (Tier 2 adds the element) */
 .btn-ghost{padding:7px 12px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
