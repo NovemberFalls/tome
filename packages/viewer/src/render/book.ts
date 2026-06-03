@@ -4,7 +4,7 @@
  * Tier-2C contract:
  *  - renderCover(bundle)                     → HTMLElement  (unchanged)
  *  - renderChapterList(bundle, ol)           → void  (fills a <ol class="book-toc toc">)
- *  - renderBookColumn(mount, bundle)         → void  (cover → #floorplan → chapters)
+ *  - renderBookColumn(mount, bundle)         → void  (cover → #flow → chapters)
  *
  * renderToc and renderChapterOutline are intentionally removed — the old separate
  * #toc nav and the right-panel outline are gone in Tier 1. Tier 2D must drop
@@ -18,7 +18,7 @@
 import type { Chapter, TomeBundle } from "@tome/shared";
 import { clear, el } from "../dom.js";
 import { renderChapter, chapterAnchorId } from "./chapter.js";
-import { renderFloorplan } from "../floorplan.js";
+import { renderFlowSpine } from "../flowView.js";
 
 function orderedChapters(bundle: TomeBundle): Chapter[] {
   return [...bundle.book.chapters].sort((a, b) => a.order - b.order);
@@ -63,7 +63,7 @@ export function renderCover(bundle: TomeBundle): HTMLElement {
 /**
  * Fill a given `<ol class="book-toc toc">` with the chapter list for a book.
  *
- * First row: the floor-plan home link.
+ * First row: the flow home link (the customer-journey spine).
  * Subsequent rows: one `<li class="toc-item" data-chapter="<id>">` per chapter,
  * ordered by `chapter.order`. Business title is primary; technical title appears
  * as a secondary `.toc-technical` span only when it differs. Pending/generating
@@ -76,7 +76,7 @@ export function renderChapterList(bundle: TomeBundle, ol: HTMLElement): void {
 
   const homeLi = el("li", { class: "toc-item toc-home" });
   homeLi.append(
-    el("a", { href: "#floorplan", class: "toc-link" }, ["Floor plan (home)"]),
+    el("a", { href: "#flow", class: "toc-link" }, ["The journey (home)"]),
   );
   ol.append(homeLi);
 
@@ -88,8 +88,13 @@ export function renderChapterList(bundle: TomeBundle, ol: HTMLElement): void {
       a.append(el("span", { class: "toc-technical" }, [ch.title]));
     }
     if (ch.status !== "complete") {
+      // Show a visually distinct badge so pending/failed chapters are impossible
+      // to miss. The badge class carries the status for CSS colour-coding; the
+      // label text is uppercase for scan-ability. "pending" (not yet narrated) and
+      // "generating" (mid-run) each have their own class and label.
+      const label = ch.status === "pending" ? "PENDING" : ch.status.toUpperCase();
       a.append(
-        el("span", { class: `toc-badge badge-${ch.status}` }, [ch.status]),
+        el("span", { class: `toc-badge badge-${ch.status}` }, [label]),
       );
     }
     li.append(a);
@@ -100,12 +105,12 @@ export function renderChapterList(bundle: TomeBundle, ol: HTMLElement): void {
 /**
  * Render the full reading flow into `mount` (#book):
  *   1. Cover section
- *   2. `<section id="floorplan" class="floorplan">` — floor-plan rendered inside it
+ *   2. `<section id="flow" class="flow-view">` — customer journey spine rendered inside it
  *   3. Every chapter in order
  *
- * This is the SOLE entry point main.ts calls for reading content. The floor-plan
- * is wired here (not called separately by main.ts) so the `#floorplan` anchor
- * used by `.toc-home` is always present in the reading flow.
+ * This is the SOLE entry point main.ts calls for reading content. The flow spine
+ * is wired here (not called separately by main.ts) so the `#flow` anchor used by
+ * `.toc-home` is always present in the reading flow.
  */
 export function renderBookColumn(mount: HTMLElement, bundle: TomeBundle): void {
   clear(mount);
@@ -113,11 +118,11 @@ export function renderBookColumn(mount: HTMLElement, bundle: TomeBundle): void {
   // 1. Cover.
   mount.append(renderCover(bundle));
 
-  // 2. Floor-plan as an in-flow home page (the `#floorplan` anchor is the
-  //    target of `.toc-home` links and the deep-link hash).
-  const fpSection = el("section", { id: "floorplan", class: "floorplan" });
-  mount.append(fpSection);
-  renderFloorplan(fpSection, bundle);
+  // 2. Flow spine as an in-flow home page (the `#flow` anchor is the target of
+  //    `.toc-home` links and the deep-link hash).
+  const flowSection = el("section", { id: "flow", class: "flow-view" });
+  mount.append(flowSection);
+  renderFlowSpine(flowSection, bundle);
 
   // 3. Chapters in order.
   for (const ch of orderedChapters(bundle)) {

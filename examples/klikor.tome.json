@@ -24,17 +24,47 @@
     }
   ],
 
+  "flow": [
+    {
+      "id": "fs-00",
+      "order": 0,
+      "title": "Launch Klikor",
+      "summary": "The desktop owner starts Klikor; the backend opens two doors and waits for connections.",
+      "chapterId": "ch-02",
+      "surfaceId": "backend",
+      "citationIds": ["c1"],
+      "graphNodeIds": ["server.js"]
+    },
+    {
+      "id": "fs-01",
+      "order": 1,
+      "title": "Pair your phone",
+      "summary": "The phone app connects over HTTPS; the socket auth middleware checks credentials and grants a session.",
+      "chapterId": "ch-04",
+      "surfaceId": "backend",
+      "graphNodeIds": ["middleware/socketAuth.js"]
+    },
+    {
+      "id": "fs-02",
+      "order": 2,
+      "title": "Press a button (PC reacts)",
+      "summary": "A button tap on the phone sends a command event; the command handler translates it into a real keypress on the PC.",
+      "chapterId": "ch-04",
+      "surfaceId": "backend",
+      "graphNodeIds": ["handlers/commandHandler.js"]
+    }
+  ],
+
   "book": {
     "cover": {
       "title": "Klikor, the Business",
-      "blurb": "Klikor's backend explained as a small service shop — two front doors, a three-tier bouncer, and a worker who presses the keys.",
-      "mapId": "business"
+      "blurb": "Klikor's backend explained as a small service shop — two front doors, a three-tier bouncer, and a worker who presses the keys."
     },
     "chapters": [
       {
         "id": "ch-02",
         "surfaceId": "backend",
-        "order": 2,
+        "order": 0,
         "title": "Startup & bootstrap",
         "businessTitle": "Opening for Business",
         "status": "complete",
@@ -76,7 +106,7 @@
       {
         "id": "ch-04",
         "surfaceId": "backend",
-        "order": 4,
+        "order": 1,
         "title": "Request lifecycle",
         "businessTitle": "Serving a Customer",
         "status": "pending",
@@ -105,27 +135,6 @@
       "commit": null
     }
   },
-
-  "maps": [
-    {
-      "id": "business",
-      "title": "The Klikor business",
-      "scope": "business",
-      "nodes": [
-        { "id": "staffdoor", "label": "Staff door\nHTTP :5000", "kind": "entrypoint", "x": -560, "y": -40, "w": 200, "h": 110, "chapterId": "ch-02" },
-        { "id": "publicdoor", "label": "Public door\nHTTPS :5443", "kind": "entrypoint", "x": -560, "y": 200, "w": 200, "h": 110, "chapterId": "ch-02" },
-        { "id": "bouncer", "label": "The Bouncer\nsocketAuth", "kind": "department", "x": -260, "y": 80, "w": 220, "h": 140, "color": "2", "chapterId": "ch-04" },
-        { "id": "orderdesk", "label": "Order desk\ncommandHandler", "kind": "department", "x": 80, "y": 80, "w": 220, "h": 130, "color": "1", "chapterId": "ch-04" },
-        { "id": "worker", "label": "The Worker\ncommandService → nut-js", "kind": "department", "x": 420, "y": 80, "w": 220, "h": 130, "color": "4", "chapterId": "ch-04" }
-      ],
-      "edges": [
-        { "id": "e1", "from": "staffdoor", "to": "bouncer", "kind": "flow" },
-        { "id": "e2", "from": "publicdoor", "to": "bouncer", "kind": "flow" },
-        { "id": "e3", "from": "bouncer", "to": "orderdesk", "label": "authorized", "kind": "flow" },
-        { "id": "e4", "from": "orderdesk", "to": "worker", "label": "execute()", "kind": "flow" }
-      ]
-    }
-  ],
 
   "graph": {
     "nodes": [

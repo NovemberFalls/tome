@@ -442,7 +442,11 @@ class PipelineMockClient implements ModelClient {
 }
 
 test("narrate→save→load: persisted bundle has status:complete for narrated chapters", async () => {
-  // Build a minimal two-file fixture so we get at least two chapters.
+  // Single-surface fixture: one flow step → one chapter → one narration call.
+  // The pipeline also makes one additional model call for LLM flow discovery
+  // (PipelineMockClient returns narration JSON, so flow discovery falls back to
+  // the deterministic path), so mock.calls = 2 (1 flow + 1 narration) while
+  // narrated.length = 1. We do NOT tie narrated.length to mock.calls any more.
   const projectDir = await mkdtemp(join(tmpdir(), "tome-lib-narrate-"));
   const { deps, cleanup } = await freshDeps();
   try {
@@ -481,24 +485,27 @@ test("narrate→save→load: persisted bundle has status:complete for narrated c
     // THE INVARIANT: every successfully-narrated chapter must persist as complete.
     // The viewer renders chapter.status !== "complete" as "Not yet written" on
     // reopen — so a pending status in the persisted bundle IS the bug.
+    //
+    // With no maxChapters cap, every chapter the pipeline built gets narrated.
+    // We assert: narrated.length == total chapters (all narrated) and
+    // pending.length == 0. We do NOT compare to mock.calls because the pipeline
+    // makes one extra model call for LLM flow discovery (which falls back to
+    // the deterministic path when the mock returns narration JSON, not a flow
+    // array) — so mock.calls > chapter count is expected behaviour, not a bug.
     const narrated = loaded!.book.chapters.filter((c) => c.status === "complete");
     const pending = loaded!.book.chapters.filter((c) => c.status !== "complete");
 
     assert.ok(narrated.length >= 1, "at least one chapter persisted as complete");
     assert.equal(
       narrated.length,
-      mock.calls,
-      "every chapter the model narrated is persisted as complete (one call = one complete chapter)",
+      bundle.book.chapters.length,
+      "every chapter the pipeline built is persisted as complete (no maxChapters cap)",
     );
-    // A chapter that was NOT narrated (e.g. skipped by a cap) stays pending.
-    // If mock.calls === total chapters, all should be complete.
-    if (mock.calls === bundle.book.chapters.length) {
-      assert.equal(
-        pending.length,
-        0,
-        "all chapters complete when every chapter was narrated",
-      );
-    }
+    assert.equal(
+      pending.length,
+      0,
+      "no pending chapters remain when all chapters were narrated",
+    );
 
     // The blocks in the persisted bundle are the narrated blocks, not the structural stubs.
     for (const ch of narrated) {

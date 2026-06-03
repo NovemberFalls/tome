@@ -5,7 +5,7 @@
  * The validator (validate.ts) had ZERO tests. These cover the invariants that
  * actually break in practice: required top-level keys, enum/version pinning,
  * and — most importantly — REFERENTIAL INTEGRITY across citations, chapters,
- * map nodes, and surfaces.
+ * flow steps, graph nodes, and surfaces.
  *
  * Strategy: build one minimal VALID bundle, assert it passes, then per test
  * deep-clone it, introduce exactly one defect, and assert (a) ok === false and
@@ -35,8 +35,7 @@ function clone<T>(v: T): T {
 /**
  * A minimal, self-contained VALID bundle. Exercises every cross-reference the
  * validator checks: a citation referenced by a chapter, an inline cite marker,
- * a "why" callout with provenance, a code block citationId, a map with an edge
- * between two nodes plus a node→chapter link, and a surface→chapter link.
+ * a "why" callout with provenance, a code block citationId, and a surface→chapter link.
  */
 function validBundle(): TomeBundle {
   return {
@@ -60,7 +59,7 @@ function validBundle(): TomeBundle {
       },
     ],
     book: {
-      cover: { title: "Fixture, the Business", mapId: "business" },
+      cover: { title: "Fixture, the Business" },
       chapters: [
         {
           id: "ch-01",
@@ -110,18 +109,6 @@ function validBundle(): TomeBundle {
         commit: null,
       },
     },
-    maps: [
-      {
-        id: "business",
-        title: "The Fixture business",
-        scope: "business",
-        nodes: [
-          { id: "door", label: "Front door", kind: "entrypoint", x: 0, y: 0, w: 100, h: 60, chapterId: "ch-01" },
-          { id: "floor", label: "Shop floor", kind: "department", x: 200, y: 0, w: 100, h: 60 },
-        ],
-        edges: [{ id: "e1", from: "door", to: "floor", kind: "flow" }],
-      },
-    ],
     graph: { nodes: [], edges: [] },
     manifests: [],
   };
@@ -270,41 +257,6 @@ test("validateBundle accepts a prose inline cite marker to a known id", () => {
   prose.markdown = "See [known](tome:cite/c1) and again [twice](tome:cite/c1).";
   const { ok, errors } = validateBundle(b);
   assert.equal(ok, true, `expected valid, got:\n${errors.join("\n")}`);
-});
-
-// ── Map edge endpoints must be nodes in the same map ────────────────────────
-
-test("validateBundle rejects a map edge referencing a node id not in that map (from)", () => {
-  const b = clone(validBundle());
-  b.maps![0]!.edges[0]!.from = "nowhere";
-  const { ok, errors } = validateBundle(b);
-  assert.equal(ok, false);
-  assert.ok(
-    errors.some((e) => /"from" → unknown node "nowhere"/.test(e)),
-    `errors should name the dangling edge endpoint, got:\n${errors.join("\n")}`,
-  );
-});
-
-test("validateBundle rejects a map edge referencing a node id not in that map (to)", () => {
-  const b = clone(validBundle());
-  b.maps![0]!.edges[0]!.to = "nowhere";
-  const { ok, errors } = validateBundle(b);
-  assert.equal(ok, false);
-  assert.ok(
-    errors.some((e) => /"to" → unknown node "nowhere"/.test(e)),
-    `errors should name the dangling edge endpoint, got:\n${errors.join("\n")}`,
-  );
-});
-
-test("validateBundle rejects a map node referencing an unknown chapterId", () => {
-  const b = clone(validBundle());
-  b.maps![0]!.nodes[0]!.chapterId = "ch-99";
-  const { ok, errors } = validateBundle(b);
-  assert.equal(ok, false);
-  assert.ok(
-    errors.some((e) => /unknown chapterId "ch-99"/.test(e)),
-    `errors should name the dangling node→chapter link, got:\n${errors.join("\n")}`,
-  );
 });
 
 // ── Surface chapterIds referential integrity ────────────────────────────────

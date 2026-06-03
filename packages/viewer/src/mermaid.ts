@@ -21,6 +21,14 @@
  *     successful render so a re-render call is a no-op.
  *   - Theme switch re-render: on theme change, we re-initialise Mermaid with new
  *     token values and re-render all containers on screen.
+ *   - Sizing: SVG sizing is controlled entirely by CSS (.diagram-svg-wrap svg).
+ *     renderDiagram only strips the fixed height attribute; it does NOT set any
+ *     inline maxWidth/width so Mermaid's natural intrinsic size cap is preserved.
+ *     Small diagrams display at natural size; large ones scale down to fit the
+ *     column but never upscale beyond their natural width.
+ *   - Zoom: each diagram gets a per-diagram +/− zoom control bar (buildZoomBar).
+ *     Zoom is applied as a CSS transform on the SVG element; the wrap provides
+ *     overflow:auto pan when zoomed in past the container bounds.
  */
 
 type MermaidModule = typeof import("mermaid");
@@ -188,6 +196,13 @@ export async function renderDiagram(
   // Re-check: might have been forced-rendered by another concurrent call.
   if (container.dataset.mermaidState === "rendered" && !force) return;
 
+  // Await web fonts before rendering so Mermaid measures node boxes with the
+  // real font metrics (not the fallback). This prevents text clipping where
+  // Mermaid sizes boxes for the fallback font and then a wider webfont swaps in.
+  if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch { /* non-fatal */ }
+  }
+
   try {
     const id = uniqueRenderId(blockId);
     const { svg } = await m.default.render(id, source);
@@ -195,12 +210,20 @@ export async function renderDiagram(
     const svgWrap = container.querySelector<HTMLElement>(".diagram-svg-wrap");
     if (svgWrap) {
       svgWrap.innerHTML = svg;
-      // Make the SVG responsive.
+      // Strip the fixed pixel height Mermaid emits so the SVG height is governed
+      // by the viewBox aspect ratio (CSS sets height:auto on the svg element).
+      // We do NOT touch width or maxWidth here — Mermaid emits width="100%" plus
+      // an intrinsic max-width:<naturalPx> via its useMaxWidth behaviour, and the
+      // CSS .diagram-svg-wrap svg rule provides the sizing contract:
+      //   max-width: 100%   → scale down to fit the column when wider than it
+      //   width: auto       → never upscale a small diagram beyond its natural size
+      //   height: auto      → maintain aspect ratio
       const svgEl = svgWrap.querySelector("svg");
       if (svgEl) {
         svgEl.removeAttribute("height");
-        svgEl.style.maxWidth = "100%";
-        svgEl.style.height = "auto";
+        // Reset any zoom transform carried from a previous theme re-render so
+        // the zoom bar's dataset value is the authoritative state.
+        applyZoom(container, currentZoomStep(container));
       }
     }
     // Remove the placeholder text if still present.
@@ -212,6 +235,147 @@ export async function renderDiagram(
     showFallback(container, source, "couldn't render");
     container.dataset.mermaidState = "error";
   }
+}
+
+/* ── Zoom helpers ────────────────────────────────────────────────────────────
+ * Zoom is stored as an integer step on container.dataset.zoomStep.
+ * Step 0 = fit / 100 % (the default). Step range: −3 … +12 (25 %–400 %, 25 %
+ * per step). The zoom is applied as a CSS transform on the SVG element.
+ * .diagram-svg-wrap overflow:auto provides pan when the scaled SVG is wider
+ * than the container.
+ */
+
+const ZOOM_STEP_PX = 25;       // percent change per step
+const ZOOM_MIN_PCT = 25;       // 25 %
+const ZOOM_MAX_PCT = 400;      // 400 %
+const ZOOM_DEFAULT_PCT = 100;  // fit = 100 %
+
+/** Return the current zoom step stored on a diagram container (0 = fit). */
+function currentZoomStep(container: HTMLElement): number {
+  const raw = container.dataset.zoomStep;
+  return raw !== undefined ? parseInt(raw, 10) : 0;
+}
+
+/** Convert a step offset to a percentage value. */
+function stepToPct(step: number): number {
+  return ZOOM_DEFAULT_PCT + step * ZOOM_STEP_PX;
+}
+
+/**
+ * Apply a zoom step to a diagram container.
+ * Stores the step on the element and updates the SVG transform + label.
+ */
+function applyZoom(container: HTMLElement, step: number): void {
+  const pct = Math.min(ZOOM_MAX_PCT, Math.max(ZOOM_MIN_PCT, stepToPct(step)));
+  // Re-clamp the step to what we actually applied (in case of boundary).
+  const clampedStep = (pct - ZOOM_DEFAULT_PCT) / ZOOM_STEP_PX;
+  container.dataset.zoomStep = String(clampedStep);
+
+  const svgEl = container.querySelector<SVGSVGElement>(".diagram-svg-wrap svg");
+  if (svgEl) {
+    if (pct === ZOOM_DEFAULT_PCT) {
+      // Fit state: remove any inline transform so CSS sizing takes over.
+      svgEl.style.removeProperty("transform");
+      svgEl.style.removeProperty("transform-origin");
+      svgEl.style.removeProperty("width");
+    } else {
+      // Zoomed: scale from top-left so panning works naturally with overflow:auto.
+      svgEl.style.transform = `scale(${pct / 100})`;
+      svgEl.style.transformOrigin = "top left";
+      // Expand the logical width so the scaled SVG has room inside the scroll box.
+      // Without this, scale() keeps the element's layout box at its original size
+      // and the overflow never triggers (visual overflow is unscrollable).
+      svgEl.style.width = `${pct}%`;
+    }
+  }
+
+  // Update percentage label if the zoom bar is already in the DOM.
+  const label = container.querySelector<HTMLElement>(".diagram-zoom-label");
+  if (label) {
+    label.textContent = pct === ZOOM_DEFAULT_PCT ? "100%" : `${Math.round(pct)}%`;
+    label.setAttribute("aria-label", `Reset zoom (currently ${Math.round(pct)}%)`);
+  }
+
+  // Update button disabled states.
+  const btnMinus = container.querySelector<HTMLButtonElement>(".diagram-zoom-out");
+  const btnPlus  = container.querySelector<HTMLButtonElement>(".diagram-zoom-in");
+  if (btnMinus) btnMinus.disabled = pct <= ZOOM_MIN_PCT;
+  if (btnPlus)  btnPlus.disabled  = pct >= ZOOM_MAX_PCT;
+}
+
+/**
+ * Build the zoom control bar for a diagram figure and append it to the
+ * figcaption. Returns the bar element. Safe to call multiple times —
+ * if a bar is already present it replaces it (to handle theme re-renders).
+ *
+ * DOM structure inserted into .diagram-label (figcaption):
+ *   <div class="diagram-zoom-bar" aria-label="Diagram zoom controls">
+ *     <button class="diagram-zoom-out" aria-label="Zoom out">−</button>
+ *     <button class="diagram-zoom-label" aria-label="Reset zoom (currently 100%)">100%</button>
+ *     <button class="diagram-zoom-in"  aria-label="Zoom in">+</button>
+ *   </div>
+ */
+export function buildZoomBar(container: HTMLElement): void {
+  const figcaption = container.querySelector<HTMLElement>(".diagram-label");
+  if (!figcaption) return;
+
+  // Remove any existing zoom bar so we don't double-bind on theme re-renders.
+  figcaption.querySelector(".diagram-zoom-bar")?.remove();
+
+  const bar = document.createElement("div");
+  bar.className = "diagram-zoom-bar";
+  bar.setAttribute("aria-label", "Diagram zoom controls");
+
+  const btnOut = document.createElement("button");
+  btnOut.type = "button";
+  btnOut.className = "diagram-zoom-btn diagram-zoom-out";
+  btnOut.setAttribute("aria-label", "Zoom out");
+  btnOut.textContent = "−";
+
+  const label = document.createElement("button");
+  label.type = "button";
+  label.className = "diagram-zoom-btn diagram-zoom-label";
+  label.setAttribute("aria-label", "Reset zoom (currently 100%)");
+  label.textContent = "100%";
+
+  const btnIn = document.createElement("button");
+  btnIn.type = "button";
+  btnIn.className = "diagram-zoom-btn diagram-zoom-in";
+  btnIn.setAttribute("aria-label", "Zoom in");
+  btnIn.textContent = "+";
+
+  bar.append(btnOut, label, btnIn);
+  figcaption.append(bar);
+
+  // Sync initial state (respects any step already on the container).
+  applyZoom(container, currentZoomStep(container));
+
+  // Wire events — use a single handler on the bar to avoid accumulating
+  // multiple listeners if buildZoomBar is called again.
+  bar.addEventListener("click", (e) => {
+    const target = e.target as HTMLElement;
+    const step = currentZoomStep(container);
+    if (target.closest(".diagram-zoom-out")) {
+      applyZoom(container, step - 1);
+    } else if (target.closest(".diagram-zoom-in")) {
+      applyZoom(container, step + 1);
+    } else if (target.closest(".diagram-zoom-label")) {
+      // Reset to fit (step 0).
+      applyZoom(container, 0);
+    }
+  });
+
+  // Keyboard: Space / Enter already fire click on <button>; arrow keys nudge.
+  bar.addEventListener("keydown", (e) => {
+    const ke = e as KeyboardEvent;
+    if (ke.key === "ArrowRight" || ke.key === "ArrowUp") {
+      ke.preventDefault();
+      applyZoom(container, currentZoomStep(container) + 1);
+    } else if (ke.key === "ArrowLeft" || ke.key === "ArrowDown") {
+      ke.preventDefault();
+      applyZoom(container, currentZoomStep(container) - 1);
+    }
+  });
 }
 
 /** Restore / show the fallback <pre><code> source view. */
@@ -270,7 +434,12 @@ export async function reRenderAllDiagrams(): Promise<void> {
       // Recover source from fallback pre if errored, or from data attribute.
       const source = container.dataset.mermaidSource ?? "";
       if (!source) continue;
-      tasks.push(renderDiagram(blockId, source, container, true));
+      // After re-render, rebuild the zoom bar so it re-wires onto the fresh SVG.
+      tasks.push(
+        renderDiagram(blockId, source, container, true).then(() => {
+          buildZoomBar(container);
+        }),
+      );
     }
   }
   await Promise.allSettled(tasks);

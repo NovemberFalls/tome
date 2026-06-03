@@ -6,10 +6,9 @@
     <meta name="tome-session-token" content="" />
     <title>Tome — read code like a book</title>
     <!--
-      Local-first: we use the codex font STACKS (themes.ts) but rely on SYSTEM
-      fallbacks (Georgia / system-ui / ui-monospace). NO Google Fonts <link> —
-      it would be a network request, violating local-first.
-      TODO(E12): vendor Fraunces/Newsreader/Sora/JetBrains Mono woff2 into public/fonts
+      Local-first: fonts are vendored woff2 files in public/fonts/ (OFL-1.1).
+      @font-face rules at the top of styles.css load them via same-origin paths.
+      No Google Fonts <link> — zero network dependency for typography.
     -->
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -104,18 +103,17 @@
         .reading is centered with margin:0 auto and capped at --measure.
         The right #sidepanel is GONE.
 
-        FLOOR-PLAN HOME: #floorplan is an in-flow section INSIDE #book, rendered
-        as the first child of the book column by render/book.ts (Tier 2 wires
-        renderFloorplan to write into it). It sits between the cover and the
-        first chapter, making it the book's home page that the user scrolls
-        past naturally. It is NOT a sticky sidebar element.
+        FLOW HOME: #flow is an in-flow section INSIDE #book, rendered as the
+        first child of the book column by render/book.ts (renderBookColumn calls
+        renderFlowSpine to write into it). It sits between the cover and the first
+        chapter, making it the book's home page that the user scrolls past naturally.
+        It is NOT a sticky sidebar element.
 
-        Placement rationale: putting #floorplan inside #book (rather than as a
-        sibling before it) means a single call to renderBookColumn can own the
-        entire reading flow. The cover anchor (#cover) and the floorplan anchor
-        (#floorplan) both live in #book's scroll flow. layout.ts sections()
-        watches #cover and .chapter — the floorplan section has neither class so
-        it is front-matter that scrolls past without being a spy target.
+        Placement rationale: putting #flow inside #book means a single call to
+        renderBookColumn owns the entire reading flow. The cover anchor (#cover)
+        and the flow anchor (#flow) both live in #book's scroll flow. layout.ts
+        sections() watches #cover and .chapter — the flow section has neither
+        class so it is front-matter that scrolls past without being a spy target.
       -->
       <main class="reader" id="reader">
         <!-- Launcher-mode narration control bar (model · chapters cap · Narrate).
@@ -178,16 +176,15 @@
               </section>
 
               <!--
-                #book is the chapter column. Tier 2's renderBookColumn writes:
+                #book is the chapter column. renderBookColumn (render/book.ts) writes:
                   1. <section id="cover" class="cover"> — the book cover
-                  2. <section id="floorplan" class="floorplan"> — floor-plan home
-                     (floorplan.ts renders INTO this; it is created by renderBookColumn)
+                  2. <section id="flow" class="flow-view"> — customer journey spine
+                     (flowView.ts renders INTO this; it is created by renderBookColumn)
                   3. <article class="chapter" data-chapter="..."> × N — chapters
 
-                #floorplan does NOT exist in static HTML — renderBookColumn
-                creates it. Tier 2 must ensure renderBookColumn inserts the
-                floorplan section (with id="floorplan") between cover and chapters.
-                See CONTRACT HANDOFF for the required element id.
+                #flow does NOT exist in static HTML — renderBookColumn creates it.
+                The TOC home link points at #flow. The old #floorplan anchor is
+                deprecated (bundle.maps / cover.mapId are no longer emitted).
               -->
               <article id="book" class="book" hidden></article>
             </div>

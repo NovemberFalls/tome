@@ -9,7 +9,8 @@ import type { Block, Citation, TomeBundle } from "@tome/shared";
 import { el, escapeHtml } from "../dom.js";
 import { renderMarkdown } from "../markdown.js";
 import { attachCitationInteractions } from "../citations.js";
-import { renderDiagram } from "../mermaid.js";
+import { renderDiagram, buildZoomBar } from "../mermaid.js";
+import { highlightCodeEl } from "../highlight.js";
 
 function tag(block: Block, node: HTMLElement): HTMLElement {
   node.id = block.id;
@@ -19,7 +20,16 @@ function tag(block: Block, node: HTMLElement): HTMLElement {
 }
 
 function renderHeading(block: Block): HTMLElement {
-  const depth = Math.min(Math.max(block.depth ?? 2, 1), 6);
+  // Chapter titles are now <h2> (see chapter.ts). Block-level headings nest
+  // under the chapter <h2>, so they start at h3 and go deeper. We clamp to
+  // h3–h6 so no block ever emits an h1 or h2, preserving the heading hierarchy:
+  //   h1  → cover title only (renderCover in book.ts)
+  //   h2  → chapter titles (renderChapter in chapter.ts)
+  //   h3+ → block headings (here), depth-aware up to h6
+  const rawDepth = block.depth ?? 3;
+  // Map raw depth (1-based from the engine, often 1 or 2 for "section" headings)
+  // so that depth=1 → h3, depth=2 → h4, etc., clamped to h6 max.
+  const depth = Math.min(Math.max(rawDepth + 2, 3), 6);
   const h = document.createElement(`h${depth}` as keyof HTMLElementTagNameMap);
   h.className = "block-heading";
   h.textContent = block.text ?? "";
@@ -71,7 +81,12 @@ function renderMermaid(block: Block): HTMLElement {
   // the container immediately). The idempotency guard inside renderDiagram
   // ensures a block is never double-rendered if applyChapterBlocks calls us
   // again on the same DOM node.
-  void renderDiagram(block.id, source, wrap);
+  // After the render resolves we build the zoom bar so it wires onto the real
+  // SVG element. If the render fails (error path) the zoom bar is still built
+  // but applyZoom finds no SVG and is a no-op, so no harm done.
+  void renderDiagram(block.id, source, wrap).then(() => {
+    buildZoomBar(wrap);
+  });
 
   return tag(block, wrap);
 }
@@ -128,6 +143,13 @@ function renderCode(block: Block, citations: Record<string, Citation>): HTMLElem
   code.textContent = block.code ?? "";
   pre.append(code);
   fig.append(pre);
+
+  // Kick off syntax highlighting asynchronously (fire-and-forget, like mermaid's
+  // renderDiagram call). Plain text is the immediate fallback while the highlighter
+  // chunk loads. The `data-hl` marker on the <code> element ensures idempotency
+  // and allows ensureAllHighlighted() in highlight.ts to find unhighlighted elements
+  // before the static export clones the DOM (Tier 2 export hook).
+  void highlightCodeEl(code, block.language);
 
   if (block.citationId) {
     const id = block.citationId;

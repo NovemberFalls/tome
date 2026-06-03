@@ -59,8 +59,7 @@
           "required": ["title"],
           "properties": {
             "title": { "type": "string" },
-            "blurb": { "type": "string" },
-            "mapId": { "type": "string" }
+            "blurb": { "type": "string" }
           }
         },
         "chapters": { "type": "array", "items": { "$ref": "#/definitions/chapter" } }
@@ -70,7 +69,11 @@
       "type": "object",
       "additionalProperties": { "$ref": "#/definitions/citation" }
     },
-    "maps": { "type": "array", "items": { "$ref": "#/definitions/map" } },
+    "flow": {
+      "type": "array",
+      "description": "The customer-journey spine — the FLOW lens and the book's home view. Ordered steps; each links to its narrative chapter and the code that implements it.",
+      "items": { "$ref": "#/definitions/flowStep" }
+    },
     "graph": {
       "type": "object",
       "properties": {
@@ -96,6 +99,30 @@
 
   "definitions": {
     "level": { "type": "string", "enum": ["exec", "contributor", "deep"] },
+
+    "flowStep": {
+      "type": "object",
+      "required": ["id", "order", "title", "chapterId"],
+      "description": "One step in the customer's journey through the product. Steps are ordered (0-based, contiguous). Each step ties the three lenses together: chapterId (narrative), citationIds (real code), graphNodeIds (dependency drill-in).",
+      "properties": {
+        "id": { "type": "string", "description": "Stable step id, e.g. fs-00." },
+        "order": { "type": "integer", "minimum": 0, "description": "Journey position, 0-based and contiguous. Must be unique across all steps in the flow." },
+        "title": { "type": "string", "description": "User-facing verb phrase, e.g. 'Create a profile'." },
+        "summary": { "type": "string", "description": "One-line, user-facing summary of what happens in this step." },
+        "chapterId": { "type": "string", "description": "The narrative chapter that tells this step's story. Must resolve to a chapter in book.chapters." },
+        "surfaceId": { "type": "string", "description": "Which surface/branch this step primarily belongs to." },
+        "citationIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Citations proving the code path that implements this step. Each must resolve to a key in citations."
+        },
+        "graphNodeIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Dependency-graph node ids (files/modules) this step exercises. Each must resolve to a node in graph.nodes."
+        }
+      }
+    },
 
     "surface": {
       "type": "object",
@@ -191,56 +218,6 @@
         "snippetStartLine": { "type": "integer", "minimum": 1 },
         "snippet": { "type": "string" },
         "commit": { "type": ["string", "null"] }
-      }
-    },
-
-    "map": {
-      "type": "object",
-      "required": ["id", "nodes", "edges"],
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "scope": { "type": "string", "enum": ["business", "surface"] },
-        "surfaceId": { "type": "string" },
-        "nodes": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["id", "label", "kind", "x", "y", "w", "h"],
-            "properties": {
-              "id": { "type": "string" },
-              "label": { "type": "string" },
-              "kind": { "type": "string", "enum": ["branch", "department", "entrypoint", "store", "supplier", "records", "pillar"] },
-              "x": { "type": "number" },
-              "y": { "type": "number" },
-              "w": { "type": "number" },
-              "h": { "type": "number" },
-              "color": { "type": "string" },
-              "chapterId": { "type": "string" },
-              "surfaceId": { "type": "string" },
-              "mapId": { "type": "string" },
-              "pillar": {
-                "type": "string",
-                "enum": ["frontend", "backend"],
-                "description": "Which business pillar this node belongs to. Set on pillar and branch nodes in the overview map."
-              }
-            }
-          }
-        },
-        "edges": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["id", "from", "to"],
-            "properties": {
-              "id": { "type": "string" },
-              "from": { "type": "string" },
-              "to": { "type": "string" },
-              "label": { "type": "string" },
-              "kind": { "type": "string", "enum": ["flow", "supply", "depends", "contains"] }
-            }
-          }
-        }
       }
     },
 

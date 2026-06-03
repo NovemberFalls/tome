@@ -1,15 +1,19 @@
 /**
  * Tome engine core — the deterministic structural scan, platform-agnostic.
  *
- * `scanWithPlatform(platform, opts)` runs every structural pass (NO LLM) over a
- * `Platform` adapter (Node or browser) and returns a schema-valid `TomeBundle`:
- * a book of HONEST `pending` chapter stubs plus the business map, dependency
- * graph, and manifests. NO `node:` imports — file access is via `platform.fs`,
- * and every analysis pass consumes the read-once `FileMap` rather than the fs.
+ * `scanWithPlatform(platform, opts)` runs every structural pass (NO LLM — unless
+ * a narrator is supplied) over a `Platform` adapter (Node or browser) and returns
+ * a schema-valid `TomeBundle`: a book of HONEST `pending` chapter stubs plus the
+ * flow spine, dependency graph, and manifests. NO `node:` imports — file access
+ * is via `platform.fs`, and every analysis pass consumes the read-once `FileMap`
+ * rather than the fs.
  *
  * Pipeline:
  *   walk(→ fileMap) → languages → loc → imports(classify) → surfaces →
- *   manifests → graph → chapters(+citations) → business map → assemble(+validate)
+ *   manifests → graph → flow(fallback or LLM) → chapters(from flow) →
+ *   [narrate] → assemble(+validate)
+ *
+ * The home view is `bundle.flow` (the user-journey spine).
  */
 
 import type {
@@ -22,6 +26,7 @@ import type {
   Block,
   Citation,
   ModelStamp,
+  FlowStep,
 } from "@tome/shared";
 
 import type { Platform } from "../platform/types.js";
@@ -46,8 +51,8 @@ import {
   type BareImportOccurrence,
 } from "./manifest.js";
 import { buildGraph, type FileImports } from "./graph.js";
+import { discoverFlow, assignFlowChapterIds } from "./flow.js";
 import { buildChapters, type ChapterBuildResult } from "./chapters.js";
-import { buildMapSet } from "./map.js";
 import { assembleBundle } from "./bundle.js";
 import {
   narrateChapter,
@@ -187,9 +192,7 @@ export async function scanWithPlatform(
   // throwing callback can never corrupt the scan (the walk must finish).
   const emit = makeProgressEmitter(opts.onProgress);
 
-  // 1. Walk — reads every kept text file once into the FileMap. We emit a
-  // throttled `walking` event roughly every WALK_THROTTLE files so a big repo
-  // streams progress instead of sitting silent.
+  // 1. Walk — reads every kept text file once into the FileMap.
   let lastWalkEmit = 0;
   const { fileMap, files } = await walk(platform.fs, {
     onFile: (filesSeen, relPath) => {
@@ -199,7 +202,6 @@ export async function scanWithPlatform(
       }
     },
   });
-  // Final walk count (so the UI lands on the true total, not the last multiple).
   emit({ phase: "walking", filesSeen: files.length });
   const fileSet = new Set(files.map((f) => f.relPath));
 
@@ -236,25 +238,50 @@ export async function scanWithPlatform(
   // 7. Dependency graph.
   emit({ phase: "graph", filesSeen: files.length });
   const sourceFileList = [...sourceFiles].sort();
-  const { graph, resolvedEdges } = buildGraph({
+  const { graph } = buildGraph({
     sourceFiles: sourceFileList,
     loc,
     fileSurface,
     fileImports: toFileImportsList(fileImports),
   });
 
-  // 8. Chapters (+ citations) per surface.
+  // 8. Flow discovery — the user-journey spine.
+  // In the deterministic `scan` path (no narrator) we use the fallback flow.
+  // When a narrator is supplied we run LLM flow discovery with its client.
+  // This is the first place the model touches the project (and only for the
+  // flow step; chapter narration runs separately in step 8b).
+  const flowDiscovery = await discoverFlow({
+    surfaces: detected,
+    graph,
+    manifests,
+    fileMap,
+    projectName,
+    primaryLanguage: langSummary.primaryLanguage,
+    // Pass the narrator's client + model for LLM flow discovery. When no
+    // narrator is configured, `client` is undefined and the deterministic
+    // fallback runs instead.
+    client: opts.narrator?.client,
+    model: opts.narrator?.model,
+  });
+
+  // 9. Chapters (+ citations) from the flow steps.
   emit({ phase: "chapters", filesSeen: files.length });
   const chapterResult = buildChapters(
-    detected.map((s) => ({
-      surface: s,
+    {
+      steps: flowDiscovery.steps,
       loc,
       fileLanguage: langSummary.fileLanguage,
-    })),
+    },
     fileMap,
   );
 
-  // 8b. Optional narration stage — turn `pending` stubs into real chapters.
+  // Wire the flow step chapterIds now that chapters have been built.
+  const flow: FlowStep[] = assignFlowChapterIds(
+    flowDiscovery.steps,
+    chapterResult.chaptersByOrder,
+  );
+
+  // 9b. Optional narration stage — turn `pending` stubs into real chapters.
   // Mutates `chapterResult.chapters` in place and folds in verified citations.
   let modelStamp: ModelStamp | undefined;
   if (opts.narrator) {
@@ -272,22 +299,6 @@ export async function scanWithPlatform(
 
   // Structural pipeline complete (narration, if any, has finished).
   emit({ phase: "done", filesSeen: files.length });
-
-  // 9. Map set (overview + per-branch flow maps).
-  // Build a file→chapterId map so the flow maps can aggregate import edges.
-  const fileChapter = buildFileChapterMap(
-    chapterResult.chapterFiles,
-    chapterResult.openingChapterId,
-  );
-  const maps = buildMapSet({
-    surfaces: detected,
-    businessName: projectName,
-    openingChapterId: chapterResult.openingChapterId,
-    subsystemChapters: chapterResult.subsystemChapters,
-    fileSurface,
-    resolvedEdges,
-    fileChapter,
-  });
 
   // 10. Project info + emitted surfaces (now wired to their chapter ids).
   const emittedSurfaces: Surface[] = detected.map((s) =>
@@ -320,7 +331,7 @@ export async function scanWithPlatform(
     surfaces: emittedSurfaces,
     chapters: chapterResult.chapters,
     citations: chapterResult.citations,
-    maps,
+    flow,
     graph,
     manifests,
     model: modelStamp,
@@ -392,10 +403,6 @@ async function narrateAllChapters(input: NarrateAllInput): Promise<ModelStamp> {
     work.push({ chapter, ctx });
   }
 
-  // `total` is the CAPPED count (the pre-pass already honoured maxChapters), and
-  // `index` is 0-based within this run (0..total-1). The viewer renders
-  // "Narrating {index + 1}/{total}", so a 0-based index here yields "1/1" for a
-  // single-chapter run — NOT the "2/1" a 1-based index would produce.
   const total = work.length;
   for (let i = 0; i < work.length; i++) {
     const { chapter, ctx } = work[i]!;
@@ -409,7 +416,6 @@ async function narrateAllChapters(input: NarrateAllInput): Promise<ModelStamp> {
 
     try {
       const result = await narrateChapter(ctx, client, model);
-      // Replace the stub blocks; fold in verified citations + link ids.
       chapter.blocks = result.blocks;
       chapter.status = "complete";
       const citeIds = Object.keys(result.citations);
@@ -445,7 +451,9 @@ async function narrateAllChapters(input: NarrateAllInput): Promise<ModelStamp> {
         chapterId: chapter.id,
         message,
       });
-      // Leave the chapter `pending` — honest, not fabricated.
+      // Leave the chapter `pending` — honest, not fabricated — but rewrite its
+      // stub note so the bundle tells the truth instead of "Run Tome with a model".
+      rewriteFailedChapterNote(chapter, message);
     }
   }
 
@@ -473,7 +481,6 @@ function buildChapterContext(input: BuildCtxInput): ChapterContext {
   let totalLoc = 0;
   for (const rel of input.relFiles) {
     const entry = input.fileMap.get(rel);
-    // Skip binary/over-cap files (no content) — can't cite what we can't read.
     if (!entry || entry.content === "") continue;
     const l = input.loc.get(rel) ?? 0;
     totalLoc += l;
@@ -508,13 +515,52 @@ function buildChapterContext(input: BuildCtxInput): ChapterContext {
 
 // ── Internal helpers ─────────────────────────────────────────────────────
 
+/** Maximum length of the failure reason line written into the stub note. */
+const FAILED_NOTE_MAX_REASON = 200;
+
+/**
+ * Rewrite a failed chapter's pending stub note in place so the persisted bundle
+ * is honest: instead of "Run Tome with a model to write this chapter" it carries
+ * a single-line reason and a Re-narrate hint. The chapter's `status` stays
+ * `"pending"` so Re-narrate still targets it.
+ *
+ * Strategy: find the first `callout` block whose `title` starts with "Narration"
+ * (the stub built by `chapters.ts` `notePending`) and rewrite it. If none is
+ * found, append a new one. The block is kept valid: `kind: "note"`, no provenance
+ * required (only `why` callouts need it).
+ */
+function rewriteFailedChapterNote(chapter: Chapter, message: string): void {
+  // Truncate the reason to a single line, max 200 chars.
+  const reason = message
+    .split(/\r?\n/)[0]!
+    .slice(0, FAILED_NOTE_MAX_REASON)
+    .trimEnd();
+
+  const idx = chapter.blocks.findIndex(
+    (b) => b.type === "callout" && b.title?.startsWith("Narration"),
+  );
+
+  const failedBlock: Block = {
+    id: idx >= 0 ? chapter.blocks[idx]!.id : `${chapter.id}/b-failed`,
+    type: "callout",
+    level: "exec",
+    kind: "note",
+    title: "Narration failed",
+    markdown: `Narration was attempted but failed after retries: ${reason}. Use Re-narrate to try again.`,
+  };
+
+  if (idx >= 0) {
+    chapter.blocks[idx] = failedBlock;
+  } else {
+    chapter.blocks.push(failedBlock);
+  }
+}
+
 /** Emit a throttled `walking` event roughly every this-many files. */
 const WALK_THROTTLE = 25;
 
 /**
- * Wrap an optional `onProgress` sink into a non-throwing emitter. A host
- * callback that throws (e.g. a closed SSE stream) must never abort the scan, so
- * we swallow callback errors here. Returns a no-op when no sink was supplied.
+ * Wrap an optional `onProgress` sink into a non-throwing emitter.
  */
 function makeProgressEmitter(
   sink: ((ev: ScanProgress) => void) | undefined,
@@ -579,32 +625,6 @@ function toFileImportsList(map: ImportMap): FileImports[] {
 }
 
 /**
- * Build a file → chapterId map from the chapter build result. Every file that
- * appears in a chapter's file list is mapped to that chapter's id. Used by the
- * map builder to aggregate file-level import edges into inter-chapter edges.
- */
-function buildFileChapterMap(
-  chapterFiles: Map<string, string[]>,
-  openingChapterId: Map<string, string>,
-): Map<string, string> {
-  const fileChapter = new Map<string, string>();
-  for (const [chapterId, files] of chapterFiles) {
-    for (const rel of files) {
-      fileChapter.set(rel, chapterId);
-    }
-  }
-  // openingChapterId entries are already in chapterFiles (the opening chapter
-  // lists its entry-point files there), but we re-check for completeness.
-  for (const chapterId of openingChapterId.values()) {
-    const files = chapterFiles.get(chapterId);
-    if (files) {
-      for (const rel of files) fileChapter.set(rel, chapterId);
-    }
-  }
-  return fileChapter;
-}
-
-/**
  * Build one manifest per surface: parse the real `package.json` if present,
  * otherwise reconstruct from the bare imports of that surface's files.
  */
@@ -624,17 +644,14 @@ function buildManifests(
         manifests.push(parsed);
         continue;
       }
-      // Fall through to reconstruction if the file was unparseable.
     }
 
-    // Reconstruct from bare imports of files assigned to this surface.
     const occ: BareImportOccurrence[] = [];
     for (const rel of surface.files) {
       if (fileSurface.get(rel) !== surface.id) continue;
       const imports = fileImports.get(rel);
       if (imports) occ.push(...bareOccurrences(rel, imports));
     }
-    // Only emit a reconstructed manifest if there is at least one dependency.
     if (occ.length > 0) {
       manifests.push(reconstructManifest(surface.id, occ));
     }

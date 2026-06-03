@@ -10,11 +10,16 @@
  *     and its header status pill updated,
  *   - the matching TOC item shows a per-chapter state (queued / narrating /
  *     done / error), and
- *   - the matching floor-plan node shows the same state.
+ *   - the matching home-view node (a flow step card) shows the same state.
  *
  * Status keys are stable chapter ids, shared by chapter.ts (`data-chapter`),
- * book.ts (TOC links carry `data-chapter` too) and floorplan.ts (nodes carry
- * `data-chapter`). All three are tagged at render time so we can find them here.
+ * book.ts (TOC links carry `data-chapter` too) and flowView.ts (flow-spine step
+ * cards carry `data-chapter`). All three are tagged at render time so we can
+ * find them here.
+ *
+ * The home view is the flow-spine (flowView.ts, class `.fv-node`). The selector
+ * below queries for `.fv-node[data-chapter]` — the `data-chapter` + `data-state`
+ * attribute contract is shared with the TOC so the live state mechanism is uniform.
  */
 import type { Block, Citation, TomeBundle } from "@tome/shared";
 import { clear, el } from "./dom.js";
@@ -30,11 +35,11 @@ const STATE_LABEL: Record<ChapterState, string> = {
   error: "error",
 };
 
-/** Tag a chapter's TOC item + floor-plan node so live updates can find them. */
+/** Tag a chapter's TOC item + flow-spine step node so live updates can find them. */
 function chapterTargets(chapterId: string): {
   section: HTMLElement | null;
   tocItem: HTMLElement | null;
-  fpNode: SVGGElement | null;
+  flowNode: SVGGElement | null;
 } {
   const section = document.querySelector<HTMLElement>(
     `.chapter[data-chapter="${cssEscape(chapterId)}"]`,
@@ -42,10 +47,11 @@ function chapterTargets(chapterId: string): {
   const tocItem = document.querySelector<HTMLElement>(
     `.toc-item[data-chapter="${cssEscape(chapterId)}"]`,
   );
-  const fpNode = document.querySelector<SVGGElement>(
-    `.fp-node[data-chapter="${cssEscape(chapterId)}"]`,
+  // The flow-spine step cards carry class `fv-node` and `data-chapter` (flowView.ts).
+  const flowNode = document.querySelector<SVGGElement>(
+    `.fv-node[data-chapter="${cssEscape(chapterId)}"]`,
   );
-  return { section, tocItem, fpNode };
+  return { section, tocItem, flowNode };
 }
 
 /** Minimal CSS.escape shim (chapter ids are `ch-NN` style, but be safe). */
@@ -56,9 +62,9 @@ function cssEscape(value: string): string {
   return value.replace(/["\\\]]/g, "\\$&");
 }
 
-/** Set a chapter's live state across the section header, TOC, and floor plan. */
+/** Set a chapter's live state across the section header, TOC, and flow-spine node. */
 export function setChapterState(chapterId: string, state: ChapterState): void {
-  const { section, tocItem, fpNode } = chapterTargets(chapterId);
+  const { section, tocItem, flowNode } = chapterTargets(chapterId);
 
   if (section) {
     section.dataset.state = state;
@@ -89,9 +95,9 @@ export function setChapterState(chapterId: string, state: ChapterState): void {
     }
   }
 
-  if (fpNode) {
-    fpNode.dataset.state = state;
-    fpNode.setAttribute("data-state", state);
+  if (flowNode) {
+    flowNode.dataset.state = state;
+    flowNode.setAttribute("data-state", state);
   }
 }
 

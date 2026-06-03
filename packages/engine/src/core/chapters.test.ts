@@ -1,13 +1,17 @@
 /**
- * Empty/trivial-subsystem dropping in the chapter-build stage.
+ * Flow-driven chapter building tests.
  *
- * A subsystem dir with no narratable content (no recognised source file, or 0
- * LOC -- e.g. a `.wrangler`-style dir of build-state blobs, or a folder of only
- * gitignored / binary files) must NOT produce a chapter. The real subsystem
- * still gets one, the surface's opening chapter is always kept (even when tiny),
- * and the emitted bundle stays referentially intact: no dangling chapterId in
- * `surface.chapterIds`, the business map, or the outline, and `chapter.order` is
- * contiguous (0..N-1).
+ * The book spine is now the user journey (`FlowStep[]` from `flow.ts`), so
+ * chapter building is 1-to-1 with flow steps — one chapter per step. These
+ * tests verify:
+ *
+ *   - The deterministic fallback produces one step/chapter per surface,
+ *     the bundle validates, and the flow spine is wired correctly.
+ *   - Chapter `order` is contiguous and matches step order.
+ *   - The opening chapter (order=0) carries a real code citation from its
+ *     step's first graphNodeId file (the "front door" exhibit).
+ *   - No "why" callouts are emitted in the deterministic pass.
+ *   - No dangling chapter refs in surfaces or outline.
  *
  * Driven through `scanWithPlatform` over an in-memory FileSource (the same
  * platform seam the browser uses), so this is a full deterministic-scan check.
@@ -69,7 +73,7 @@ function memoryPlatform(files: Record<string, string>): Platform {
     fs: new MemoryFileSource(new Map(Object.entries(files))),
     git: async () => null,
     sourceType: "folder",
-    sourceRef: "drop-empties-fixture",
+    sourceRef: "flow-chapters-fixture",
   };
 }
 
@@ -81,27 +85,20 @@ function assertNoDanglingChapterRefs(bundle: TomeBundle): void {
     for (const cid of s.chapterIds ?? []) {
       assert.ok(
         chapterIds.has(cid),
-        `surface ${s.id} references dropped/unknown chapter "${cid}"`,
+        `surface ${s.id} references unknown chapter "${cid}"`,
       );
     }
   }
 
-  for (const map of bundle.maps ?? []) {
-    const nodeIds = new Set(map.nodes.map((n) => n.id));
-    for (const n of map.nodes) {
-      if (n.chapterId) {
-        assert.ok(
-          chapterIds.has(n.chapterId),
-          `map ${map.id} node ${n.id} -> dropped/unknown chapter "${n.chapterId}"`,
-        );
-      }
-    }
-    for (const e of map.edges) {
-      assert.ok(nodeIds.has(e.from), `map ${map.id} edge ${e.id} "from" dangles`);
-      assert.ok(nodeIds.has(e.to), `map ${map.id} edge ${e.id} "to" dangles`);
-    }
+  // flow steps must resolve to real chapters.
+  for (const step of bundle.flow ?? []) {
+    assert.ok(
+      chapterIds.has(step.chapterId),
+      `flow step ${step.id} chapterId "${step.chapterId}" must exist in chapters`,
+    );
   }
 
+  // outline must reference real chapters.
   const walkOutline = (
     nodes: { chapterId?: string; children?: unknown[] }[],
   ): void => {
@@ -109,7 +106,7 @@ function assertNoDanglingChapterRefs(bundle: TomeBundle): void {
       if (node.chapterId) {
         assert.ok(
           chapterIds.has(node.chapterId),
-          `outline references dropped/unknown chapter "${node.chapterId}"`,
+          `outline references unknown chapter "${node.chapterId}"`,
         );
       }
       if (Array.isArray(node.children)) {
@@ -122,18 +119,9 @@ function assertNoDanglingChapterRefs(bundle: TomeBundle): void {
   walkOutline(bundle.outline ?? []);
 }
 
-/** The titles of subsystem (non-opening) chapters in the bundle. */
-function subsystemTitles(bundle: TomeBundle): string[] {
-  return bundle.book.chapters
-    .filter((c) => c.businessTitle !== "Opening for Business")
-    .map((c) => c.title ?? c.businessTitle);
-}
+// ── Core flow-spine behaviour ─────────────────────────────────────────────────
 
-test("a subsystem of only a binary file produces NO chapter; the real one does", async () => {
-  // Top-level dirs under the surface root are the subsystems. `code/` carries
-  // real source so it is kept; `assets/` holds only a .wasm blob (the walk
-  // records it binary with empty content -> 0 source files, 0 LOC) so it is
-  // dropped. `index.ts` at the root is the tiny entry point -> opening kept.
+test("single-surface project: one flow step, one chapter, bundle validates", async () => {
   const bundle = await scanWithPlatform(
     memoryPlatform({
       "package.json": JSON.stringify(
@@ -148,8 +136,6 @@ test("a subsystem of only a binary file produces NO chapter; the real one does",
         "  for (let i = 0; i < 10; i++) total += i;\n" +
         "  return total;\n" +
         "}\n",
-      // Empty/trivial subsystem: a single binary blob, no narratable source.
-      "assets/model.wasm": "  binary-bytes ",
     }),
     { projectName: "fixture" },
   );
@@ -157,58 +143,144 @@ test("a subsystem of only a binary file produces NO chapter; the real one does",
   const { ok, errors } = validateBundle(bundle);
   assert.ok(ok, `bundle should validate, got:\n${errors.join("\n")}`);
 
-  const titles = subsystemTitles(bundle);
-  assert.ok(
-    titles.includes("code"),
-    `the real "code" subsystem should have a chapter, got: ${titles.join(", ")}`,
-  );
-  assert.ok(
-    !titles.includes("assets"),
-    `the empty "assets" subsystem must have NO chapter, got: ${titles.join(", ")}`,
-  );
+  // One surface → deterministic fallback → one flow step → one chapter.
+  assert.equal(bundle.surfaces.length, 1, "one surface");
+  assert.ok((bundle.flow?.length ?? 0) >= 1, "at least one flow step");
+  assert.equal(bundle.book.chapters.length, bundle.flow!.length, "chapters == flow steps");
 
-  assertNoDanglingChapterRefs(bundle);
-
-  // `order` is contiguous 0..N-1 after the drop.
+  // chapter.order must be contiguous 0..N-1.
   const orders = bundle.book.chapters.map((c) => c.order).sort((a, b) => a - b);
   assert.deepEqual(
     orders,
     orders.map((_, i) => i),
     `chapter.order must be contiguous 0..N-1, got: ${orders.join(", ")}`,
   );
+
+  assertNoDanglingChapterRefs(bundle);
 });
 
-test("the opening / entry-point chapter is kept even when its file is tiny", async () => {
-  // The whole surface is a one-line entry point plus a single binary-only dir.
-  // The opening chapter (the front door) must survive regardless of size.
+test("no 'why' callouts in the deterministic pass", async () => {
   const bundle = await scanWithPlatform(
     memoryPlatform({
-      "package.json": JSON.stringify(
-        { name: "tiny", version: "1.0.0", main: "index.ts" },
-        null,
-        2,
-      ),
+      "package.json": JSON.stringify({ name: "nowhy", version: "1.0.0" }),
       "index.ts": "export const x = 1;\n",
-      // A subsystem dir of only a binary blob -> dropped, but it must not take
-      // the opening chapter with it.
-      "blobs/data.bin": "   ",
     }),
-    { projectName: "tiny" },
+    { projectName: "nowhy" },
+  );
+
+  for (const ch of bundle.book.chapters) {
+    for (const b of ch.blocks) {
+      assert.notEqual(
+        b.kind,
+        "why",
+        `chapter ${ch.id} must not contain a why callout in the deterministic pass`,
+      );
+    }
+  }
+});
+
+test("flow spine: step ids are fs-00, fs-01… and orders are 0-based contiguous", async () => {
+  const bundle = await scanWithPlatform(
+    memoryPlatform({
+      "backend/package.json": JSON.stringify({ name: "backend", version: "1.0.0" }),
+      "backend/index.ts": "export const api = true;\n",
+      "frontend/package.json": JSON.stringify({ name: "frontend", version: "1.0.0" }),
+      "frontend/index.ts": "export const app = true;\n",
+    }),
+    { projectName: "MyApp" },
   );
 
   const { ok, errors } = validateBundle(bundle);
   assert.ok(ok, `bundle should validate, got:\n${errors.join("\n")}`);
 
-  const opening = bundle.book.chapters.find(
-    (c) => c.businessTitle === "Opening for Business",
-  );
-  assert.ok(opening, "the opening chapter must always be present");
-  assert.equal(opening!.order, 0, "the opening chapter heads the book at order 0");
+  const flow = bundle.flow ?? [];
+  assert.ok(flow.length >= 1, "flow must have at least one step");
 
-  assert.ok(
-    !subsystemTitles(bundle).includes("blobs"),
-    "the binary-only blobs/ subsystem must be dropped",
+  // ids must be fs-NN.
+  for (const step of flow) {
+    assert.match(step.id, /^fs-\d{2}$/, `step id "${step.id}" must match fs-NN`);
+  }
+
+  // orders must be contiguous 0..N-1 and unique.
+  const flowOrders = flow.map((s) => s.order).sort((a, b) => a - b);
+  assert.deepEqual(
+    flowOrders,
+    flowOrders.map((_, i) => i),
+    `flow step orders must be contiguous 0..N-1, got: ${flowOrders.join(", ")}`,
   );
+
+  // The number of flow steps must equal the number of chapters.
+  assert.equal(
+    bundle.book.chapters.length,
+    flow.length,
+    "chapters count must equal flow steps count",
+  );
+
+  assertNoDanglingChapterRefs(bundle);
+});
+
+test("opening chapter (order=0) has businessTitle 'Opening for Business'", async () => {
+  const bundle = await scanWithPlatform(
+    memoryPlatform({
+      "package.json": JSON.stringify({ name: "opener", version: "1.0.0" }),
+      "index.ts": "export const x = 1;\n",
+    }),
+    { projectName: "opener" },
+  );
+
+  const opening = bundle.book.chapters.find((c) => c.order === 0);
+  assert.ok(opening, "chapter at order=0 must exist");
+  assert.equal(
+    opening!.businessTitle,
+    "Opening for Business",
+    "order-0 chapter must have the canonical opening title",
+  );
+});
+
+test("opening chapter (order=0) carries a real code citation from its entry file", async () => {
+  const bundle = await scanWithPlatform(
+    memoryPlatform({
+      "package.json": JSON.stringify(
+        { name: "cite-test", version: "1.0.0", main: "index.ts" },
+        null,
+        2,
+      ),
+      "index.ts": "export const x = 1;\nexport const y = 2;\n",
+    }),
+    { projectName: "cite-test" },
+  );
+
+  const opening = bundle.book.chapters.find((c) => c.order === 0);
+  assert.ok(opening, "opening chapter must exist");
+
+  const codeBlocks = opening!.blocks.filter((b) => b.type === "code");
+  assert.ok(codeBlocks.length >= 1, "opening chapter must have at least one code block");
+
+  // The citation must exist and have a real snippet.
+  const cit = bundle.citations[codeBlocks[0]!.citationId!];
+  assert.ok(cit, "opening chapter code block must have a real citation");
+  assert.ok(cit!.snippet.length > 0, "citation snippet must be non-empty");
+  assert.ok(cit!.file, "citation must have a file");
+});
+
+test("multi-surface: deterministic fallback produces one step per surface", async () => {
+  const bundle = await scanWithPlatform(
+    memoryPlatform({
+      "backend/package.json": JSON.stringify({ name: "backend", version: "1.0.0" }),
+      "backend/index.ts": "export const api = true;\n",
+      "frontend/package.json": JSON.stringify({ name: "frontend", version: "1.0.0" }),
+      "frontend/index.ts": "export const app = true;\n",
+    }),
+    { projectName: "MyApp" },
+  );
+
+  const { ok, errors } = validateBundle(bundle);
+  assert.ok(ok, `bundle should validate, got:\n${errors.join("\n")}`);
+
+  // Two surfaces → two flow steps → two chapters.
+  assert.equal(bundle.surfaces.length, 2, "two surfaces");
+  assert.equal((bundle.flow?.length ?? 0), 2, "two flow steps (one per surface)");
+  assert.equal(bundle.book.chapters.length, 2, "two chapters");
 
   assertNoDanglingChapterRefs(bundle);
 });

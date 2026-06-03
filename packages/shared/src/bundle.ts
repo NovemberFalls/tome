@@ -150,65 +150,36 @@ export interface Citation {
   commit?: string | null;
 }
 
-export type MapNodeKind =
-  | "branch"
-  | "department"
-  | "entrypoint"
-  | "store"
-  | "supplier"
-  | "records"
-  /**
-   * A top-level grouping node in the business overview map. Represents one of
-   * the two business divisions: "Frontend" or "Backend". Pillar nodes carry no
-   * `chapterId` or `mapId` of their own — they are structural headers only.
-   * Branch nodes (the surfaces) reference their pillar via the `pillar` field
-   * on `MapNode`; edge kind "contains" connects pillar→branch.
-   */
-  | "pillar";
-
-export interface MapNode {
+/**
+ * One step in the customer's journey through the product — the FLOW lens, and
+ * the navigational spine of the book. Steps are ordered: what the user does,
+ * in sequence (e.g. "Launch the app" → "Pair your phone" → "Create a profile").
+ *
+ * A user journey cannot be derived from the file tree, so steps are LLM-derived.
+ * Each step ties the three lenses together:
+ *   - `chapterId`    → the NARRATIVE chapter telling this step's story.
+ *   - `citationIds`  → the real code (file:line) that implements the step.
+ *   - `graphNodeIds` → the DEPENDENCY drill-in: graph nodes this step exercises.
+ *
+ * The bundle carries pure semantics (no x/y geometry); the viewer lays steps
+ * out from `order`, so the journey re-flows responsively.
+ */
+export interface FlowStep {
   id: string;
-  label: string;
-  kind: MapNodeKind;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  color?: string;
-  chapterId?: string;
+  /** Journey position, 0-based and contiguous. */
+  order: number;
+  /** User-facing verb phrase, e.g. "Create a profile". */
+  title: string;
+  /** One-line, user-facing summary of what happens in this step. */
+  summary?: string;
+  /** The narrative chapter that tells this step's story. */
+  chapterId: string;
+  /** Which surface/branch this step primarily belongs to. */
   surfaceId?: string;
-  /**
-   * Links this node to a detail map (used by overview branch nodes to drill
-   * into their per-branch flow map). Optional — existing maps are unaffected.
-   */
-  mapId?: string;
-  /**
-   * Which business pillar this node belongs to. Set on `kind:"branch"` nodes
-   * in the overview map so the viewer can group/colour branches without
-   * traversing edges. Also set on `kind:"pillar"` nodes themselves (redundant
-   * but explicit). Optional for compat with existing bundles.
-   */
-  pillar?: Pillar;
-}
-
-export type MapEdgeKind = "flow" | "supply" | "depends" | "contains";
-
-export interface MapEdge {
-  id: string;
-  from: string;
-  to: string;
-  label?: string;
-  kind?: MapEdgeKind;
-}
-
-/** A curated spatial floor-plan — the business map or a per-surface view. */
-export interface FloorMap {
-  id: string;
-  title?: string;
-  scope?: "business" | "surface";
-  surfaceId?: string;
-  nodes: MapNode[];
-  edges: MapEdge[];
+  /** Citations proving the code path that implements this step. */
+  citationIds?: string[];
+  /** Dependency-graph node ids (files/modules) this step exercises. */
+  graphNodeIds?: string[];
 }
 
 export type GraphNodeType = "module" | "file" | "service" | "package";
@@ -274,7 +245,6 @@ export interface OutlineNode {
 export interface Cover {
   title: string;
   blurb?: string;
-  mapId?: string;
 }
 
 export interface Book {
@@ -292,7 +262,13 @@ export interface TomeBundle {
   surfaces: Surface[];
   book: Book;
   citations: Record<string, Citation>;
-  maps?: FloorMap[];
+  /**
+   * The customer-journey spine — the FLOW lens and the book's home view.
+   * Ordered steps; each links to its narrative chapter and the code that
+   * implements it. This is the navigational backbone (replaces the old
+   * import-graph floor-plan as the landing view).
+   */
+  flow?: FlowStep[];
   graph?: DependencyGraph;
   manifests?: Manifest[];
   glossary?: GlossaryEntry[];
@@ -305,7 +281,7 @@ export interface TomeBundle {
 export type TomeEvent =
   | { type: "meta"; project: ProjectInfo; model: ModelStamp; source: SourceStamp; generator: Generator }
   | { type: "surface"; surface: Surface }
-  | { type: "map"; map: FloorMap }
+  | { type: "flow"; flow: FlowStep[] }
   | { type: "graph"; graph: DependencyGraph }
   | { type: "manifest"; manifest: Manifest }
   | { type: "chapter_start"; chapter: Pick<Chapter, "id" | "title" | "businessTitle" | "order" | "surfaceId"> }

@@ -3,18 +3,18 @@
   "generator": {
     "name": "tome",
     "version": "0.1.0",
-    "generatedAt": "2026-06-01T20:44:01.135Z"
+    "generatedAt": "2026-06-02T18:38:25.140Z"
   },
   "model": {
-    "provider": "claude-cli",
-    "name": "opus",
-    "qualityTier": "opus-grade"
+    "provider": "none",
+    "name": "deterministic-scan",
+    "qualityTier": "sketch"
   },
   "source": {
     "type": "folder",
     "ref": "C:\\Code\\Personal\\tome\\packages\\shared",
-    "commit": "5eb5b277165db3bc79396aff1c7ebb894a207c73",
-    "branch": "main",
+    "commit": "cab7621936b9a3acba39ea133fcb42e3c1a539f3",
+    "branch": "feat/viewer-reader-and-graph-floorplan",
     "dirty": true
   },
   "project": {
@@ -31,6 +31,7 @@
     {
       "id": "root",
       "name": "shared",
+      "pillar": "backend",
       "path": ".",
       "language": "typescript",
       "entryPoints": [
@@ -40,25 +41,23 @@
         }
       ],
       "chapterIds": [
-        "ch-00",
-        "ch-01"
+        "ch-00"
       ]
     }
   ],
   "book": {
     "cover": {
       "title": "shared, the Business",
-      "blurb": "Structural scan of shared — 1 building, 2 chapter stubs. Narration pending (run Tome with a model).",
-      "mapId": "campus"
+      "blurb": "Structural scan of shared — 1 branch, 1 chapter stub. Narration pending (run Tome with a model)."
     },
     "chapters": [
       {
         "id": "ch-00",
         "surfaceId": "root",
         "order": 0,
-        "title": "shared: opening & bootstrap",
+        "title": "Use shared",
         "businessTitle": "Opening for Business",
-        "status": "complete",
+        "status": "pending",
         "blocks": [
           {
             "id": "ch-00/b00",
@@ -71,288 +70,28 @@
             "id": "ch-00/b01",
             "type": "prose",
             "level": "exec",
-            "markdown": "Before a single customer is served, every branch of this business agrees on one thing: a shared rulebook. That rulebook is the `@tome/shared` package, and its front desk is a single five-line file, [src/index.ts:1](tome:cite/ch-00-c1). It does almost nothing on its own — and that is the point. It is the one counter where the two halves of the company, the **engine** that writes the book and the **viewer** that displays it, come to collect the same definitions of what a finished product looks like. In business terms this is the storefront's public interface: a tidy front desk that points every visitor to the right department without doing the work itself."
+            "markdown": "**Use shared** — The shared branch of the business. 1 file, ~4 lines, typescript. Structural scan complete; narration pending."
           },
           {
             "id": "ch-00/b02",
-            "type": "prose",
+            "type": "callout",
             "level": "exec",
-            "markdown": "Honesty first: despite the chapter title, this file does **not** unlock the doors, count the register, or open database connections. There is no config load and no bootstrap logic here. What it *does* is publish the company's shared contract — the bundle data types and the validator that enforces them — so that both buildings on the campus speak exactly one language. It is the published policy manual sitting on the front counter, not the act of opening the building."
+            "kind": "note",
+            "title": "Narration pending",
+            "markdown": "Run Tome with a model to write this chapter."
           },
           {
             "id": "ch-00/b03",
-            "type": "prose",
-            "level": "contributor",
-            "markdown": "Mechanically, `src/index.ts` is a *barrel* — a re-export hub. It owns no logic of its own; it forwards two departments wholesale to anyone who imports the package: `./bundle.js` (the records and filing system — the bundle types) and `./validate.js` (the inspector who checks those records are well-formed). See [src/index.ts:3](tome:cite/ch-00-c2). Anything that writes `import { … } from \"@tome/shared\"` is handed both, from this one address."
-          },
-          {
-            "id": "ch-00/b04",
-            "type": "callout",
-            "level": "contributor",
-            "kind": "why",
-            "markdown": "The file states its own purpose in the first line: it is \"the engine↔viewer contract: bundle types + validator.\" Funnelling both halves of the campus through a single published entry point means the engine and the viewer can only ever agree on the *same* definition of a valid bundle — the contract has exactly one front door, so it cannot drift between the two buildings.",
-            "title": "Why one tiny front desk instead of importing each file directly",
-            "provenance": {
-              "type": "comment",
-              "ref": "src/index.ts:1"
-            }
-          },
-          {
-            "id": "ch-00/b05",
             "type": "code",
             "level": "deep",
-            "citationId": "ch-00-c1",
-            "language": "ts",
-            "caption": "The doc comment that declares this file's entire job: it is the contract, nothing more."
-          },
-          {
-            "id": "ch-00/b06",
-            "type": "code",
-            "level": "deep",
-            "citationId": "ch-00-c2",
-            "language": "ts",
-            "caption": "Two re-exports — the filing system (bundle types) and the inspector (validator) — forwarded from a single address."
-          },
-          {
-            "id": "ch-00/b07",
-            "type": "prose",
-            "level": "deep",
-            "markdown": "Note the `.js` extensions on what are TypeScript sources ([src/index.ts:3](tome:cite/ch-00-c2)). This is deliberate ESM (ECMAScript Modules) convention: the compiler keeps the specifier as written, so the path must point at the *emitted* JavaScript the runtime will actually load, even though the file on disk is `bundle.ts`. It is the difference between the name on the office directory and the name on the worker's paycheck — both refer to the same department, but the directory must list the one the building's systems recognize at runtime."
+            "citationId": "c1",
+            "language": "typescript",
+            "code": "/** @tome/shared — the engine↔viewer contract: bundle types + validator. */\n\nexport * from \"./bundle.js\";\nexport * from \"./validate.js\";",
+            "caption": "First 8 lines of the entry point (src/index.ts)."
           }
         ],
         "citationIds": [
-          "ch-00-c1",
-          "ch-00-c2"
-        ]
-      },
-      {
-        "id": "ch-01",
-        "surfaceId": "root",
-        "order": 1,
-        "title": "src",
-        "businessTitle": "The Src Department",
-        "status": "complete",
-        "blocks": [
-          {
-            "id": "ch-01/b00",
-            "type": "heading",
-            "level": "exec",
-            "text": "The Src Department",
-            "depth": 1
-          },
-          {
-            "id": "ch-01/b01",
-            "type": "prose",
-            "level": "exec",
-            "markdown": "The Src Department isn't a storefront — no customer ever walks in here. It's the company's **standards-and-records office**: it writes the official paperwork that two other departments must both honor. Tome's engine (the *producer*) fills out a `.tome` bundle; Tome's viewer (the *consumer*) reads it back. This department defines exactly what that bundle looks like and runs a compliance check that rejects malformed paperwork before it leaves the building.\n\nIts front desk, [index.ts](tome:cite/ch-01-c1), is a one-line barrel that simply re-exports the two things the rest of the company needs: the record formats from `bundle.ts` and the auditor from `validate.ts`. The master form itself — the [complete `.tome` bundle](tome:cite/ch-01-c2) — and even the house rule that the whole book is narrated as a [business](tome:cite/ch-01-c3) are written down here as types, not left to anyone's memory."
-          },
-          {
-            "id": "ch-01/b02",
-            "type": "callout",
-            "level": "contributor",
-            "kind": "why",
-            "markdown": "There are two copies of the contract: a JSON Schema for machine validation and these TypeScript types for code. The file's own header asks that they be kept \"in lockstep\" — the JSON Schema stays the source of truth for validation, the types are the source of truth for code, and `validate.ts` checks the same referential invariants as the zero-dep `scripts/validate-bundle.mjs`.",
-            "title": "Why mirror the schema in TypeScript at all?",
-            "provenance": {
-              "type": "comment",
-              "ref": "src/bundle.ts:8"
-            }
-          },
-          {
-            "id": "ch-01/b03",
-            "type": "heading",
-            "level": "contributor",
-            "text": "How the contract is checked",
-            "depth": 2
-          },
-          {
-            "id": "ch-01/b04",
-            "type": "prose",
-            "level": "contributor",
-            "markdown": "The auditor, `validateBundle`, treats every incoming bundle as a stranger. It never trusts the TypeScript type; it [defends against a non-object first](tome:cite/ch-01-c7), then checks the required top-level keys and the pinned enums. Its real job, though, is **referential integrity** — making sure every id that gets referenced actually exists somewhere. To do that it first [builds lookup sets](tome:cite/ch-01-c12) of the known citation ids and chapter ids, then walks chapters, blocks, maps, and surfaces, naming any dangling reference it finds."
-          },
-          {
-            "id": "ch-01/b05",
-            "type": "mermaid",
-            "level": "contributor",
-            "diagram": "flowchart LR\n  engine[\"Engine (producer)\"] -->|writes| bundle[\".tome bundle\"]\n  bundle -->|read by| viewer[\"Viewer (consumer)\"]\n  idx[\"index.ts (front desk)\"] --> types[\"bundle.ts (record forms)\"]\n  idx --> val[\"validate.ts (compliance auditor)\"]\n  val -. checks .-> bundle\n  tests[\"validate.test.ts (internal audit)\"] -. audits .-> val"
-          },
-          {
-            "id": "ch-01/b06",
-            "type": "code",
-            "level": "deep",
-            "citationId": "ch-01-c2",
-            "language": "ts",
-            "caption": "The master form: the complete .tome bundle (bundle.ts)"
-          },
-          {
-            "id": "ch-01/b07",
-            "type": "callout",
-            "level": "contributor",
-            "kind": "why",
-            "markdown": "Per the file's header comment, this is \"intentionally not a full JSON-Schema validator.\" The schema covers structural shape; this validator covers the cross-reference graph — the web of citation, chapter, map-node, and surface ids — that a schema can't easily express.",
-            "title": "Why a hand-written validator instead of just JSON Schema?",
-            "provenance": {
-              "type": "comment",
-              "ref": "src/validate.ts:7"
-            }
-          },
-          {
-            "id": "ch-01/b08",
-            "type": "prose",
-            "level": "deep",
-            "markdown": "Referential integrity reaches into the campus floor-plan too. For every map, the auditor confirms that each edge connects two nodes that actually live in *that same map* — a dangling `from` or `to` endpoint is [named explicitly](tome:cite/ch-01-c13) rather than failing silently, so the defect is findable."
-          },
-          {
-            "id": "ch-01/b09",
-            "type": "code",
-            "level": "deep",
-            "citationId": "ch-01-c13",
-            "language": "ts",
-            "caption": "Referential integrity: map edges must connect real nodes (validate.ts)"
-          },
-          {
-            "id": "ch-01/b10",
-            "type": "heading",
-            "level": "contributor",
-            "text": "The one analogy, enforced in code",
-            "depth": 2
-          },
-          {
-            "id": "ch-01/b11",
-            "type": "prose",
-            "level": "contributor",
-            "markdown": "The company's locked house rule — *one global analogy, a business* — isn't just documentation here; it's both a typed literal and a runtime gate. In the records, `ProjectInfo.analogy` is the literal [`\"business\"`](tome:cite/ch-01-c3), and the auditor [rejects any bundle whose analogy says otherwise](tome:cite/ch-01-c4)."
-          },
-          {
-            "id": "ch-01/b12",
-            "type": "callout",
-            "level": "contributor",
-            "kind": "why",
-            "markdown": "The test file labels this section \"project.analogy pinning (the one global analogy).\" The single business analogy is treated as a hard invariant of the bundle, not a stylistic choice — a bundle that drifts to any other analogy fails validation.",
-            "title": "Why pin the analogy in the contract?",
-            "provenance": {
-              "type": "comment",
-              "ref": "src/validate.test.ts:181"
-            }
-          },
-          {
-            "id": "ch-01/b13",
-            "type": "code",
-            "level": "deep",
-            "citationId": "ch-01-c4",
-            "language": "ts",
-            "caption": "The analogy gate (validate.ts)"
-          },
-          {
-            "id": "ch-01/b14",
-            "type": "callout",
-            "level": "deep",
-            "kind": "why",
-            "markdown": "The test suite spells out the rule in its own section header — \"why callouts MUST carry provenance (never invented)\" — and the validator enforces it: a `why` callout with no `provenance` is an error. It's the data contract's guarantee that motivations are sourced from real comments or git history, never fabricated.",
-            "title": "Why must every \"why\" carry provenance?",
-            "provenance": {
-              "type": "comment",
-              "ref": "src/validate.test.ts:231"
-            }
-          },
-          {
-            "id": "ch-01/b15",
-            "type": "code",
-            "level": "deep",
-            "citationId": "ch-01-c5",
-            "language": "ts",
-            "caption": "Every \"why\" must be sourced (validate.ts)"
-          },
-          {
-            "id": "ch-01/b16",
-            "type": "prose",
-            "level": "deep",
-            "markdown": "Prose blocks may embed citation markers shaped like `label`. The auditor scans every markdown string with a regex and [flags any marker that points at a citation id it can't find](tome:cite/ch-01-c6) — the same dead-link protection that keeps this very chapter honest."
-          },
-          {
-            "id": "ch-01/b17",
-            "type": "code",
-            "level": "deep",
-            "citationId": "ch-01-c6",
-            "language": "ts",
-            "caption": "Dead-link protection for inline citation markers (validate.ts)"
-          },
-          {
-            "id": "ch-01/b18",
-            "type": "heading",
-            "level": "contributor",
-            "text": "Auditing the auditor",
-            "depth": 2
-          },
-          {
-            "id": "ch-01/b19",
-            "type": "prose",
-            "level": "contributor",
-            "markdown": "`validate.test.ts` is the internal audit of the auditor. Its strategy is negative-space: build one minimal valid bundle, prove it passes, then for each test [deep-clone it via a JSON round-trip](tome:cite/ch-01-c11), introduce exactly one defect, and assert the auditor both fails *and* names the right thing. Each test would go red if its matching check were deleted from `validate.ts`. The suite also runs the real, shipped klikor example bundle through the validator as a live fixture."
-          },
-          {
-            "id": "ch-01/b20",
-            "type": "callout",
-            "level": "contributor",
-            "kind": "why",
-            "markdown": "The suite's header is blunt: \"The validator (validate.ts) had ZERO tests.\" These cover the invariants that actually break in practice — required top-level keys, enum/version pinning, and (most importantly) referential integrity across citations, chapters, map nodes, and surfaces.",
-            "title": "Why these tests exist at all",
-            "provenance": {
-              "type": "comment",
-              "ref": "src/validate.test.ts:5"
-            }
-          },
-          {
-            "id": "ch-01/b21",
-            "type": "code",
-            "level": "deep",
-            "citationId": "ch-01-c8",
-            "language": "ts",
-            "caption": "assertValidBundle — throw on the first bad bundle (validate.ts)"
-          },
-          {
-            "id": "ch-01/b22",
-            "type": "heading",
-            "level": "contributor",
-            "text": "The records and the streaming ledger",
-            "depth": 2
-          },
-          {
-            "id": "ch-01/b23",
-            "type": "prose",
-            "level": "contributor",
-            "markdown": "`bundle.ts` also pins the company's vocabulary. It declares the [schema version and the three reading altitudes](tome:cite/ch-01-c10) — `exec`, `contributor`, `deep` — that the viewer's slider re-flows. And because chapters stream into the viewer as the model finishes them, the file defines a [streaming event protocol](tome:cite/ch-01-c9): a `.tome.ndjson` ledger of internal memos (`meta`, `surface`, `chapter_start`, `block`, `chapter_done`, `done`, `error`) whose fold reconstructs the snapshot bundle. The records office writes the forms *and* the order they arrive in."
-          },
-          {
-            "id": "ch-01/b24",
-            "type": "code",
-            "level": "deep",
-            "citationId": "ch-01-c9",
-            "language": "ts",
-            "caption": "The streaming event protocol (bundle.ts)"
-          },
-          {
-            "id": "ch-01/b25",
-            "type": "table",
-            "level": "contributor",
-            "markdown": "| Business role | In the Src Department |\n| --- | --- |\n| The front desk / public interface | `src/index.ts` — barrel that re-exports the contract |\n| The filing system / official forms | `src/bundle.ts` — `.tome` bundle types |\n| The compliance auditor at the loading dock | `src/validate.ts` — `validateBundle` / `assertValidBundle` |\n| Internal audit of the auditor | `src/validate.test.ts` — negative-space tests |\n| The company policy manual (one rule, enforced) | `analogy: \"business\"` pinned in types and checked at runtime |\n| The mail room / internal memos | `TomeEvent` streaming protocol (`.tome.ndjson`) |"
-          }
-        ],
-        "citationIds": [
-          "ch-01-c1",
-          "ch-01-c2",
-          "ch-01-c3",
-          "ch-01-c4",
-          "ch-01-c5",
-          "ch-01-c6",
-          "ch-01-c7",
-          "ch-01-c8",
-          "ch-01-c9",
-          "ch-01-c10",
-          "ch-01-c11",
-          "ch-01-c12",
-          "ch-01-c13"
+          "c1"
         ]
       }
     ]
@@ -367,195 +106,18 @@
       "snippetStartLine": 1,
       "snippet": "/** @tome/shared — the engine↔viewer contract: bundle types + validator. */\n\nexport * from \"./bundle.js\";\nexport * from \"./validate.js\";",
       "commit": null
-    },
-    "ch-00-c1": {
-      "file": "src/index.ts",
-      "startLine": 1,
-      "endLine": 1,
-      "symbol": "module doc comment",
-      "language": "ts",
-      "snippetStartLine": 1,
-      "snippet": "/** @tome/shared — the engine↔viewer contract: bundle types + validator. */\n\nexport * from \"./bundle.js\";\nexport * from \"./validate.js\";",
-      "commit": null
-    },
-    "ch-00-c2": {
-      "file": "src/index.ts",
-      "startLine": 3,
-      "endLine": 4,
-      "symbol": "re-exports",
-      "language": "ts",
-      "snippetStartLine": 1,
-      "snippet": "/** @tome/shared — the engine↔viewer contract: bundle types + validator. */\n\nexport * from \"./bundle.js\";\nexport * from \"./validate.js\";\n",
-      "commit": null
-    },
-    "ch-01-c1": {
-      "file": "src/index.ts",
-      "startLine": 3,
-      "endLine": 4,
-      "symbol": "barrel re-exports",
-      "language": "ts",
-      "snippetStartLine": 1,
-      "snippet": "/** @tome/shared — the engine↔viewer contract: bundle types + validator. */\n\nexport * from \"./bundle.js\";\nexport * from \"./validate.js\";\n",
-      "commit": null
-    },
-    "ch-01-c2": {
-      "file": "src/bundle.ts",
-      "startLine": 256,
-      "endLine": 270,
-      "symbol": "TomeBundle",
-      "language": "ts",
-      "snippetStartLine": 253,
-      "snippet": "}\n\n/** The complete `.tome` bundle. */\nexport interface TomeBundle {\n  schemaVersion: typeof SCHEMA_VERSION;\n  generator: Generator;\n  model: ModelStamp;\n  source: SourceStamp;\n  project: ProjectInfo;\n  surfaces: Surface[];\n  book: Book;\n  citations: Record<string, Citation>;\n  maps?: FloorMap[];\n  graph?: DependencyGraph;\n  manifests?: Manifest[];\n  glossary?: GlossaryEntry[];\n  outline?: OutlineNode[];\n}\n\n// ── Streaming event protocol (`.tome.ndjson`) ──────────────────────────────\n// The snapshot bundle is the fold of these events.",
-      "commit": null
-    },
-    "ch-01-c3": {
-      "file": "src/bundle.ts",
-      "startLine": 55,
-      "endLine": 55,
-      "symbol": "ProjectInfo.analogy",
-      "language": "ts",
-      "snippetStartLine": 52,
-      "snippet": "export interface ProjectInfo {\n  name: string;\n  summary?: string;\n  analogy: \"business\";\n  primaryLanguage: string;\n  languages?: string[];\n  surfaceCount?: number;",
-      "commit": null
-    },
-    "ch-01-c4": {
-      "file": "src/validate.ts",
-      "startLine": 64,
-      "endLine": 66,
-      "symbol": "validateBundle (analogy check)",
-      "language": "ts",
-      "snippetStartLine": 61,
-      "snippet": "  if (bundle.schemaVersion !== \"1.0\") {\n    err(`schemaVersion must be \"1.0\" (got ${String(bundle.schemaVersion)})`);\n  }\n  if (bundle.project?.analogy !== \"business\") {\n    err(`project.analogy must be \"business\"`);\n  }\n\n  const citationIds = new Set(Object.keys(bundle.citations ?? {}));\n  const chapters = bundle.book?.chapters ?? [];",
-      "commit": null
-    },
-    "ch-01-c5": {
-      "file": "src/validate.ts",
-      "startLine": 126,
-      "endLine": 128,
-      "symbol": "validateBlock (why provenance)",
-      "language": "ts",
-      "snippetStartLine": 123,
-      "snippet": "  if (b.citationId && !citationIds.has(b.citationId)) {\n    err(`block ${b.id}: unknown citationId \"${b.citationId}\"`);\n  }\n  if (b.type === \"callout\" && b.kind === \"why\" && !b.provenance) {\n    err(`block ${b.id}: a \"why\" callout must carry provenance`);\n  }\n  if (typeof b.markdown === \"string\") {\n    for (const m of b.markdown.matchAll(INLINE_CITE)) {\n      const id = m[1];",
-      "commit": null
-    },
-    "ch-01-c6": {
-      "file": "src/validate.ts",
-      "startLine": 129,
-      "endLine": 136,
-      "symbol": "validateBlock (inline cite markers)",
-      "language": "ts",
-      "snippetStartLine": 126,
-      "snippet": "  if (b.type === \"callout\" && b.kind === \"why\" && !b.provenance) {\n    err(`block ${b.id}: a \"why\" callout must carry provenance`);\n  }\n  if (typeof b.markdown === \"string\") {\n    for (const m of b.markdown.matchAll(INLINE_CITE)) {\n      const id = m[1];\n      if (id && !citationIds.has(id)) {\n        err(`block ${b.id}: inline marker references unknown citation \"${id}\"`);\n      }\n    }\n  }\n}\n\n/** Convenience: throw on the first validation failure (handy in the emitter). */",
-      "commit": null
-    },
-    "ch-01-c7": {
-      "file": "src/validate.ts",
-      "startLine": 43,
-      "endLine": 45,
-      "symbol": "validateBundle (non-object guard)",
-      "language": "ts",
-      "snippetStartLine": 40,
-      "snippet": "  const errors: string[] = [];\n  const err = (m: string) => errors.push(m);\n\n  if (typeof input !== \"object\" || input === null) {\n    return { ok: false, errors: [\"bundle is not an object\"] };\n  }\n  const bundle = input as Partial<TomeBundle>;\n\n  for (const k of [",
-      "commit": null
-    },
-    "ch-01-c8": {
-      "file": "src/validate.ts",
-      "startLine": 140,
-      "endLine": 147,
-      "symbol": "assertValidBundle",
-      "language": "ts",
-      "snippetStartLine": 137,
-      "snippet": "}\n\n/** Convenience: throw on the first validation failure (handy in the emitter). */\nexport function assertValidBundle(input: unknown): asserts input is TomeBundle {\n  const { ok, errors } = validateBundle(input);\n  if (!ok) {\n    throw new Error(\n      `Invalid .tome bundle:\\n${errors.map((e) => \"  - \" + e).join(\"\\n\")}`,\n    );\n  }\n}\n",
-      "commit": null
-    },
-    "ch-01-c9": {
-      "file": "src/bundle.ts",
-      "startLine": 275,
-      "endLine": 285,
-      "symbol": "TomeEvent",
-      "language": "ts",
-      "snippetStartLine": 272,
-      "snippet": "// ── Streaming event protocol (`.tome.ndjson`) ──────────────────────────────\n// The snapshot bundle is the fold of these events.\n\nexport type TomeEvent =\n  | { type: \"meta\"; project: ProjectInfo; model: ModelStamp; source: SourceStamp; generator: Generator }\n  | { type: \"surface\"; surface: Surface }\n  | { type: \"map\"; map: FloorMap }\n  | { type: \"graph\"; graph: DependencyGraph }\n  | { type: \"manifest\"; manifest: Manifest }\n  | { type: \"chapter_start\"; chapter: Pick<Chapter, \"id\" | \"title\" | \"businessTitle\" | \"order\" | \"surfaceId\"> }\n  | { type: \"citation\"; id: string; citation: Citation }\n  | { type: \"block\"; chapterId: string; block: Block }\n  | { type: \"chapter_done\"; id: string; contentHash?: string }\n  | { type: \"done\" }\n  | { type: \"error\"; scope: string; message: string };\n",
-      "commit": null
-    },
-    "ch-01-c10": {
-      "file": "src/bundle.ts",
-      "startLine": 12,
-      "endLine": 16,
-      "symbol": "SCHEMA_VERSION / Level / LEVEL_ORDER",
-      "language": "ts",
-      "snippetStartLine": 9,
-      "snippet": " * zero-dep `scripts/validate-bundle.mjs` checks.\n */\n\nexport const SCHEMA_VERSION = \"1.0\" as const;\n\nexport type Level = \"exec\" | \"contributor\" | \"deep\";\n/** Reading order of altitudes — index = how much detail is revealed. */\nexport const LEVEL_ORDER: readonly Level[] = [\"exec\", \"contributor\", \"deep\"];\n\nexport type QualityTier = \"sketch\" | \"standard\" | \"high\" | \"opus-grade\";\nexport type SourceType = \"folder\" | \"github\";",
-      "commit": null
-    },
-    "ch-01-c11": {
-      "file": "src/validate.test.ts",
-      "startLine": 30,
-      "endLine": 33,
-      "symbol": "clone",
-      "language": "ts",
-      "snippetStartLine": 27,
-      "snippet": "\nconst __dirname = dirname(fileURLToPath(import.meta.url));\n\n/** Deep clone via JSON round-trip — bundles are pure JSON, so this is exact. */\nfunction clone<T>(v: T): T {\n  return JSON.parse(JSON.stringify(v)) as T;\n}\n\n/**\n * A minimal, self-contained VALID bundle. Exercises every cross-reference the",
-      "commit": null
-    },
-    "ch-01-c12": {
-      "file": "src/validate.ts",
-      "startLine": 68,
-      "endLine": 70,
-      "symbol": "validateBundle (lookup sets)",
-      "language": "ts",
-      "snippetStartLine": 65,
-      "snippet": "    err(`project.analogy must be \"business\"`);\n  }\n\n  const citationIds = new Set(Object.keys(bundle.citations ?? {}));\n  const chapters = bundle.book?.chapters ?? [];\n  const chapterIds = new Set(chapters.map((c) => c.id));\n\n  for (const ch of chapters) {\n    for (const k of [\"id\", \"order\", \"businessTitle\", \"status\", \"blocks\"] as const) {",
-      "commit": null
-    },
-    "ch-01-c13": {
-      "file": "src/validate.ts",
-      "startLine": 93,
-      "endLine": 100,
-      "symbol": "validateBundle (map edge endpoints)",
-      "language": "ts",
-      "snippetStartLine": 90,
-      "snippet": "        err(`map ${map.id} node ${n.id}: unknown chapterId \"${n.chapterId}\"`);\n      }\n    }\n    for (const e of map.edges ?? []) {\n      if (!nodeIds.has(e.from)) {\n        err(`map ${map.id} edge ${e.id}: \"from\" → unknown node \"${e.from}\"`);\n      }\n      if (!nodeIds.has(e.to)) {\n        err(`map ${map.id} edge ${e.id}: \"to\" → unknown node \"${e.to}\"`);\n      }\n    }\n  }\n\n  for (const s of bundle.surfaces ?? []) {",
-      "commit": null
     }
   },
-  "maps": [
+  "flow": [
     {
-      "id": "campus",
-      "title": "The campus",
-      "scope": "campus",
-      "nodes": [
-        {
-          "id": "b-root",
-          "label": "shared",
-          "kind": "building",
-          "x": 0,
-          "y": 0,
-          "w": 200,
-          "h": 120,
-          "chapterId": "ch-00",
-          "surfaceId": "root"
-        },
-        {
-          "id": "d-root-0",
-          "label": "src",
-          "kind": "department",
-          "x": 0,
-          "y": 200,
-          "w": 200,
-          "h": 120,
-          "chapterId": "ch-01",
-          "surfaceId": "root"
-        }
-      ],
-      "edges": [
-        {
-          "id": "me-1",
-          "from": "b-root",
-          "to": "d-root-0",
-          "label": "first department",
-          "kind": "flow"
-        }
+      "id": "fs-00",
+      "order": 0,
+      "title": "Use shared",
+      "summary": "The shared branch of the business.",
+      "surfaceId": "root",
+      "chapterId": "ch-00",
+      "graphNodeIds": [
+        "src/index.ts"
       ]
     }
   ],
@@ -578,7 +140,7 @@
         "type": "file",
         "surfaceId": "root",
         "metrics": {
-          "loc": 286,
+          "loc": 292,
           "fanIn": 1,
           "fanOut": 0
         }
@@ -600,7 +162,7 @@
         "type": "file",
         "surfaceId": "root",
         "metrics": {
-          "loc": 351,
+          "loc": 303,
           "fanIn": 0,
           "fanOut": 0
         }
@@ -611,7 +173,7 @@
         "type": "file",
         "surfaceId": "root",
         "metrics": {
-          "loc": 147,
+          "loc": 165,
           "fanIn": 1,
           "fanOut": 0
         }
@@ -655,14 +217,8 @@
   "glossary": [],
   "outline": [
     {
-      "title": "shared: opening & bootstrap",
-      "chapterId": "ch-00",
-      "children": [
-        {
-          "title": "src",
-          "chapterId": "ch-01"
-        }
-      ]
+      "title": "Use shared",
+      "chapterId": "ch-00"
     }
   ]
 }

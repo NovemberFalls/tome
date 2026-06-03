@@ -555,8 +555,8 @@ const PHASE_LABEL: Record<string, string> = {
   walking: "Walking the file tree",
   languages: "Detecting languages",
   entrypoints: "Finding the front doors",
-  graph: "Building the dependency graph",
-  chapters: "Chapterizing",
+  graph: "Tracing the code structure",
+  chapters: "Tracing the customer journey",
   done: "Scan complete",
 };
 
@@ -784,7 +784,19 @@ function mountNarrateBar(mount: HTMLElement, o: NarrateBarOptions): void {
       },
       onNarrated: (b) => {
         o.onNarrated(b);
-        progress.textContent = "Narration complete.";
+        // Derive an honest status from the bundle's actual chapter states.
+        // "complete" is the only successful terminal status; anything else
+        // (pending, generating) is a failure/incomplete after the run ends.
+        const total = b.book.chapters.length;
+        const complete = b.book.chapters.filter((c) => c.status === "complete").length;
+        const failed = total - complete;
+        if (failed === 0) {
+          progress.classList.remove("nb-progress-warn");
+          progress.textContent = `Narrated ${complete}/${total}`;
+        } else {
+          progress.classList.add("nb-progress-warn");
+          progress.textContent = `Narrated ${complete}/${total} — ${failed} chapter${failed === 1 ? "" : "s"} failed — use Re-narrate to retry`;
+        }
       },
       onSaved: (book) => {
         // The narrated book updated its shelf entry — refresh + highlight it.

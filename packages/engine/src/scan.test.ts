@@ -75,10 +75,20 @@ test("scan() produces a bundle that passes validateBundle()", async () => {
 
     // Acceptance-criteria shape checks.
     assert.ok(bundle.surfaces.length >= 1, "≥1 surface");
-    assert.ok(bundle.book.chapters.length >= 2, "≥2 chapters");
+    // Under the new flow-driven spine, the deterministic fallback produces one
+    // chapter per surface (one step = one chapter). The fixture has one surface.
+    assert.ok(bundle.book.chapters.length >= 1, "≥1 chapter");
     assert.ok((bundle.graph?.nodes.length ?? 0) > 0, "non-empty graph nodes");
     assert.ok((bundle.manifests?.length ?? 0) > 0, "non-empty manifests");
 
+    // Flow spine must be present and non-empty (the new home view).
+    assert.ok(Array.isArray(bundle.flow), "bundle.flow must be an array");
+    assert.ok((bundle.flow?.length ?? 0) >= 1, "flow must have ≥1 step");
+    // Every flow step must resolve to a real chapter.
+    const chapterIds = new Set(bundle.book.chapters.map((c) => c.id));
+    for (const step of bundle.flow ?? []) {
+      assert.ok(chapterIds.has(step.chapterId), `flow step ${step.id} chapterId resolves`);
+    }
     const citationIds = Object.keys(bundle.citations);
     assert.ok(citationIds.length >= 1, "≥1 citation");
     const firstCit = bundle.citations[citationIds[0]!]!;

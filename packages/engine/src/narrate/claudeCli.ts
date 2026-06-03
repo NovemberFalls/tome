@@ -49,7 +49,11 @@ const DISALLOWED_TOOLS = [
 export interface ClaudeCliOptions {
   /** Path/name of the CLI binary (default "claude" — resolved via PATH). */
   bin?: string;
-  /** Per-call timeout in ms (default 180_000 — model calls can be long). */
+  /**
+   * Per-call timeout in ms (default 300_000 / 5 min). Large chapters — especially
+   * landing-page HTML with many files — can take 3-4 min for Opus; 5 min gives
+   * comfortable headroom without hanging indefinitely on a truly stuck call.
+   */
   timeoutMs?: number;
 }
 
@@ -72,7 +76,7 @@ export class ClaudeCliClient implements ModelClient {
 
   constructor(opts: ClaudeCliOptions = {}) {
     this.bin = opts.bin ?? "claude";
-    this.timeoutMs = opts.timeoutMs ?? 180_000;
+    this.timeoutMs = opts.timeoutMs ?? 300_000;
   }
 
   async complete(req: {

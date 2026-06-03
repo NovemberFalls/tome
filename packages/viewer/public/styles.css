@@ -14,6 +14,126 @@
    sheet also styles the original DOM gracefully if JS is off.
    ============================================================ */
 
+/* ============================================================
+   LOCAL @font-face DECLARATIONS — vendored woff2, no network
+   ------------------------------------------------------------
+   All four families are served from /fonts/ (same-origin).
+   Google Fonts served variable font data per subset, so each
+   family has one file per subset (latin-ext / latin) covering
+   the full weight range used by the themes.
+
+   Fraunces    : variable woff2 — covers 400–800 upright + 600 italic
+   Newsreader  : variable woff2 — covers 400, 600 upright + 400 italic
+   Sora        : variable woff2 — covers 400, 600 upright
+   JetBrains Mono : variable woff2 — covers 400, 500, 600 upright
+
+   Files: packages/viewer/public/fonts/  (OFL-1.1 licensed — see OFL.txt)
+   ============================================================ */
+
+/* ── Fraunces (display serif: Midnight + Paper themes) ─────── */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/fraunces-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/fraunces-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/fraunces-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/fraunces-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Newsreader (body serif: Midnight + Paper themes) ──────── */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/newsreader-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/newsreader-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/newsreader-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/newsreader-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Sora (UI sans: Neon + Paper themes, fallback elsewhere) ── */
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/sora-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/sora-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── JetBrains Mono (monospace: ALL themes) ─────────────────── */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/jetbrains-mono-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/jetbrains-mono-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root{
   /* surfaces */
   --bg:#0f1420; --surface:#161d2e; --surface-2:#1d2740; --surface-3:#243150;
@@ -360,96 +480,131 @@ body.shelf-collapsed #shelf{display:none}
 [data-theme="cli"] .stamp,[data-theme="paper"] .stamp{border-radius:var(--radius-sm)}
 .stamp.tier-sketch{color:var(--warn);border-color:var(--warn)}
 
-/* floorplan */
-.floorplan{padding:46px 0;border-bottom:var(--border-w) solid var(--line)}
-.floorplan-head{margin-bottom:22px}
-.floorplan-title{font-family:var(--font-display);font-weight:700;font-size:24px}
-.floorplan-hint{font-family:var(--font-body);font-size:15px;color:var(--ink-soft);margin-top:4px}
-.floorplan-empty{font-family:var(--font-body);font-size:15px;color:var(--ink-faint)}
-.floorplan-svg{width:100%;height:auto;display:block;border:var(--border-w) solid var(--line);
+/* ---------- flow view (customer journey spine) ----------
+   The flow view is the home / landing section of the reading column. It renders
+   bundle.flow as a horizontal sequence of step cards connected by arrows. Each
+   step card is clickable (jumps to its chapter) and — if graphNodeIds are present
+   — exposes a "<>" button that opens the dependency drill-in panel.
+
+   Class prefix: `fv-` (flow view), mirrors `fp-` (floor plan) for consistency.
+   The SVG inherits the same width:100%;height:auto technique as .floorplan-svg. */
+
+.flow-view{padding:46px 0;border-bottom:var(--border-w) solid var(--line)}
+.fv-head{margin-bottom:22px}
+.fv-title-heading{font-family:var(--font-display);font-weight:700;font-size:24px}
+.fv-hint{font-family:var(--font-body);font-size:15px;color:var(--ink-soft);margin-top:4px}
+.fv-empty{font-family:var(--font-body);font-size:15px;color:var(--ink-faint)}
+
+/* The flow SVG: full-width, auto height, same border/background treatment as the
+   floor-plan SVG. overflow-x:auto lets the lane scroll horizontally when many steps
+   are wider than the container, rather than compressing cards illegibly. */
+.fv-svg{width:100%;height:auto;display:block;border:var(--border-w) solid var(--line);
   border-radius:var(--radius);background:var(--surface);padding:14px}
-.fp-rect{fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;transition:.18s}
-.fp-clickable{cursor:pointer}
-.fp-clickable:hover .fp-rect,.fp-clickable:focus .fp-rect{stroke:var(--accent);fill:var(--surface-3);filter:drop-shadow(0 0 6px var(--accent))}
-/* Branch nodes: overview cards — accent outline */
-.fp-kind-branch .fp-rect{stroke:var(--accent)}
-/* Entrypoint nodes: prominent accent fill + stronger border — the flow's root */
-.fp-kind-entrypoint .fp-rect{fill:color-mix(in srgb,var(--accent) 18%,var(--surface-2));stroke:var(--accent);stroke-width:2.5}
-.fp-kind-entrypoint .fp-label-main{fill:var(--ink)}
-/* Kind tags: colour per kind */
-.fp-kind-entrypoint .fp-kind-tag{fill:var(--accent)}
-.fp-kind-branch .fp-kind-tag{fill:var(--accent-2)}
-.fp-kind-department .fp-kind-tag{fill:var(--ink-faint)}
-/* Labels — font-size is overridden inline per-tspan by the auto-fit logic;
-   these declarations set the baseline color and family. */
-.fp-label-main{fill:var(--ink);font-family:var(--font-display);font-weight:600;font-size:17px}
-.fp-label-sub{fill:var(--ink-soft);font-family:var(--font-mono);font-size:12px}
-.fp-kind-tag{fill:var(--ink-faint);font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
-/* Edges */
-.fp-edge{stroke:var(--line)}
-.fp-edge-flow{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4;opacity:.5}
-/* depends edges: solid, slightly more visible than the baseline line token */
-.fp-edge-depends{stroke:var(--ink-faint);stroke-width:1.5}
-/* contains edges (pillar→branch): drawn subtly or skipped in favour of column
-   bands. Class provided for completeness; the JS currently skips rendering them. */
-.fp-edge-contains{stroke:var(--line-soft);stroke-width:1;opacity:.4}
-.fp-edge-label{fill:var(--ink-faint);font-family:var(--font-mono);font-size:10px}
-.fp-arrowhead{fill:var(--accent)}
-/* Back button: lives in .floorplan-head above the SVG */
-.fp-back-btn{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;
-  padding:6px 12px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
-  background:var(--bg);color:var(--accent);font-family:var(--font-mono);font-size:12px;
-  font-weight:600;cursor:pointer;transition:.16s}
-.fp-back-btn:hover{border-color:var(--accent);box-shadow:var(--glow)}
 
-/* ── Pillar column bands (overview map grouping regions) ─────────────────
-   Two subtle labeled background regions: "Frontend" column (left) and
-   "Backend" column (right). The band rect uses a very low-opacity fill to
-   hint at the grouping without overwhelming the node cards it contains.
-   Pillar header nodes (.fp-kind-pillar) render as prominent section labels
-   inside the band, NOT as interactive cards. ─────────────────────────── */
+/* Step card rect */
+.fv-rect{fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;transition:.18s}
+.fv-clickable{cursor:pointer}
+.fv-clickable:hover .fv-rect,.fv-clickable:focus .fv-rect{
+  stroke:var(--accent);fill:var(--surface-3);filter:drop-shadow(0 0 6px var(--accent))}
 
-/* Column band background rect */
-.fp-pillar-band{
-  fill:var(--surface-2);
-  stroke:var(--line);
-  stroke-width:1;
-  opacity:.55;
+/* Step number badge */
+.fv-badge-circle{fill:var(--accent);opacity:.9}
+.fv-badge-num{fill:var(--bg);font-family:var(--font-mono);font-weight:700;font-size:11px}
+[data-theme="cli"] .fv-badge-circle{opacity:1}
+
+/* Step title and summary */
+.fv-title{dominant-baseline:auto}
+.fv-title-main{fill:var(--ink);font-family:var(--font-display);font-weight:600;font-size:15px}
+.fv-title-wrap{fill:var(--ink-soft);font-family:var(--font-display);font-weight:600;font-size:15px}
+.fv-summary{dominant-baseline:auto}
+.fv-summary-text{fill:var(--ink-faint);font-family:var(--font-mono);font-size:11px}
+
+/* Connecting arrows between cards */
+.fv-connector{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4;opacity:.6}
+.fv-arrowhead{fill:var(--accent)}
+
+/* Live narration state — same data-state contract as floor-plan nodes */
+.fv-node[data-state="narrating"] .fv-rect{stroke:var(--accent);stroke-width:2;
+  filter:drop-shadow(0 0 8px var(--accent));animation:fv-pulse 1.2s ease-in-out infinite}
+.fv-node[data-state="done"] .fv-rect{stroke:var(--ok)}
+.fv-node[data-state="error"] .fv-rect{stroke:var(--warn)}
+@keyframes fv-pulse{0%,100%{opacity:1}50%{opacity:.65}}
+
+/* Dependency drill-in button inside the SVG (via foreignObject) */
+.fv-dep-btn{
+  width:100%;height:100%;
+  padding:2px 4px;
+  font-family:var(--font-mono);font-size:9px;font-weight:700;
+  color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,var(--surface-2));
+  border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
+  border-radius:4px;
+  cursor:pointer;
+  transition:.14s;
+  white-space:nowrap;
+  letter-spacing:.04em;
+  line-height:1;
+  display:flex;align-items:center;justify-content:center;
 }
-/* Differentiate the two pillars subtly with a tinted stroke */
-.fp-pillar-band-frontend{stroke:color-mix(in srgb,var(--accent) 40%,var(--line))}
-.fp-pillar-band-backend{stroke:color-mix(in srgb,var(--accent-2) 40%,var(--line))}
-
-/* Pillar node rect: transparent fill — the band rect behind it IS the region;
-   the pillar rect just provides a visible header card at the top of the column. */
-.fp-kind-pillar .fp-rect{
-  fill:color-mix(in srgb,var(--accent) 10%,var(--surface));
-  stroke:var(--accent);
-  stroke-width:2;
-  rx:12;
+.fv-dep-btn:hover,.fv-dep-btn:focus{
+  background:color-mix(in srgb,var(--accent) 22%,var(--surface-2));
+  outline:none;box-shadow:0 0 0 1px var(--accent);
 }
-.fp-kind-pillar.fp-kind-backend .fp-rect{
-  fill:color-mix(in srgb,var(--accent-2) 10%,var(--surface));
-  stroke:var(--accent-2);
-}
+[data-theme="cli"] .fv-dep-btn{border-radius:0}
 
-/* Pillar label: large, bold section heading — the primary text in the header rect */
-.fp-pillar-label{dominant-baseline:auto}
-.fp-pillar-label-text{
-  fill:var(--accent);
-  font-family:var(--font-display);
-  font-weight:700;
-  font-size:20px;
-  letter-spacing:.01em;
-}
+/* ---------- dependency drill-in panel ----------
+   A contained panel that appears BELOW the flow SVG when a step's "<>" button
+   is clicked. It renders the step's code subgraph from bundle.graph. */
 
-/* Paper theme: pillar tints adjust to light background */
-[data-theme="paper"] .fp-pillar-band{fill:var(--surface-3);opacity:.45}
-[data-theme="paper"] .fp-pillar-label-text{fill:var(--accent)}
-/* CLI theme: keep the monospace aesthetic */
-[data-theme="cli"] .fp-pillar-band{fill:var(--surface-2);opacity:.6;rx:0}
-[data-theme="cli"] .fp-kind-pillar .fp-rect{rx:0}
-[data-theme="cli"] .fp-pillar-label-text{font-family:var(--font-mono);font-size:14px;letter-spacing:.08em}
+.fv-dep-panel{
+  margin-top:20px;
+  border:var(--border-w) solid var(--line);
+  border-radius:var(--radius);
+  background:var(--surface);
+  overflow:hidden;
+}
+.fv-dep-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:14px 18px;
+  background:var(--surface-2);
+  border-bottom:var(--border-w) solid var(--line);
+}
+.fv-dep-head-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fv-dep-kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--accent)}
+.fv-dep-title{font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv-dep-close{flex-shrink:0;align-self:center}
+
+.fv-dep-svg-wrap{padding:18px;overflow-x:auto;background:var(--surface)}
+.fv-dep-svg{width:100%;height:auto;display:block}
+
+/* Dependency graph nodes */
+.fv-dep-rect{fill:var(--surface-2);stroke:var(--line);stroke-width:1.2}
+.fv-dep-kind-module .fv-dep-rect{stroke:var(--accent);stroke-width:1.5}
+.fv-dep-kind-service .fv-dep-rect{stroke:var(--accent-2);stroke-width:1.5}
+.fv-dep-kind-package .fv-dep-rect{stroke:var(--ink-faint)}
+
+/* Dependency graph labels */
+.fv-dep-label{dominant-baseline:auto}
+.fv-dep-label-main{fill:var(--ink);font-family:var(--font-mono);font-size:12px;font-weight:600}
+.fv-dep-label-sub{fill:var(--ink-soft);font-family:var(--font-mono);font-size:11px}
+.fv-dep-metrics{fill:var(--ink-faint);font-family:var(--font-mono);font-size:9px}
+
+/* Dependency graph edges */
+.fv-dep-edge{stroke:var(--line);stroke-width:1.2}
+.fv-dep-edge-import{stroke:var(--accent);stroke-width:1.5;opacity:.7}
+.fv-dep-edge-call{stroke:var(--accent-2);stroke-width:1.2;opacity:.7}
+.fv-dep-edge-depends{stroke:var(--ink-faint);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
+.fv-dep-arrowhead{fill:var(--accent)}
+
+/* Note line for empty-edge states */
+.fv-dep-note{padding:10px 18px;font-family:var(--font-body);font-size:13px;color:var(--ink-faint);
+  font-style:italic}
+
+/* CLI theme overrides */
+[data-theme="cli"] .fv-dep-panel{border-radius:0}
+[data-theme="cli"] .fv-dep-rect{border-radius:0}
 
 /* ---------- chapters ---------- */
 .chapter{padding:64px 0;border-bottom:var(--border-w) solid var(--line-soft)}
@@ -495,12 +650,35 @@ code.inline,.inline{font-family:var(--font-mono);font-size:.86em;background:var(
 /* diagrams — live Mermaid SVG with pre fallback */
 .block-diagram{border:var(--border-w) solid var(--line);border-radius:var(--radius);overflow:hidden;
   background:var(--surface);box-shadow:var(--shadow);width:100%}
-.diagram-label{padding:9px 14px;font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);
-  background:var(--surface-2);border-bottom:var(--border-w) solid var(--line);text-transform:uppercase;letter-spacing:.1em}
-/* SVG wrapper: centers the rendered SVG and ensures it fills container width */
-.diagram-svg-wrap{padding:20px;display:flex;justify-content:center;overflow-x:auto;background:var(--surface)}
+/* Caption row: flex so the zoom bar can sit right-aligned beside the label text */
+.diagram-label{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 14px;font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);
+  background:var(--surface-2);border-bottom:var(--border-w) solid var(--line);
+  text-transform:uppercase;letter-spacing:.1em}
+/* SVG scroll/pan wrapper.
+   overflow:auto lets the diagram pan when zoomed in past the container edge.
+   max-height caps tall diagrams so they don't dominate the page; the wrapper
+   scrolls vertically when a diagram exceeds the cap. */
+.diagram-svg-wrap{
+  padding:20px;
+  overflow:auto;
+  background:var(--surface);
+  max-height:min(70vh,640px);
+}
 .diagram-svg-wrap:empty{display:none}
-.diagram-svg-wrap svg{max-width:100%;height:auto;display:block}
+/* SVG sizing contract:
+   max-width:100%   → scale DOWN to fit the column when wider than it
+   width:auto       → never upscale a small diagram (natural width is the cap)
+   height:auto      → maintain aspect ratio derived from viewBox
+   display:block    → remove inline baseline gap
+   margin-inline:auto → centre a diagram narrower than the column. Unlike a flex
+     justify-content:center on the wrapper, auto-margins collapse to 0 when the
+     diagram is wider than the container (wide/zoomed), so overflow:auto can still
+     pan to BOTH edges instead of clipping the left side.
+   Mermaid emits width="100%" + style="max-width:<naturalPx>" (useMaxWidth).
+   We do NOT override that inline max-width so small diagrams stay at natural
+   size. This rule's max-width:100% ensures wide diagrams still fit the column. */
+.diagram-svg-wrap svg{max-width:100%;width:auto;height:auto;display:block;margin-inline:auto}
 /* Placeholder shown while Mermaid is loading asynchronously */
 .diagram-placeholder{padding:18px 20px;font-family:var(--font-mono);font-size:12px;
   color:var(--ink-faint);font-style:italic;letter-spacing:.04em}
@@ -511,6 +689,30 @@ code.inline,.inline{font-family:var(--font-mono);font-size:.86em;background:var(
 /* Shared pre/code used by both fallback path and the old stub */
 .diagram{margin:0;padding:14px;overflow-x:auto;background:var(--surface)}
 .diagram code{font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--code-pln);white-space:pre}
+
+/* ── Diagram zoom controls ──────────────────────────────────────────────────
+   A small control bar appended inside .diagram-label (right-aligned).
+   Three <button>s: − label + — label acts as Reset — label +
+   Matches the topbar icon-btn / export-trigger aesthetic (tokens only). */
+.diagram-zoom-bar{
+  display:flex;align-items:center;gap:2px;flex-shrink:0;margin-left:auto}
+.diagram-zoom-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:22px;padding:0 5px;
+  border:var(--border-w) solid var(--line);border-radius:var(--radius-sm);
+  background:var(--bg);color:var(--ink-faint);
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  letter-spacing:0;text-transform:none;
+  transition:.15s;cursor:pointer;white-space:nowrap}
+.diagram-zoom-btn:hover:not(:disabled){
+  border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+.diagram-zoom-btn:focus-visible{
+  outline:2px solid var(--accent);outline-offset:1px}
+.diagram-zoom-btn:disabled{opacity:.35;cursor:not-allowed}
+/* The percentage label is a button so it acts as a reset target.
+   Give it a slightly wider min-width so "100%" and "400%" both fit cleanly. */
+.diagram-zoom-label{min-width:38px}
+[data-theme="cli"] .diagram-zoom-btn{border-radius:0}
 .block-unknown pre{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);
   background:var(--surface-2);border:var(--border-w) solid var(--line);border-radius:var(--radius-sm);padding:12px;overflow-x:auto}
 
@@ -541,6 +743,83 @@ code.inline,.inline{font-family:var(--font-mono);font-size:.86em;background:var(
 .code-cite-ref{padding:8px 15px;font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);
   border-top:var(--border-w) solid var(--line-soft);background:var(--surface-2)}
 .code-cited{cursor:help}
+
+/* ── highlight.js token-class → Tome CSS token mapping ─────────────────────
+   We do NOT import highlight.js's own theme CSS. Instead we map its class
+   names onto the existing --code-* tokens defined in :root (and overridden
+   per-theme). Switching theme instantly recolors highlighted code with no
+   re-highlighting needed. The same rules survive unchanged in the static HTML
+   export because styles.css is inlined and the --code-* values are baked from
+   the active theme tokens at export time.
+
+   Unmapped token types fall back to --code-pln (plain text color) via the
+   .hljs base rule, so no token ever goes uncolored.
+
+   Mapping summary:
+     --code-key  → keywords, built-ins, types, attributes, tags
+     --code-str  → strings, template literals, characters, regexp
+     --code-com  → comments, doc comments, meta
+     --code-num  → numbers, literals
+     --code-fn   → function names, class names, titles, selectors
+     --code-pln  → default / plain (operators, punctuation, variables, etc.)
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Base: all hljs spans default to plain text color */
+.hljs { color: var(--code-pln); }
+
+/* Keywords, language built-ins, type names, attributes, HTML/XML tags */
+.hljs-keyword,
+.hljs-built_in,
+.hljs-type,
+.hljs-attribute,
+.hljs-tag { color: var(--code-key); }
+
+/* Strings, template literals, characters, doc strings, regexp */
+.hljs-string,
+.hljs-template-string,
+.hljs-template-variable,
+.hljs-char,
+.hljs-regexp { color: var(--code-str); }
+
+/* Comments and doc-comments */
+.hljs-comment,
+.hljs-doctag { color: var(--code-com); font-style: italic; }
+
+/* Numbers and other literal values */
+.hljs-number,
+.hljs-literal { color: var(--code-num); }
+
+/* Function and class names, section/rule titles, CSS selectors */
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-selector-tag,
+.hljs-selector-pseudo,
+.hljs-selector-attr { color: var(--code-fn); }
+
+/* Plain / default: variables, operators, punctuation, params, symbols */
+.hljs-variable,
+.hljs-variable.language_,
+.hljs-params,
+.hljs-operator,
+.hljs-punctuation,
+.hljs-symbol,
+.hljs-property,
+.hljs-name,
+.hljs-meta,
+.hljs-meta .hljs-keyword,
+.hljs-subst,
+.hljs-section,
+.hljs-emphasis,
+.hljs-strong { color: var(--code-pln); }
+
+/* Link tokens (Markdown, etc.) use accent */
+.hljs-link { color: var(--code-fn); text-decoration: underline; }
+
+/* Deletion / addition in diff output */
+.hljs-deletion  { color: var(--code-str); }
+.hljs-addition  { color: var(--code-com); }
 
 /* ---------- citation chip + hover card (ported — must work in every theme) ---------- */
 .cite{font-family:var(--font-mono);font-size:.78em;white-space:nowrap;padding:.05em .45em;border-radius:999px;
@@ -777,9 +1056,22 @@ body[data-tier="contributor"] [data-level="deep"]{display:none}
 body.launcher-mode .static-only{display:none}
 body:not(.launcher-mode) .launcher-only{display:none}
 
+/* ---------- narration status: warning state for partial completion ---------- */
+/* Applied by launcher.ts when failed > 0 after onNarrated fires. */
+.nb-progress-warn{color:var(--warn) !important}
+
+/* ---------- TOC badge colours for non-complete chapter states ----------
+   .badge-pending is warning (needs narration / failed); .badge-generating is
+   accent-tinted (in-flight). This makes unnarrated chapters impossible to miss. */
+.toc-badge.badge-pending{color:var(--warn);border-color:var(--warn)}
+.toc-badge.badge-generating{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- library shelf badge: partial narration warning ---------- */
+.book-badge.badge-partial{color:var(--warn);border-color:var(--warn)}
+
 /* entrance */
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.cover,.floorplan,.chapter{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.cover,.flow-view,.chapter{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 
 /* ---------- responsive ---------- */
 .toc-toggle{display:none}
@@ -798,4 +1090,113 @@ body:not(.launcher-mode) .launcher-only{display:none}
   body.side-open .side{transform:none}
   .toc-toggle{display:inline-flex}
   .now{display:none}
+}
+
+/* ============================================================ Export control
+   Sits at the right end of .read-toolbar. A compact "Export ▾" trigger opens
+   a drop-down panel with:
+     - a tier selector (radio group: Exec summary / Contributor / Deep (full))
+       that defaults to the reader's current altitude slider tier
+     - two action items (HTML file, PDF / Print) that export at the chosen tier
+   Uses only CSS custom properties (token-safe for all themes).
+   ============================================================ */
+.export-wrap{position:relative;flex-shrink:0}
+.export-trigger{display:flex;align-items:center;gap:5px;padding:6px 11px;
+  border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
+  background:var(--bg);color:var(--ink-soft);font-family:var(--font-ui);
+  font-size:12px;font-weight:600;transition:.16s;cursor:pointer;white-space:nowrap}
+.export-trigger:hover,.export-trigger[aria-expanded="true"]{
+  border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+.export-caret{font-size:9px;display:inline-block;transition:transform .2s}
+.export-trigger[aria-expanded="true"] .export-caret{transform:rotate(180deg)}
+[data-theme="cli"] .export-trigger{border-radius:0}
+
+.export-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:30;
+  min-width:196px;padding:0;margin:0;
+  background:var(--surface);border:var(--border-w) solid var(--line);
+  border-radius:var(--radius-sm);box-shadow:var(--shadow)}
+[data-theme="cli"] .export-menu{border-radius:0}
+
+/* Tier selector: compact radio group at the top of the panel */
+.export-tier-selector{padding:10px 12px 8px;display:flex;flex-direction:column;gap:1px}
+.export-tier-label{font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:5px}
+.export-tier-option{display:flex;align-items:center;gap:7px;padding:5px 8px;
+  border-radius:var(--radius-sm);font-family:var(--font-ui);font-size:12px;
+  color:var(--ink-soft);cursor:pointer;transition:.13s;user-select:none}
+.export-tier-option:hover{background:var(--surface-2);color:var(--ink)}
+[data-theme="cli"] .export-tier-option{border-radius:0}
+.export-tier-radio{accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+
+/* Divider between tier selector and action list */
+.export-menu-divider{height:var(--border-w);background:var(--line);margin:2px 0}
+
+/* Action items */
+.export-menu-actions{list-style:none;padding:4px 0;margin:0}
+.export-menu-item{padding:9px 15px;font-family:var(--font-ui);font-size:13px;
+  color:var(--ink-soft);cursor:pointer;transition:.13s;white-space:nowrap;
+  border-radius:var(--radius-sm);margin:1px 4px}
+[data-theme="cli"] .export-menu-item{border-radius:0;margin:0}
+.export-menu-item:hover,.export-menu-item:focus{
+  background:var(--surface-2);color:var(--accent);outline:none}
+
+/* ============================================================ Print stylesheet
+   Triggered by window.print() (PDF / Print export). export.ts temporarily
+   sets body[data-tier] to the user's chosen altitude tier before calling
+   window.print(), so the normal altitude gating rules apply during print.
+   No force-all override is needed — altitude is tier-aware.
+   ============================================================ */
+@media print {
+  /* ── Hide interactive chrome: rail, toolbar, pagenav, tools, export ── */
+  .side,
+  .topbar,
+  .read-toolbar,
+  .pagenav,
+  .tools-panel,
+  .scrim,
+  .export-wrap,
+  .fv-dep-btn,
+  .landing,
+  .launcher-overlay,
+  .narrate-bar,
+  .error-banner,
+  .chapter-livestate,
+  .toc-livestate,
+  .diagram-zoom-bar { display: none !important; }
+
+  /* ── Reset diagram zoom to fit for print ──
+     Strip any inline transform / width the live zoom applied so printed
+     diagrams always render at their natural / fit size. */
+  .diagram-svg-wrap svg {
+    transform: none !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  /* Allow tall diagrams to expand fully on paper (no viewport-based cap). */
+  .diagram-svg-wrap { max-height: none !important; overflow: visible !important; }
+
+  /* ── Override app grid — full-page single column ── */
+  html, body { height: auto; overflow: visible; background: var(--bg); }
+  .app { display: block; height: auto; }
+  .reader { display: block; overflow: visible; height: auto; }
+  .reader-content { padding-inline: 24px; }
+
+  /* ── Altitude gating during print: handled by the normal body[data-tier]
+     rules above the @media block. export.ts sets data-tier to the chosen
+     tier before printing and restores it after. No override needed here. ── */
+
+  /* ── Typography & spacing for paper ── */
+  .chapter { padding: 32px 0; page-break-inside: avoid; }
+  .chapter-title { font-size: 22pt; }
+  .cover { padding: 40px 0 28px; }
+  .cover-title { font-size: 28pt; }
+  .block-prose .md, .md { font-size: 11pt; line-height: 1.65; }
+  .block-code, .callout { page-break-inside: avoid; }
+  .block-diagram { page-break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, .chapter-title, .block-heading {
+    page-break-after: avoid;
+  }
+
+  /* ── Suppress entrance animations ── */
+  .cover, .flow-view, .chapter { animation: none !important; }
 }

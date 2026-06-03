@@ -55,17 +55,33 @@ for (const ch of chapters) {
   }
 }
 
-// maps
-for (const map of bundle.maps || []) {
-  const nodeIds = new Set((map.nodes || []).map((n) => n.id));
-  for (const n of map.nodes || []) {
-    if (n.chapterId && !chapterIds.has(n.chapterId)) err(`map ${map.id} node ${n.id}: unknown chapterId "${n.chapterId}"`);
+// flow spine (the user-journey home view)
+// Every step must resolve to a real chapter; its citations and graph-node
+// drill-ins must exist; and step `order` must be unique (the spine is a
+// sequence, not a set).
+const graphNodeIds = new Set((bundle.graph?.nodes || []).map((n) => n.id));
+const seenOrders = new Set();
+(bundle.flow || []).forEach((step, i) => {
+  if (step == null || typeof step !== 'object') { err(`flow step #${i}: not an object`); return; }
+  for (const k of ['id', 'order', 'title', 'chapterId']) {
+    if (!(k in step)) err(`flow step ${step.id ?? `#${i}`}: missing ${k}`);
   }
-  for (const e of map.edges || []) {
-    if (!nodeIds.has(e.from)) err(`map ${map.id} edge ${e.id}: "from" → unknown node "${e.from}"`);
-    if (!nodeIds.has(e.to)) err(`map ${map.id} edge ${e.id}: "to" → unknown node "${e.to}"`);
+  if (step.chapterId && !chapterIds.has(step.chapterId)) {
+    err(`flow step ${step.id}: unknown chapterId "${step.chapterId}"`);
   }
-}
+  for (const cid of step.citationIds || []) {
+    if (!citationIds.has(cid)) err(`flow step ${step.id}: unknown citation "${cid}"`);
+  }
+  for (const gid of step.graphNodeIds || []) {
+    if (graphNodeIds.size > 0 && !graphNodeIds.has(gid)) {
+      err(`flow step ${step.id}: unknown graph node "${gid}"`);
+    }
+  }
+  if (typeof step.order === 'number') {
+    if (seenOrders.has(step.order)) err(`flow step ${step.id}: duplicate order ${step.order}`);
+    seenOrders.add(step.order);
+  }
+});
 
 // surfaces → chapterIds
 for (const s of bundle.surfaces || []) {
@@ -79,4 +95,6 @@ if (errors.length) {
   for (const e of errors) console.error('  - ' + e);
   process.exit(1);
 }
-console.log(`✓ ${path} is a well-formed .tome bundle (${chapters.length} chapter(s), ${citationIds.size} citation(s)).`);
+const flowSteps = (bundle.flow || []).length;
+const flowInfo = flowSteps > 0 ? `, ${flowSteps} flow step(s)` : '';
+console.log(`✓ ${path} is a well-formed .tome bundle (${chapters.length} chapter(s), ${citationIds.size} citation(s)${flowInfo}).`);

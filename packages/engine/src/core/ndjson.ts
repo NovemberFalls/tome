@@ -4,8 +4,11 @@
  * Produces the `.tome.ndjson` event lines whose FOLD equals the snapshot bundle
  * (see docs/BUNDLE_SCHEMA.md "Snapshot + stream are the same data"). Emission
  * is mechanical: walk the bundle and emit events in viewer-render order —
- * meta → surfaces → map(s) → graph → manifest(s) → per chapter
+ * meta → surfaces → flow → graph → manifest(s) → per chapter
  * (chapter_start → citations → blocks → chapter_done) → done.
+ *
+ * The `map` event is @deprecated and is no longer emitted. The home view is
+ * now the `flow` event (user-journey spine).
  */
 
 import type { TomeBundle, TomeEvent, Citation } from "@tome/shared";
@@ -32,9 +35,13 @@ export function toEvents(bundle: TomeBundle): TomeEvent[] {
     events.push({ type: "surface", surface });
   }
 
-  for (const map of bundle.maps ?? []) {
-    events.push({ type: "map", map });
+  // Emit the flow spine (user journey) before chapters so the viewer can render
+  // the home view while chapters are still streaming in.
+  if (bundle.flow && bundle.flow.length > 0) {
+    events.push({ type: "flow", flow: bundle.flow });
   }
+
+  // `map` events are @deprecated and intentionally NOT emitted.
 
   if (bundle.graph) {
     events.push({ type: "graph", graph: bundle.graph });

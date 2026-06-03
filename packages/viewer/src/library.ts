@@ -291,11 +291,28 @@ function bookCard(
       `${book.chapters} chapter${book.chapters === 1 ? "" : "s"}`,
     ]),
   );
-  badges.append(
-    book.narrated
-      ? el("span", { class: "book-badge badge-narrated" }, ["✓ narrated"])
-      : el("span", { class: "book-badge badge-structural" }, ["structural"]),
-  );
+  // For the active book we have the full bundle, so we can show honest chapter
+  // completion counts rather than a flat "✓ narrated" that hides partial failures.
+  if (book.narrated && bundle !== null) {
+    const total = bundle.book.chapters.length;
+    const complete = bundle.book.chapters.filter((c) => c.status === "complete").length;
+    const failed = total - complete;
+    if (failed === 0) {
+      badges.append(
+        el("span", { class: "book-badge badge-narrated" }, [`✓ ${complete}/${total} narrated`]),
+      );
+    } else {
+      badges.append(
+        el("span", { class: "book-badge badge-partial" }, [`${complete}/${total} — ${failed} failed`]),
+      );
+    }
+  } else {
+    badges.append(
+      book.narrated
+        ? el("span", { class: "book-badge badge-narrated" }, ["✓ narrated"])
+        : el("span", { class: "book-badge badge-structural" }, ["structural"]),
+    );
+  }
   meta.append(badges);
   head.append(meta);
 

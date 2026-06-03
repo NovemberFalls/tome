@@ -658,7 +658,7 @@ function resolveProvenance(
   return { provenance: { type: "unknown" }, downgraded: true };
 }
 
-// ── narrateChapter — call, parse, verify, map, with a single retry ───────────
+// ── narrateChapter — call, parse, verify, map, with retries ──────────────────
 
 /** Thrown when narration cannot produce a valid chapter; the caller keeps it `pending`. */
 export class NarrationError extends Error {
@@ -671,14 +671,21 @@ export class NarrationError extends Error {
   }
 }
 
+/** Backoff delays (ms) between attempts: 600ms after attempt 1, 1200ms after attempt 2. */
+const RETRY_DELAYS_MS = [600, 1200];
+
 /**
  * Narrate one chapter end-to-end:
  *   build prompt → client.complete → parseNarration → verify citations (drop
  *   hallucinations) → map blocks → return {blocks, citations, usage}.
  *
- * On malformed JSON, retry ONCE with the parse error appended to the prompt.
- * If it still fails, throw `NarrationError` so the caller can leave the chapter
- * `pending` and record the failure honestly (never fabricate a chapter).
+ * Retries up to 3 total attempts. A retry is triggered by ANY failure in the
+ * call→parse→verify→map chain: a thrown model call (timeout / transient error),
+ * a JSON parse failure, or a result with no usable blocks. Parse failures carry
+ * the error text forward into the next prompt; call-throw retries use the base
+ * prompt unchanged. Backoff: 600ms between attempts 1→2, 1200ms between 2→3.
+ * If all attempts fail, throws `NarrationError` so the caller leaves the chapter
+ * `pending` honestly (never fabricate a chapter).
  */
 export async function narrateChapter(
   ctx: ChapterContext,
@@ -695,15 +702,36 @@ export async function narrateChapter(
   for (const f of ctx.files) filesByPath.set(f.path, f);
 
   let lastError = "";
+  /** Tracks whether the last error was a parse failure (so we append the hint). */
+  let lastWasParseError = false;
   let usage: ModelUsage | undefined;
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // Backoff between attempts (not before the first). Browser-safe: setTimeout
+    // exists in both Node and browser environments — no `node:` import needed.
+    if (attempt > 0) {
+      const delayMs = RETRY_DELAYS_MS[attempt - 1] ?? 1200;
+      await new Promise<void>((r) => setTimeout(r, delayMs));
+    }
+
+    // Build the prompt: on a parse-error retry, append the error feedback so the
+    // model knows what it got wrong. On a call-throw retry, use the base prompt.
     const prompt =
-      attempt === 0
+      attempt === 0 || !lastWasParseError
         ? basePrompt
         : `${basePrompt}\n\nYOUR PREVIOUS REPLY WAS NOT VALID JSON: ${lastError}\nReturn ONLY the single JSON object, nothing else.`;
 
-    const res = await client.complete({ system, prompt, model });
+    // The ENTIRE attempt — call + parse + verify + map — is wrapped so ANY
+    // failure (thrown call error OR parse error OR "no usable blocks") records
+    // lastError and triggers the next attempt instead of bubbling out.
+    let res: { text: string; usage?: ModelUsage };
+    try {
+      res = await client.complete({ system, prompt, model });
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : String(e);
+      lastWasParseError = false; // call throw — retry with base prompt
+      continue;
+    }
     usage = mergeUsage(usage, res.usage);
 
     let raw: RawNarration;
@@ -711,7 +739,8 @@ export async function narrateChapter(
       raw = parseNarration(res.text);
     } catch (e) {
       lastError = e instanceof Error ? e.message : String(e);
-      continue; // retry once
+      lastWasParseError = true; // parse failure — carry the hint forward
+      continue;
     }
 
     const verified = verifyAll(
@@ -730,6 +759,7 @@ export async function narrateChapter(
 
     if (blocks.length === 0) {
       lastError = "model produced no usable blocks";
+      lastWasParseError = false;
       continue;
     }
 

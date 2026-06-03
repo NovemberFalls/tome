@@ -10,7 +10,7 @@
  *   .reader → a single centered reading column (cover → floor-plan → chapters)
  *   .read-toolbar (sticky top of reader) → breadcrumb + the altitude slider
  *   .pagenav (sticky bottom) → ← Prev / progress / "n / total" / Next →, driven
- *     by scroll-spy over cover/floorplan/chapters
+ *     by scroll-spy over cover/flow/chapters
  *   .tools-panel (slide-over, ⚙) → Connection (auth) · Open · live theme tokens
  *     (the primary Narrate control lives in the rail, not here)
  *
@@ -37,6 +37,7 @@ import {
 } from "./store.js";
 import { writeRoute, chapterSlug, saveScroll } from "./router.js";
 import { getActiveSlug } from "./library.js";
+import { mountExportMenu } from "./export.js";
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document): T | null =>
   root.querySelector<T>(sel);
@@ -67,9 +68,8 @@ let scrollSaveHandle = 0;
 
 function sections(): HTMLElement[] {
   if (!reader) return [];
-  // The floor-plan is an in-flow section (#floorplan) INSIDE #book but it has
-  // neither #cover's id nor .chapter class, so it is not a scroll-spy target.
-  // Front matter in the spy flow is just the cover; chapters follow.
+  // The flow section (#flow) INSIDE #book has neither #cover's id nor .chapter
+  // class, so it is not a scroll-spy target. Front matter is just the cover; chapters follow.
   return $$<HTMLElement>("#cover, .chapter", reader).filter(
     (s) => !s.hidden && s.offsetParent !== null,
   );
@@ -141,7 +141,7 @@ function spy(): void {
 
   const chapterCount = reader ? $$(".chapter", reader).filter((c) => !(c as HTMLElement).hidden).length : 0;
   if (pct) {
-    // Chapters are 1-indexed for the reader; cover/floorplan are front-matter.
+    // Chapters are 1-indexed for the reader; cover/flow are front-matter.
     const chapterNum = idx - chapterStartOffset(secs) + 1;
     pct.textContent =
       cur.id === "cover" ? "cover" : `${chapterNum} / ${chapterCount}`;
@@ -183,7 +183,7 @@ function spy(): void {
   }, 400);
 }
 
-/** How many leading non-chapter sections (cover/floorplan) precede chapters. */
+/** How many leading non-chapter sections (cover/flow) precede chapters. */
 function chapterStartOffset(secs: HTMLElement[]): number {
   let n = 0;
   for (const s of secs) {
@@ -251,8 +251,15 @@ export function enhanceOnce(): void {
       if (!li) return;
 
       if (li.classList.contains("toc-home")) {
-        // Home link: scroll reader to top and write cover route.
-        reader?.scrollTo({ top: 0, behavior: "smooth" });
+        // Home link: scroll the reader to the flow section (the journey spine,
+        // which sits between the cover and the chapters). If for some reason the
+        // #flow anchor isn't present yet, fall back to scrolling to the top.
+        const flowSection = document.getElementById("flow");
+        if (flowSection && reader) {
+          reader.scrollTo({ top: flowSection.offsetTop - 70, behavior: "smooth" });
+        } else {
+          reader?.scrollTo({ top: 0, behavior: "smooth" });
+        }
         const slug = getActiveSlug();
         if (slug) writeRoute(slug, null, { replace: true });
       } else {
@@ -285,6 +292,8 @@ export function enhanceOnce(): void {
     bar.appendChild(crumbEl);
     const alt = document.getElementById("altitude-mount");
     if (alt) bar.appendChild(alt);
+    // Mount the Export ▾ drop-down at the right end of the toolbar.
+    mountExportMenu(bar);
     reader.insertBefore(bar, reader.firstChild);
   }
 
@@ -536,24 +545,27 @@ export function enhanceAfterRender(): void {
   // and makes the handler order-proof against library.ts rendering .book-toc
   // nodes after enhanceAfterRender() runs in the same render cycle.
 
-  // Floor-plan chapter navigation → delegated on #reader (stable ancestor).
-  // Matches .fp-clickable[data-chapter] ONLY — nodes with data-mapid (branch
-  // drill-in) are handled exclusively by floorplan.ts's own delegated listener
-  // on the mount, so they are intentionally excluded here.
-  // This delegation survives internal map-switches (floorplan.ts re-renders its
-  // SVG content inside #floorplan, but #reader never moves).
+  // Home-view chapter navigation → delegated on #reader (stable ancestor).
+  //
+  // Matches flow-spine step cards:
+  //   .fv-clickable[data-chapter] — flow-spine step cards (the home view)
+  //
+  // Nodes with data-dep-step (flow-view dependency drill-in) are excluded — those
+  // are handled exclusively by flowView.ts's own delegated listener on the mount.
+  //
+  // This delegation survives re-renders: #flow re-renders its SVG content in-place,
+  // but #reader is the stable ancestor and never moves.
   if (reader) {
     const readerEl = reader as Bindable;
     if (!readerEl[BOUND]) {
       readerEl[BOUND] = true;
       reader.addEventListener("click", (e) => {
         const target = e.target as Element;
-        const node = target.closest<Element>(".fp-clickable[data-chapter]");
+        const node = target.closest<Element>(".fv-clickable[data-chapter]");
         if (!node) return;
-        // Exclude branch nodes that carry data-mapid — those are handled by
-        // floorplan.ts. A node with both attributes should not exist per the
-        // contract, but guard anyway.
-        if (node.hasAttribute("data-mapid")) return;
+        // Exclude flow dep-drill-in button clicks — those carry data-dep-step and
+        // are handled by flowView.ts; they stop propagation, so this is a backstop.
+        if ((target as Element).closest("[data-dep-step]")) return;
         const ch = node.getAttribute("data-chapter");
         if (ch) goChapter(ch);
       });
@@ -561,9 +573,9 @@ export function enhanceAfterRender(): void {
         const ke = e as KeyboardEvent;
         if (ke.key !== "Enter" && ke.key !== " ") return;
         const target = ke.target as Element;
-        const node = target.closest<Element>(".fp-clickable[data-chapter]");
+        const node = target.closest<Element>(".fv-clickable[data-chapter]");
         if (!node) return;
-        if (node.hasAttribute("data-mapid")) return;
+        if ((target as Element).closest("[data-dep-step]")) return;
         const ch = node.getAttribute("data-chapter");
         if (ch) {
           ke.preventDefault();

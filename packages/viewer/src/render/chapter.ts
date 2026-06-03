@@ -45,7 +45,12 @@ export function renderChapter(chapter: Chapter, bundle: TomeBundle): HTMLElement
   header.append(
     el("div", { class: "chapter-order" }, [`Chapter ${chapter.order}`]),
   );
-  const title = el("h1", {
+  // Chapter titles use h2. The only h1 in a book is the cover title (renderCover
+  // in book.ts). This preserves a correct heading hierarchy:
+  //   h1 → cover title (once per book)
+  //   h2 → chapter title (one per chapter)
+  //   h3+ → block headings inside chapters (renderHeading in blocks.ts)
+  const title = el("h2", {
     class: "chapter-title",
     id: `${chapterAnchorId(chapter)}-title`,
   });

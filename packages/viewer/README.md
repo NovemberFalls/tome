@@ -6,11 +6,11 @@ book-like explanation of the codebase — narrated as a business — with no
 commands and no install. The deterministic structural scan runs **in your
 browser**; nothing is uploaded.
 
-It renders a codebase-as-a-business book: a cover, a floor-plan home, a chapter
-column with an **altitude slider**, and **citation chips** that reveal the real
-source slice on hover. The markdown renderer, citation cards, and floor-plan are
-all hand-rolled; the only inlined dependency is `@tome/engine` (its browser
-entry), which esbuild bundles into a single portable, shareable file.
+It renders a codebase-as-a-business book: a cover, a customer-journey flow home,
+a chapter column with an **altitude slider**, and **citation chips** that reveal
+the real source slice on hover. The markdown renderer, citation cards, and flow
+view are all hand-rolled; the only inlined dependency is `@tome/engine` (its
+browser entry), which esbuild bundles into a single portable, shareable file.
 
 ## The front door: pick a folder
 
@@ -81,9 +81,9 @@ scanned bundle (same shape, same render path).
   hover/focus shows a floating card with `citations[id].file:line` and a
   line-numbered `<pre>` of the embedded `snippet`. Code exhibits with a
   `citationId` share the same card.
-- **Floor-plan is the home.** `maps[0]` (or the cover's `mapId`) renders as an
-  SVG with normalized node positions; a node with a `chapterId` is clickable /
-  keyboard-activatable and scrolls to that chapter.
+- **Flow is the home.** `bundle.flow` renders as a horizontal SVG lane of step
+  cards; each card is clickable / keyboard-activatable and scrolls to its chapter.
+  Each step can also open a dependency drill-in panel from `bundle.graph`.
 
 ## Deferred (not in this core)
 
@@ -110,6 +110,6 @@ scanned bundle (same shape, same render path).
 - `src/markdown.ts` — minimal markdown → DOM; `tome:cite/` links become chips.
 - `src/citations.ts` — chips + the shared hover card.
 - `src/altitude.ts` — the 3-stop slider.
-- `src/floorplan.ts` — the SVG floor-plan home.
+- `src/flowView.ts` — the SVG customer-journey flow home + dependency drill-in panel.
 - `src/render/{book,chapter,blocks}.ts` — cover, TOC, chapters, per-block rendering.
 - `public/{index.html,styles.css,bundle.json}` — shell, theme, default fixture.
