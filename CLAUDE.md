@@ -43,8 +43,7 @@ tome/
 ├── schema/          tome-bundle.schema.json   (engine↔viewer contract, v1)
 ├── scripts/         validate-bundle.mjs       (zero-dep bundle checker)
 ├── examples/
-│   ├── klikor-vault/   hand-built proof (NOT engine output)
-│   └── klikor.tome.json  validated example bundle
+│   └── tome.tome.json  validated self-scan example (Tome run on Tome)
 └── packages/        (workspaces — to be created)
     ├── engine/      generator: scan → detect → trace → narrate → synthesize
     ├── viewer/      bespoke self-contained web reader (embeddable bundle)
@@ -74,7 +73,7 @@ Live altitude slider · inline code on citation hover · interactive floor-plan 
 - **One analogy: business.** Don't add a second.
 - **Never fabricate a "why," a citation, or a commit hash.** Unknown is valid.
 - **Inference is the only clock** — never let non-model work block the user.
-- `examples/klikor-vault/` is a **hand-built proof**, not engine output — keep it labelled honestly.
+- `examples/tome.tome.json` is the **dogfood example** — a real structural self-scan of this repo (Tome run on Tome), regenerable with `tome scan .`. Keep it honestly labelled (structural-only until narrated).
 
 ## Open questions
 - Confirm name "Tome" + MIT license before first public push.

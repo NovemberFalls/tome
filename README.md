@@ -49,9 +49,9 @@ tome serve ./my-project                     # open the viewer
 
 ## See it for real
 
-[`examples/klikor-vault/`](examples/klikor-vault/) is a **hand-built proof** of the output — three chapters and a Canvas floor-plan explaining the backend of [Klikor](https://klikor.io) as a small shop. Open the folder in Obsidian and start at *00 — Klikor, the Business*.
+Tome dogfoods itself. [`examples/tome.tome.json`](examples/tome.tome.json) is a real `.tome` bundle produced by running the engine on **this repository** — Tome explaining Tome. Regenerate it any time with `tome scan .`, then open it in the viewer (it is also the viewer's bundled demo).
 
-> ⚠️ Written by hand to prove the format is worth building toward. The engine and viewer that generate it are still ahead.
+> ⚠️ The shipped example is a **structural scan only** (no model spend): real surfaces, dependency graph, citations, and flow spine, with narration left for a full run. The narration step is what turns the structure into prose.
 
 ## Output
 

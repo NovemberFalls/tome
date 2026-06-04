@@ -181,7 +181,7 @@ runs in Node (the CLI is a local binary), wrapped later by the launcher + deskto
 |----|-------|--------|-------|
 | E11.1 | A **library** of generated books (not one-shot) | ⬜ requested | web: IndexedDB; launcher/desktop: files under a Tome data dir |
 | E11.2 | **Categories / collections** + tagging | ⬜ requested | user-organized shelves |
-| E11.3 | **Proper slugs** for books (stable, shareable, deduped) | ⬜ requested | `klikor`, `klikor-2`, … from project name |
+| E11.3 | **Proper slugs** for books (stable, shareable, deduped) | ⬜ requested | `acme`, `acme-2`, … from project name |
 | E11.4 | Permanence: save/reopen/rename/delete; remember last-read altitude + position | ⬜ requested | |
 | E11.5 | **Token/cost accounting** per book, surfaced in the UI | ⬜ requested | from the `claude -p` JSON `usage`/`cost`; clarify "tokens shared" |
 

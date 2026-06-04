@@ -10,7 +10,7 @@
  *
  *   STATIC MODE (no token; viewer opened without the launcher):
  *     the original File System Access folder-pick (no narration) + the
- *     "Open file…" / drag-drop fallbacks. The Klikor example is NEVER
+ *     "Open file…" / drag-drop fallbacks. The bundled example is NEVER
  *     auto-loaded; it sits behind an explicit "Try the example" button.
  *
  * The render path (`render`) is shared by both modes and unchanged: cover, TOC,
@@ -294,7 +294,7 @@ async function boot(): Promise<void> {
   }
 
   // STATIC MODE — original folder-pick + file fallbacks. The example is behind
-  // an explicit button; we do NOT auto-load Klikor on first paint.
+  // an explicit button; we do NOT auto-load the example on first paint.
   document.body.classList.add("static-mode");
   wireFolderPicker();
   wireFileInput();

@@ -63,14 +63,14 @@ npx serve packages/viewer/public            # any static server works
 1. **Choose a folder** — the headline path. `showDirectoryPicker()` →
    `scanDirectory(handle)` (the in-browser engine) → render. Chromium-family only.
 2. `?src=<url>` query param → fetches that URL.
-3. Default → `fetch("./bundle.json")` (the shipped Klikor demo fixture) on first
-   paint, so the viewer renders something immediately.
+3. Default → `fetch("./bundle.json")` (the shipped demo fixture), loaded behind
+   the explicit **Try the example** button so there's always something to read.
 4. **Open file…** button or **drag-and-drop** any `*.tome.json` — works without a
    server, in any browser.
 
-`public/bundle.json` is a copy of `examples/klikor.tome.json` so the viewer
-renders the demo on first open. Picking a folder replaces it with a freshly
-scanned bundle (same shape, same render path).
+`public/bundle.json` is a copy of `examples/tome.tome.json` — the Tome self-scan
+(Tome run on Tome) — so the demo is the engine's own dogfood output. Picking a
+folder replaces it with a freshly scanned bundle (same shape, same render path).
 
 ## How the three load-bearing features work
 

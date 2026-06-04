@@ -4,7 +4,7 @@ The `.tome` bundle is the **contract between the engine and the viewer.** The en
 
 - Spec (this doc) — human-readable, with rationale.
 - [`schema/tome-bundle.schema.json`](../schema/tome-bundle.schema.json) — machine-validatable JSON Schema (draft-07).
-- [`examples/klikor.tome.json`](../examples/klikor.tome.json) — a real, compact example built from the Klikor proof.
+- [`examples/tome.tome.json`](../examples/tome.tome.json) — a real example: a structural self-scan of this repository (Tome run on Tome).
 
 ---
 
@@ -31,7 +31,7 @@ The finished `.tome` bundle is a JSON **snapshot**. Live generation emits the *s
   "generator": { "name": "tome", "version": "0.1.0", "generatedAt": "<iso8601>" },
   "model":     { "provider": "anthropic", "name": "claude-opus-4-8", "qualityTier": "opus-grade" },
   "source":    { "type": "folder|github", "ref": "<path|url>", "commit": "<sha?>", "branch": "?", "dirty": false },
-  "project":   { "name": "Klikor", "summary": "…", "analogy": "business",
+  "project":   { "name": "Acme", "summary": "…", "analogy": "business",
                  "primaryLanguage": "javascript", "languages": ["javascript"], "surfaceCount": 4 },
 
   "surfaces":  [ /* the business branches — one per deployable surface */ ],
@@ -56,8 +56,8 @@ The finished `.tome` bundle is a JSON **snapshot**. Live generation emits the *s
 
 ```jsonc
 { "id": "backend", "name": "Backend", "role": "API + realtime server",
-  "path": "Klikor/backend", "language": "javascript",
-  "entryPoints": [ { "file": "Klikor/backend/server.js", "symbol": null } ],
+  "path": "acme/backend", "language": "javascript",
+  "entryPoints": [ { "file": "acme/backend/server.js", "symbol": null } ],
   "chapterIds": ["ch-00","ch-02","ch-04"] }
 ```
 Each surface = one branch of the business. Inter-surface relationships live in `maps`/`graph` edges.
@@ -98,7 +98,7 @@ Each surface = one branch of the business. Inter-surface relationships live in `
 ## Citation
 
 ```jsonc
-{ "file": "Klikor/backend/server.js", "startLine": 701, "endLine": 703,
+{ "file": "acme/backend/server.js", "startLine": 701, "endLine": 703,
   "symbol": "httpServer.listen", "language": "javascript",
   "snippetStartLine": 698, "snippet": "const PORT = …\nhttpServer.listen(PORT, '127.0.0.1', …)",
   "commit": "<sha?>" }
@@ -111,7 +111,7 @@ Two different things, both fed by the structural pass:
 
 - **`maps`** — hand-curated *spatial* views (the business map + optional per-surface). Few, meaningful nodes with positions. This is the floor-plan home screen.
   ```jsonc
-  { "id": "business", "title": "The Klikor business", "scope": "business",
+  { "id": "business", "title": "The Acme business", "scope": "business",
     "nodes": [ { "id":"bouncer","label":"The Bouncer","kind":"department","x":0,"y":-50,"w":220,"h":140,"color":"2","chapterId":"ch-04" } ],
     "edges": [ { "id":"e5","from":"bouncer","to":"orderdesk","label":"authorized","kind":"flow" } ] }
   ```
@@ -127,7 +127,7 @@ Two different things, both fed by the structural pass:
 ## Manifest (incl. reconstruction)
 
 ```jsonc
-{ "surfaceId": "backend", "ecosystem": "npm", "existed": true, "path": "Klikor/backend/package.json",
+{ "surfaceId": "backend", "ecosystem": "npm", "existed": true, "path": "acme/backend/package.json",
   "dependencies": [
     { "name": "express", "version": "^4.x", "importedAs": ["express"], "evidence": ["server.js:8"], "confidence": "high" }
   ] }

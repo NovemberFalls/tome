@@ -38,6 +38,6 @@ http
   })
   .listen(port, "127.0.0.1", () => {
     console.log(`Tome viewer serving at http://localhost:${port}/`);
-    console.log(`  default  → Klikor narrated demo (rich content)`);
-    console.log(`  ?src=tome-self.tome.json → Tome reading itself (engine output)`);
+    console.log(`  default  → Tome self-scan demo (examples/tome.tome.json)`);
+    console.log(`  ?src=<url>.tome.json → load any other .tome bundle`);
   });

@@ -1,15 +1,40 @@
 # Examples
 
-## `klikor-vault/` — hand-built proof
+## `tome.tome.json` — the dogfood example (Tome run on Tome)
 
-A worked example of Tome's target output: the backend of [Klikor](https://klikor.io) (a Stream Deck alternative) explained as a small shop.
+A real `.tome` bundle produced by running the engine on **this repository** — Tome
+explaining Tome. It is the canonical example of the engine↔viewer contract (see
+[`../docs/BUNDLE_SCHEMA.md`](../docs/BUNDLE_SCHEMA.md)) and doubles as the viewer's
+bundled demo (it is copied to `packages/viewer/public/bundle.json`).
 
-**Open the folder in [Obsidian](https://obsidian.md)** and start at `00 — Klikor, the Business (Start Here)`. You'll get backlinks, Mermaid diagrams, callouts, and a pannable Canvas floor-plan.
+What's inside (a structural scan):
+- the detected **surfaces** (branches of the business) and their entry points,
+- the **dependency graph** (file nodes + import edges),
+- the **flow spine** (the user-journey ordering that the viewer reads down),
+- reconstructed **manifests**, and citation scaffolding.
 
-Contents:
-- `00 — Klikor, the Business (Start Here).md` — the map of contents / book cover
-- `02 — Opening for Business.md` — the startup sequence and the two front doors
-- `04 — Serving a Customer.md` — from a phone tap to a real keystroke
-- `Klikor Floor Plan.canvas` — the spatial map of the whole shop
+> ⚠️ The shipped bundle is a **structural scan only — no model spend**. It carries
+> the skeleton (surfaces, graph, flow, manifests) but the chapters are not yet
+> narrated. Narration is the model step that turns this structure into prose.
 
-> ⚠️ **This was written by hand**, by a model reading Klikor's source directly — *not* produced by the Tome engine (which doesn't exist yet). It exists to prove the format is worth building toward and to anchor the design. Citations (`file:line`) point at real Klikor source as of 2026-06-01.
+### Regenerate it
+
+From the repo root, build the engine and re-scan:
+
+```bash
+npx tsc -b
+node packages/engine/dist/cli.js scan . --out examples/tome.tome.json
+```
+
+This is structural-only (deterministic, instant, no token spend). To produce the
+full narrated book, run the engine with a model/narrator configured (`tome scan .`
+in the target product flow). After regenerating, validate the bundle:
+
+```bash
+node scripts/validate-bundle.mjs examples/tome.tome.json
+```
+
+> Note on portability: the engine records the source location in `source.ref`.
+> The committed example sets it to a generic value (`"tome"`) so the bundle
+> contains no absolute machine paths — keep it that way when regenerating for the
+> public repo.

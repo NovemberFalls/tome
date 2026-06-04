@@ -63,7 +63,7 @@ async function freshDeps(): Promise<{ deps: LibraryDeps; cleanup: () => Promise<
 }
 
 test("slugify: kebab-cases, strips unsafe chars, never empty", () => {
-  assert.equal(slugify("Klikor, the Business"), "klikor-the-business");
+  assert.equal(slugify("Acme, the Business"), "acme-the-business");
   assert.equal(slugify("  Hello   World  "), "hello-world");
   assert.equal(slugify("my_project.v2"), "my-project-v2");
   assert.equal(slugify("../../etc/passwd"), "etc-passwd");
@@ -75,8 +75,8 @@ test("slugify: kebab-cases, strips unsafe chars, never empty", () => {
 });
 
 test("isSafeSlug: accepts kebab, rejects traversal/separators", () => {
-  assert.equal(isSafeSlug("klikor"), true);
-  assert.equal(isSafeSlug("klikor-2"), true);
+  assert.equal(isSafeSlug("acme"), true);
+  assert.equal(isSafeSlug("acme-2"), true);
   assert.equal(isSafeSlug("my-project-v2"), true);
   assert.equal(isSafeSlug(".."), false);
   assert.equal(isSafeSlug("a/b"), false);
@@ -90,16 +90,16 @@ test("isSafeSlug: accepts kebab, rejects traversal/separators", () => {
 test("saveBook: distinct sourcePaths, same name → slug then slug-2", async () => {
   const { deps, cleanup } = await freshDeps();
   try {
-    const metaA = await saveBook(makeBundle("Klikor"), { sourcePath: "/projects/alpha" }, deps);
-    const metaB = await saveBook(makeBundle("Klikor"), { sourcePath: "/projects/beta" }, deps);
+    const metaA = await saveBook(makeBundle("Acme"), { sourcePath: "/projects/alpha" }, deps);
+    const metaB = await saveBook(makeBundle("Acme"), { sourcePath: "/projects/beta" }, deps);
 
-    assert.equal(metaA.slug, "klikor");
-    assert.equal(metaB.slug, "klikor-2", "second distinct path dedups to klikor-2");
+    assert.equal(metaA.slug, "acme");
+    assert.equal(metaB.slug, "acme-2", "second distinct path dedups to acme-2");
 
     const books = await listBooks(deps);
     assert.equal(books.length, 2, "two distinct entries");
     const slugs = books.map((b) => b.slug).sort();
-    assert.deepEqual(slugs, ["klikor", "klikor-2"]);
+    assert.deepEqual(slugs, ["acme", "acme-2"]);
   } finally {
     await cleanup();
   }
@@ -108,17 +108,17 @@ test("saveBook: distinct sourcePaths, same name → slug then slug-2", async () 
 test("saveBook: SAME sourcePath upserts ONE entry, preserves createdAt", async () => {
   const { deps, cleanup } = await freshDeps();
   try {
-    const sourcePath = "/projects/klikor";
+    const sourcePath = "/projects/acme";
     // First save: a scan (not narrated).
-    const first = await saveBook(makeBundle("Klikor", { narrated: false }), { sourcePath }, deps);
+    const first = await saveBook(makeBundle("Acme", { narrated: false }), { sourcePath }, deps);
     assert.equal(first.narrated, false);
-    assert.equal(first.slug, "klikor");
+    assert.equal(first.slug, "acme");
 
     // Force a clock tick so updatedAt strictly differs.
     await new Promise((r) => setTimeout(r, 5));
 
     // Second save of the SAME folder: a narration (now has a complete chapter).
-    const second = await saveBook(makeBundle("Klikor", { narrated: true }), { sourcePath }, deps);
+    const second = await saveBook(makeBundle("Acme", { narrated: true }), { sourcePath }, deps);
 
     // Still exactly one entry.
     const books = await listBooks(deps);

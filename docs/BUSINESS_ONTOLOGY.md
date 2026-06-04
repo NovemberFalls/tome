@@ -51,4 +51,4 @@ A recipe (cooking) is **linear and one-shot** — it snaps the moment the system
 
 ## Worked example
 
-See [`../examples/klikor-vault/`](../examples/klikor-vault/): Klikor's backend rendered as a small shop — two front doors (staff vs public), a three-tier bouncer, an order desk, and a worker who presses the keys.
+A typical backend renders as a small shop: two front doors (staff vs public), a three-tier bouncer at the entrance (auth → rate-limit → validation), an order desk that takes requests, and a worker in back who does the actual work. Each deployable surface is one branch of the same business, with supply lines drawn between them. For a concrete bundle, see [`../examples/tome.tome.json`](../examples/tome.tome.json) — a structural self-scan of this repo (Tome run on Tome).

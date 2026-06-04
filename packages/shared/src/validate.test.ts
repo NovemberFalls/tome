@@ -122,11 +122,11 @@ test("validateBundle accepts a minimal valid bundle", () => {
   assert.deepEqual(errors, []);
 });
 
-test("validateBundle accepts the shipped klikor example bundle", () => {
-  const examplePath = resolve(__dirname, "../../../examples/klikor.tome.json");
+test("validateBundle accepts the shipped Tome self-scan example bundle", () => {
+  const examplePath = resolve(__dirname, "../../../examples/tome.tome.json");
   const bundle = JSON.parse(readFileSync(examplePath, "utf8"));
   const { ok, errors } = validateBundle(bundle);
-  assert.equal(ok, true, `klikor example should validate, got:\n${errors.join("\n")}`);
+  assert.equal(ok, true, `Tome self-scan example should validate, got:\n${errors.join("\n")}`);
 });
 
 // ── Non-object / null input ──────────────────────────────────────────────────

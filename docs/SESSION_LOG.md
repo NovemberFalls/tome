@@ -6,7 +6,7 @@ work-list). Last updated **2026-06-02**.
 
 ---
 
-## ▶️ KICKOFF PROMPT — paste into a fresh session opened in `C:\Code\Personal\tome`
+## ▶️ KICKOFF PROMPT — paste into a fresh session opened in the `tome` repo root
 
 > You're continuing **Tome** — turn a codebase into a book-like explanation,
 > narrated as a *business*, read in a bespoke viewer Tome owns. Read `CLAUDE.md`

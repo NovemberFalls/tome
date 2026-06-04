@@ -8,10 +8,10 @@ Two workstreams run in parallel: **Engine** (generates the Markdown vault + `.to
 
 ## Phase 0 — Exterior ✅ (done 2026-06-01)
 - Repo, license, README, design + ontology docs, roadmap.
-- Hand-built proof vault from Klikor's backend (`examples/klikor-vault/`).
+- Dogfood example: a structural self-scan of this repo (`examples/tome.tome.json` — Tome run on Tome).
 
 ## Phase 1 — Decisions & skeleton
-- [x] **Lock the `.tome` bundle schema** (engine↔viewer contract) — `docs/BUNDLE_SCHEMA.md` + `schema/tome-bundle.schema.json` + a validated real example `examples/klikor.tome.json` (2026-06-01).
+- [x] **Lock the `.tome` bundle schema** (engine↔viewer contract) — `docs/BUNDLE_SCHEMA.md` + `schema/tome-bundle.schema.json` + a validated real example `examples/tome.tome.json` (2026-06-01).
 - [ ] Confirm name + license.
 - [ ] Scaffold the TS monorepo (`packages/engine`, `packages/viewer`, `packages/desktop`).
 - [ ] CLI entry: `tome <path|url>`, `tome serve`.
@@ -60,7 +60,7 @@ Two workstreams run in parallel: **Engine** (generates the Markdown vault + `.to
 Len confirmed an ambitious feature set. Recommendation: ship the **engine + viewer core (altitude slider, citation hover, floor-plan, streaming)** as v1 — that already beats everything that exists. Treat highlights/notes, relationship graph, and the WebGL dependency view as **fast-follow** so v1 actually ships. Revisit this cut once the bundle schema is real.
 
 ## Guiding cuts
-- Validate the *output* before the *engine* (the Klikor proof did this).
+- Validate the *output* before the *engine* (lock the bundle shape against a real example first).
 - Deterministic-first: anything the structural pass can establish, the model shouldn't pay to rediscover.
 - Inference is the only clock — never let the product block the user.
 - Honesty over polish: cite or say unknown.

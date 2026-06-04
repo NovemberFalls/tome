@@ -118,7 +118,7 @@ function libraryDir(deps?: LibraryDeps): string {
  * not a safe path segment. Strips diacritics' tails conservatively by keeping
  * only `[a-z0-9]` runs joined with `-`. Guarantees a non-empty result.
  *
- *   "Klikor, the Business" → "klikor-the-business"
+ *   "Acme, the Business"   → "acme-the-business"
  *   "  ../weird//name  "    → "weird-name"
  */
 export function slugify(name: string): string {
@@ -173,7 +173,7 @@ async function findSlugBySourcePath(
 
 /**
  * Derive a fresh slug from the desired base, deduped against existing slugs:
- *   "klikor" → "klikor", then "klikor-2", "klikor-3", …
+ *   "acme" → "acme", then "acme-2", "acme-3", …
  * `taken` is the set of slugs already on the shelf (excluding the one we own).
  */
 function dedupeSlug(base: string, taken: Set<string>): string {

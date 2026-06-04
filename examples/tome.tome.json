@@ -1,0 +1,2762 @@
+{
+  "schemaVersion": "1.0",
+  "generator": {
+    "name": "tome",
+    "version": "0.1.0",
+    "generatedAt": "2026-06-04T12:30:31.619Z"
+  },
+  "model": {
+    "provider": "none",
+    "name": "deterministic-scan",
+    "qualityTier": "sketch"
+  },
+  "source": {
+    "type": "folder",
+    "ref": "tome",
+    "commit": "a3d3b64e77e50a97dbfc583efaa0c7483a7f7b04",
+    "branch": "main",
+    "dirty": true
+  },
+  "project": {
+    "name": "tome",
+    "analogy": "business",
+    "primaryLanguage": "typescript",
+    "languages": [
+      "typescript",
+      "json",
+      "html",
+      "css",
+      "markdown",
+      "javascript",
+      "toml",
+      "rust"
+    ],
+    "surfaceCount": 6
+  },
+  "surfaces": [
+    {
+      "id": "root",
+      "name": "tome",
+      "pillar": "backend",
+      "path": ".",
+      "language": "javascript",
+      "entryPoints": [],
+      "chapterIds": [
+        "ch-00"
+      ]
+    },
+    {
+      "id": "packages-desktop",
+      "name": "Desktop",
+      "pillar": "frontend",
+      "path": "packages/desktop",
+      "language": "rust",
+      "entryPoints": [],
+      "chapterIds": [
+        "ch-01"
+      ]
+    },
+    {
+      "id": "packages-engine",
+      "name": "Engine",
+      "pillar": "backend",
+      "path": "packages/engine",
+      "language": "typescript",
+      "entryPoints": [
+        {
+          "file": "packages/engine/src/browser.ts",
+          "symbol": null
+        },
+        {
+          "file": "packages/engine/src/cli.ts",
+          "symbol": null
+        },
+        {
+          "file": "packages/engine/src/index.ts",
+          "symbol": null
+        }
+      ],
+      "chapterIds": [
+        "ch-02"
+      ]
+    },
+    {
+      "id": "packages-server",
+      "name": "Server",
+      "pillar": "backend",
+      "path": "packages/server",
+      "language": "typescript",
+      "entryPoints": [
+        {
+          "file": "packages/server/src/cli.ts",
+          "symbol": null
+        },
+        {
+          "file": "packages/server/src/server.ts",
+          "symbol": null
+        }
+      ],
+      "chapterIds": [
+        "ch-03"
+      ]
+    },
+    {
+      "id": "packages-shared",
+      "name": "Shared",
+      "pillar": "backend",
+      "path": "packages/shared",
+      "language": "typescript",
+      "entryPoints": [
+        {
+          "file": "packages/shared/src/index.ts",
+          "symbol": null
+        }
+      ],
+      "chapterIds": [
+        "ch-04"
+      ]
+    },
+    {
+      "id": "packages-viewer",
+      "name": "Viewer",
+      "pillar": "backend",
+      "path": "packages/viewer",
+      "language": "typescript",
+      "entryPoints": [
+        {
+          "file": "packages/viewer/src/main.ts",
+          "symbol": null
+        }
+      ],
+      "chapterIds": [
+        "ch-05"
+      ]
+    }
+  ],
+  "book": {
+    "cover": {
+      "title": "tome, the Business",
+      "blurb": "Structural scan of tome — 6 branches, 6 chapter stubs. Narration pending (run Tome with a model)."
+    },
+    "chapters": [
+      {
+        "id": "ch-00",
+        "surfaceId": "root",
+        "order": 0,
+        "title": "Use tome",
+        "businessTitle": "Opening for Business",
+        "status": "pending",
+        "blocks": [
+          {
+            "id": "ch-00/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Opening for Business",
+            "depth": 1
+          },
+          {
+            "id": "ch-00/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "**Use tome** — The tome branch of the business. 1 file, ~81 lines, markdown. Structural scan complete; narration pending."
+          },
+          {
+            "id": "ch-00/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "note",
+            "title": "Narration pending",
+            "markdown": "Run Tome with a model to write this chapter."
+          },
+          {
+            "id": "ch-00/b03",
+            "type": "code",
+            "level": "deep",
+            "citationId": "c1",
+            "language": "markdown",
+            "code": "# CLAUDE.md — Tome Repo Orientation\n\nRead this before touching anything. This is the project's memory anchor.\n\n**Tome** turns a codebase (a GitHub URL or a local folder) into a sequential, **book-like** explanation of what the project does, *how* it does it, and *why* it's built that way — narrated as a **business**, and read in a **bespoke, beautiful viewer** that Tome owns end to end.\n\nStatus: **Design / scaffold phase (started 2026-06-01).** The exterior (docs, license, example) exists. The engine and viewer do **not** yet. Do not claim they work.",
+            "caption": "First 8 lines of the entry point (CLAUDE.md)."
+          }
+        ],
+        "citationIds": [
+          "c1"
+        ]
+      },
+      {
+        "id": "ch-01",
+        "surfaceId": "packages-desktop",
+        "order": 1,
+        "title": "Use Desktop",
+        "businessTitle": "Use Desktop",
+        "status": "pending",
+        "blocks": [
+          {
+            "id": "ch-01/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Use Desktop",
+            "depth": 1
+          },
+          {
+            "id": "ch-01/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "**Use Desktop** — The Desktop branch of the business. 1 file, ~120 lines, markdown. Structural scan complete; narration pending."
+          },
+          {
+            "id": "ch-01/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "note",
+            "title": "Narration pending",
+            "markdown": "Run Tome with a model to write this chapter."
+          }
+        ]
+      },
+      {
+        "id": "ch-02",
+        "surfaceId": "packages-engine",
+        "order": 2,
+        "title": "Use Engine",
+        "businessTitle": "Use Engine",
+        "status": "pending",
+        "blocks": [
+          {
+            "id": "ch-02/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Use Engine",
+            "depth": 1
+          },
+          {
+            "id": "ch-02/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "**Use Engine** — The Engine branch of the business. 3 files, ~478 lines, typescript. Structural scan complete; narration pending."
+          },
+          {
+            "id": "ch-02/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "note",
+            "title": "Narration pending",
+            "markdown": "Run Tome with a model to write this chapter."
+          }
+        ]
+      },
+      {
+        "id": "ch-03",
+        "surfaceId": "packages-server",
+        "order": 3,
+        "title": "Use Server",
+        "businessTitle": "Use Server",
+        "status": "pending",
+        "blocks": [
+          {
+            "id": "ch-03/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Use Server",
+            "depth": 1
+          },
+          {
+            "id": "ch-03/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "**Use Server** — The Server branch of the business. 2 files, ~889 lines, typescript. Structural scan complete; narration pending."
+          },
+          {
+            "id": "ch-03/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "note",
+            "title": "Narration pending",
+            "markdown": "Run Tome with a model to write this chapter."
+          }
+        ]
+      },
+      {
+        "id": "ch-04",
+        "surfaceId": "packages-shared",
+        "order": 4,
+        "title": "Use Shared",
+        "businessTitle": "Use Shared",
+        "status": "pending",
+        "blocks": [
+          {
+            "id": "ch-04/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Use Shared",
+            "depth": 1
+          },
+          {
+            "id": "ch-04/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "**Use Shared** — The Shared branch of the business. 1 file, ~4 lines, typescript. Structural scan complete; narration pending."
+          },
+          {
+            "id": "ch-04/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "note",
+            "title": "Narration pending",
+            "markdown": "Run Tome with a model to write this chapter."
+          }
+        ]
+      },
+      {
+        "id": "ch-05",
+        "surfaceId": "packages-viewer",
+        "order": 5,
+        "title": "Use Viewer",
+        "businessTitle": "Use Viewer",
+        "status": "pending",
+        "blocks": [
+          {
+            "id": "ch-05/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Use Viewer",
+            "depth": 1
+          },
+          {
+            "id": "ch-05/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "**Use Viewer** — The Viewer branch of the business. 1 file, ~309 lines, typescript. Structural scan complete; narration pending."
+          },
+          {
+            "id": "ch-05/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "note",
+            "title": "Narration pending",
+            "markdown": "Run Tome with a model to write this chapter."
+          }
+        ]
+      }
+    ]
+  },
+  "citations": {
+    "c1": {
+      "file": "CLAUDE.md",
+      "startLine": 1,
+      "endLine": 7,
+      "symbol": null,
+      "language": "markdown",
+      "snippetStartLine": 1,
+      "snippet": "# CLAUDE.md — Tome Repo Orientation\n\nRead this before touching anything. This is the project's memory anchor.\n\n**Tome** turns a codebase (a GitHub URL or a local folder) into a sequential, **book-like** explanation of what the project does, *how* it does it, and *why* it's built that way — narrated as a **business**, and read in a **bespoke, beautiful viewer** that Tome owns end to end.\n\nStatus: **Design / scaffold phase (started 2026-06-01).** The exterior (docs, license, example) exists. The engine and viewer do **not** yet. Do not claim they work.",
+      "commit": null
+    }
+  },
+  "flow": [
+    {
+      "id": "fs-00",
+      "order": 0,
+      "title": "Use tome",
+      "summary": "The tome branch of the business.",
+      "surfaceId": "root",
+      "chapterId": "ch-00",
+      "graphNodeIds": [
+        "CLAUDE.md"
+      ]
+    },
+    {
+      "id": "fs-01",
+      "order": 1,
+      "title": "Use Desktop",
+      "summary": "The Desktop branch of the business.",
+      "surfaceId": "packages-desktop",
+      "chapterId": "ch-01",
+      "graphNodeIds": [
+        "packages/desktop/README.md"
+      ]
+    },
+    {
+      "id": "fs-02",
+      "order": 2,
+      "title": "Use Engine",
+      "summary": "The Engine branch of the business.",
+      "surfaceId": "packages-engine",
+      "chapterId": "ch-02",
+      "graphNodeIds": [
+        "packages/engine/src/browser.ts",
+        "packages/engine/src/cli.ts",
+        "packages/engine/src/index.ts"
+      ]
+    },
+    {
+      "id": "fs-03",
+      "order": 3,
+      "title": "Use Server",
+      "summary": "The Server branch of the business.",
+      "surfaceId": "packages-server",
+      "chapterId": "ch-03",
+      "graphNodeIds": [
+        "packages/server/src/cli.ts",
+        "packages/server/src/server.ts"
+      ]
+    },
+    {
+      "id": "fs-04",
+      "order": 4,
+      "title": "Use Shared",
+      "summary": "The Shared branch of the business.",
+      "surfaceId": "packages-shared",
+      "chapterId": "ch-04",
+      "graphNodeIds": [
+        "packages/shared/src/index.ts"
+      ]
+    },
+    {
+      "id": "fs-05",
+      "order": 5,
+      "title": "Use Viewer",
+      "summary": "The Viewer branch of the business.",
+      "surfaceId": "packages-viewer",
+      "chapterId": "ch-05",
+      "graphNodeIds": [
+        "packages/viewer/src/main.ts"
+      ]
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "CLAUDE.md",
+        "label": "CLAUDE.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 81,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "README.md",
+        "label": "README.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 64,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/BACKLOG.md",
+        "label": "BACKLOG.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 270,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/BUNDLE_SCHEMA.md",
+        "label": "BUNDLE_SCHEMA.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 176,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/BUSINESS_ONTOLOGY.md",
+        "label": "BUSINESS_ONTOLOGY.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 54,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/DESIGN.md",
+        "label": "DESIGN.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 96,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/ROADMAP.md",
+        "label": "ROADMAP.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 66,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/SESSION_LOG.md",
+        "label": "SESSION_LOG.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 90,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/design/codex-reference.html",
+        "label": "codex-reference.html",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 848,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/design/tome-redesigned.html",
+        "label": "tome-redesigned.html",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 721,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "examples/README.md",
+        "label": "README.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 40,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "examples/tome.tome.json",
+        "label": "tome.tome.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 2751,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "package-lock.json",
+        "label": "package-lock.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 1749,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 36,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/README.md",
+        "label": "README.md",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 120,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 16,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/Cargo.toml",
+        "label": "Cargo.toml",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 31,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/build.rs",
+        "label": "build.rs",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 6,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/src/lib.rs",
+        "label": "lib.rs",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 13,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/src/main.rs",
+        "label": "main.rs",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 11,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/tauri.conf.json",
+        "label": "tauri.conf.json",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 34,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 16,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/browser-platform.test.ts",
+        "label": "browser-platform.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 273,
+          "fanIn": 0,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/engine/src/browser.ts",
+        "label": "browser.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 63,
+          "fanIn": 0,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/engine/src/claudeCli.test.ts",
+        "label": "claudeCli.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 122,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/cli.ts",
+        "label": "cli.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 346,
+          "fanIn": 0,
+          "fanOut": 5
+        }
+      },
+      {
+        "id": "packages/engine/src/clients.test.ts",
+        "label": "clients.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 113,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/bundle.ts",
+        "label": "bundle.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 144,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/chapters.test.ts",
+        "label": "chapters.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 286,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/chapters.ts",
+        "label": "chapters.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 294,
+          "fanIn": 1,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/entrypoints.ts",
+        "label": "entrypoints.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 609,
+          "fanIn": 2,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/core/flow.test.ts",
+        "label": "flow.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 491,
+          "fanIn": 0,
+          "fanOut": 5
+        }
+      },
+      {
+        "id": "packages/engine/src/core/flow.ts",
+        "label": "flow.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 406,
+          "fanIn": 1,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/engine/src/core/graph.ts",
+        "label": "graph.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 102,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/core/imports.ts",
+        "label": "imports.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 201,
+          "fanIn": 2,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/core/languages.ts",
+        "label": "languages.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 165,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/core/manifest.ts",
+        "label": "manifest.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 174,
+          "fanIn": 1,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/map.test.ts",
+        "label": "map.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 334,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/narrate.ts",
+        "label": "narrate.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 811,
+          "fanIn": 5,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/ndjson.ts",
+        "label": "ndjson.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 111,
+          "fanIn": 3,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/ontology.ts",
+        "label": "ontology.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 14,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/path.ts",
+        "label": "path.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 80,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/scan.ts",
+        "label": "scan.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 661,
+          "fanIn": 7,
+          "fanOut": 7
+        }
+      },
+      {
+        "id": "packages/engine/src/core/walk.ts",
+        "label": "walk.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 268,
+          "fanIn": 7,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/imports.test.ts",
+        "label": "imports.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 120,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/index.ts",
+        "label": "index.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 69,
+          "fanIn": 4,
+          "fanOut": 5
+        }
+      },
+      {
+        "id": "packages/engine/src/narrate.test.ts",
+        "label": "narrate.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 690,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/narrate/anthropic.ts",
+        "label": "anthropic.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 106,
+          "fanIn": 3,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/narrate/claudeCli.ts",
+        "label": "claudeCli.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 225,
+          "fanIn": 3,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/narrate/openai.ts",
+        "label": "openai.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 102,
+          "fanIn": 3,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/parity.test.ts",
+        "label": "parity.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 163,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/platform/browser.ts",
+        "label": "browser.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 130,
+          "fanIn": 2,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/platform/fsa-types.ts",
+        "label": "fsa-types.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 46,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/platform/node.ts",
+        "label": "node.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 98,
+          "fanIn": 4,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/platform/types.ts",
+        "label": "types.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 55,
+          "fanIn": 8,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/progress.test.ts",
+        "label": "progress.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 146,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/regression.test.ts",
+        "label": "regression.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 259,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/scan.test.ts",
+        "label": "scan.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 177,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/walk.test.ts",
+        "label": "walk.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 86,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 11,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 18,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/auth.test.ts",
+        "label": "auth.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 134,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/auth.ts",
+        "label": "auth.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 274,
+          "fanIn": 3,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/browse.test.ts",
+        "label": "browse.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 100,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/browse.ts",
+        "label": "browse.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 158,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/cli.ts",
+        "label": "cli.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 170,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/server/src/library.test.ts",
+        "label": "library.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 526,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/library.ts",
+        "label": "library.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 355,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/pickFolder.test.ts",
+        "label": "pickFolder.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 152,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/server/src/pickFolder.ts",
+        "label": "pickFolder.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 174,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/server/src/security.test.ts",
+        "label": "security.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 54,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/security.ts",
+        "label": "security.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 78,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/server.test.ts",
+        "label": "server.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 343,
+          "fanIn": 0,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/server/src/server.ts",
+        "label": "server.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 719,
+          "fanIn": 2,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/server/src/sse.ts",
+        "label": "sse.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 79,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 11,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 19,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/src/bundle.ts",
+        "label": "bundle.ts",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 292,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/src/index.ts",
+        "label": "index.ts",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 4,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/shared/src/validate.test.ts",
+        "label": "validate.test.ts",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 303,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/src/validate.ts",
+        "label": "validate.ts",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 165,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 10,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/README.md",
+        "label": "README.md",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 115,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 17,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/public/bundle.json",
+        "label": "bundle.json",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 2751,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/public/index.html",
+        "label": "index.html",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 213,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/public/styles.css",
+        "label": "styles.css",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 1235,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/altitude.ts",
+        "label": "altitude.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 78,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/authGate.ts",
+        "label": "authGate.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 345,
+          "fanIn": 1,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/citations.ts",
+        "label": "citations.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 125,
+          "fanIn": 2,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/dom.ts",
+        "label": "dom.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 33,
+          "fanIn": 14,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/export.ts",
+        "label": "export.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 1046,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/flowView.ts",
+        "label": "flowView.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 752,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/folderBrowser.ts",
+        "label": "folderBrowser.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 175,
+          "fanIn": 1,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/folderPicker.ts",
+        "label": "folderPicker.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 97,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/highlight.ts",
+        "label": "highlight.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 192,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/launcher.ts",
+        "label": "launcher.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 848,
+          "fanIn": 1,
+          "fanOut": 11
+        }
+      },
+      {
+        "id": "packages/viewer/src/layout.ts",
+        "label": "layout.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 594,
+          "fanIn": 3,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/library.ts",
+        "label": "library.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 419,
+          "fanIn": 2,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/live.ts",
+        "label": "live.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 181,
+          "fanIn": 2,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/loader.ts",
+        "label": "loader.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 83,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/main.ts",
+        "label": "main.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 309,
+          "fanIn": 0,
+          "fanOut": 11
+        }
+      },
+      {
+        "id": "packages/viewer/src/mermaid.ts",
+        "label": "mermaid.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 446,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/narrateController.ts",
+        "label": "narrateController.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 277,
+          "fanIn": 1,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/viewer/src/nativePicker.ts",
+        "label": "nativePicker.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 51,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/render/blocks.ts",
+        "label": "blocks.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 197,
+          "fanIn": 2,
+          "fanOut": 4
+        }
+      },
+      {
+        "id": "packages/viewer/src/render/book.ts",
+        "label": "book.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 131,
+          "fanIn": 2,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/render/chapter.ts",
+        "label": "chapter.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 89,
+          "fanIn": 1,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/viewer/src/router.ts",
+        "label": "router.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 180,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/session.ts",
+        "label": "session.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 72,
+          "fanIn": 6,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/store.ts",
+        "label": "store.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 85,
+          "fanIn": 3,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/themePicker.ts",
+        "label": "themePicker.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 186,
+          "fanIn": 1,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/themeSwitcher.ts",
+        "label": "themeSwitcher.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 78,
+          "fanIn": 2,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/viewer/src/themes.ts",
+        "label": "themes.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 329,
+          "fanIn": 3,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 12,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "schema/tome-bundle.schema.json",
+        "label": "tome-bundle.schema.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 289,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/measure-reading.mjs",
+        "label": "measure-reading.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 51,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/measure-twoup.mjs",
+        "label": "measure-twoup.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 106,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/serve-viewer.mjs",
+        "label": "serve-viewer.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 43,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/smoke-launcher.mjs",
+        "label": "smoke-launcher.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 69,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/validate-bundle.mjs",
+        "label": "validate-bundle.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 100,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "tsconfig.base.json",
+        "label": "tsconfig.base.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 19,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 8,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "packages/engine/src/browser-platform.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser-platform.test.ts",
+        "to": "packages/engine/src/platform/browser.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser-platform.test.ts",
+        "to": "packages/engine/src/platform/fsa-types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser.ts",
+        "to": "packages/engine/src/core/ndjson.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser.ts",
+        "to": "packages/engine/src/platform/browser.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser.ts",
+        "to": "packages/engine/src/platform/fsa-types.ts",
+        "type": "import",
+        "weight": 2
+      },
+      {
+        "from": "packages/engine/src/claudeCli.test.ts",
+        "to": "packages/engine/src/narrate/claudeCli.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/index.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/narrate/anthropic.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/narrate/claudeCli.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/narrate/openai.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/platform/node.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/clients.test.ts",
+        "to": "packages/engine/src/narrate/anthropic.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/clients.test.ts",
+        "to": "packages/engine/src/narrate/openai.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/chapters.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/chapters.test.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/chapters.ts",
+        "to": "packages/engine/src/core/ontology.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/chapters.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/entrypoints.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/core/entrypoints.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/core/ndjson.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.ts",
+        "to": "packages/engine/src/core/entrypoints.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/graph.ts",
+        "to": "packages/engine/src/core/imports.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/imports.ts",
+        "to": "packages/engine/src/core/path.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/languages.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/manifest.ts",
+        "to": "packages/engine/src/core/imports.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/manifest.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/map.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/map.test.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/bundle.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/chapters.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/flow.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/graph.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/languages.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/walk.ts",
+        "to": "packages/engine/src/core/path.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/walk.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/imports.test.ts",
+        "to": "packages/engine/src/core/manifest.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/core/ndjson.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/narrate/anthropic.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/narrate/claudeCli.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/narrate/openai.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/platform/node.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/narrate.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 3
+      },
+      {
+        "from": "packages/engine/src/narrate.test.ts",
+        "to": "packages/engine/src/platform/node.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/narrate/anthropic.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/narrate/claudeCli.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/narrate/openai.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/parity.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/parity.test.ts",
+        "to": "packages/engine/src/index.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/platform/browser.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/platform/node.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/progress.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/progress.test.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/regression.test.ts",
+        "to": "packages/engine/src/index.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/scan.test.ts",
+        "to": "packages/engine/src/index.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/walk.test.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/walk.test.ts",
+        "to": "packages/engine/src/platform/node.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/cli.ts",
+        "to": "packages/server/src/server.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/pickFolder.test.ts",
+        "to": "packages/server/src/auth.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/pickFolder.ts",
+        "to": "packages/server/src/auth.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.test.ts",
+        "to": "packages/server/src/auth.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.test.ts",
+        "to": "packages/server/src/library.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.test.ts",
+        "to": "packages/server/src/server.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.ts",
+        "to": "packages/server/src/browse.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.ts",
+        "to": "packages/server/src/pickFolder.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.ts",
+        "to": "packages/server/src/sse.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/shared/src/index.ts",
+        "to": "packages/shared/src/bundle.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/shared/src/index.ts",
+        "to": "packages/shared/src/validate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/altitude.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/authGate.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/authGate.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/authGate.ts",
+        "to": "packages/viewer/src/store.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/citations.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/export.ts",
+        "to": "packages/viewer/src/highlight.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/flowView.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/folderBrowser.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/folderBrowser.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/folderBrowser.ts",
+        "to": "packages/viewer/src/store.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/authGate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/folderBrowser.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/layout.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/library.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/live.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/narrateController.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/nativePicker.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/router.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/store.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/themePicker.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/layout.ts",
+        "to": "packages/viewer/src/export.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/layout.ts",
+        "to": "packages/viewer/src/library.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/layout.ts",
+        "to": "packages/viewer/src/router.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/library.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/library.ts",
+        "to": "packages/viewer/src/render/book.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/library.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/live.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/live.ts",
+        "to": "packages/viewer/src/layout.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/live.ts",
+        "to": "packages/viewer/src/render/blocks.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/altitude.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/citations.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/launcher.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/layout.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/loader.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/mermaid.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/render/book.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/themes.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/themeSwitcher.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/narrateController.ts",
+        "to": "packages/viewer/src/live.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/narrateController.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/nativePicker.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/blocks.ts",
+        "to": "packages/viewer/src/citations.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/blocks.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/blocks.ts",
+        "to": "packages/viewer/src/highlight.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/blocks.ts",
+        "to": "packages/viewer/src/mermaid.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/book.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/book.ts",
+        "to": "packages/viewer/src/flowView.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/book.ts",
+        "to": "packages/viewer/src/render/chapter.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/chapter.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/chapter.ts",
+        "to": "packages/viewer/src/render/blocks.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themePicker.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themePicker.ts",
+        "to": "packages/viewer/src/themes.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themePicker.ts",
+        "to": "packages/viewer/src/themeSwitcher.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themeSwitcher.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themeSwitcher.ts",
+        "to": "packages/viewer/src/themes.ts",
+        "type": "import",
+        "weight": 2
+      }
+    ]
+  },
+  "manifests": [
+    {
+      "surfaceId": "root",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "package.json",
+      "dependencies": [
+        {
+          "name": "@types/node",
+          "version": "^25.9.1",
+          "importedAs": [
+            "@types/node"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "esbuild",
+          "version": "^0.28.0",
+          "importedAs": [
+            "esbuild"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "highlight.js",
+          "version": "^11.11.1",
+          "importedAs": [
+            "highlight.js"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "playwright",
+          "version": "^1.60.0",
+          "importedAs": [
+            "playwright"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "typescript",
+          "version": "^6.0.3",
+          "importedAs": [
+            "typescript"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "surfaceId": "packages-desktop",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/desktop/package.json",
+      "dependencies": [
+        {
+          "name": "@tauri-apps/cli",
+          "version": "2.11.2",
+          "importedAs": [
+            "@tauri-apps/cli"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "surfaceId": "packages-engine",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/engine/package.json",
+      "dependencies": [
+        {
+          "name": "@tome/shared",
+          "version": "*",
+          "importedAs": [
+            "@tome/shared"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "surfaceId": "packages-server",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/server/package.json",
+      "dependencies": [
+        {
+          "name": "@tome/engine",
+          "version": "*",
+          "importedAs": [
+            "@tome/engine"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "@tome/shared",
+          "version": "*",
+          "importedAs": [
+            "@tome/shared"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "surfaceId": "packages-shared",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/shared/package.json",
+      "dependencies": []
+    },
+    {
+      "surfaceId": "packages-viewer",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/viewer/package.json",
+      "dependencies": [
+        {
+          "name": "@tome/engine",
+          "version": "*",
+          "importedAs": [
+            "@tome/engine"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "@tome/shared",
+          "version": "*",
+          "importedAs": [
+            "@tome/shared"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "highlight.js",
+          "version": "^11.0.0",
+          "importedAs": [
+            "highlight.js"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "mermaid",
+          "version": "^11.4.1",
+          "importedAs": [
+            "mermaid"
+          ],
+          "confidence": "high"
+        }
+      ]
+    }
+  ],
+  "glossary": [],
+  "outline": [
+    {
+      "title": "Use tome",
+      "chapterId": "ch-00"
+    },
+    {
+      "title": "Use Desktop",
+      "chapterId": "ch-01"
+    },
+    {
+      "title": "Use Engine",
+      "chapterId": "ch-02"
+    },
+    {
+      "title": "Use Server",
+      "chapterId": "ch-03"
+    },
+    {
+      "title": "Use Shared",
+      "chapterId": "ch-04"
+    },
+    {
+      "title": "Use Viewer",
+      "chapterId": "ch-05"
+    }
+  ]
+}

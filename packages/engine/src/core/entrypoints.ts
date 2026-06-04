@@ -304,13 +304,13 @@ const NON_CODE = new Set(["json", "yaml", "toml", "markdown", "html", "css"]);
 //  8. role undefined, entry file named server.js / server.ts → backend
 //  9. Ambiguous / unknown → backend  (servers are the safe default)
 //
-// The Klikor expected mapping (6 surfaces):
-//   Klikor/frontend  → frontend  (Tauri: @tauri-apps + vite, has src-tauri/)
-//   klikormobile     → frontend  (flutter)
-//   landing          → frontend  (static-site)
-//   klikor-chrome-extension → frontend (chrome-extension)
-//   Klikor/backend   → backend   (express)
-//   stripe-server    → backend   (express)
+// Example mapping for a typical multi-surface monorepo (6 surfaces):
+//   app/frontend          → frontend  (Tauri: @tauri-apps + vite, has src-tauri/)
+//   mobile                → frontend  (flutter)
+//   landing               → frontend  (static-site)
+//   browser-extension     → frontend  (chrome-extension)
+//   app/backend           → backend   (express)
+//   payments-server       → backend   (express)
 
 /** Dep names that signal a frontend bundler or framework. */
 const FRONTEND_DEPS = new Set([

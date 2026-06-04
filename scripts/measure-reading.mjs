@@ -22,7 +22,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
 await sleep(1200);
-// Static landing → render the example (klikor) so .reading exists.
+// Static landing → render the bundled example so .reading exists.
 await page.click("#try-example-hero").catch(() => {});
 await page.click("#choose-folder-hero").catch(() => {});
 await sleep(2000);

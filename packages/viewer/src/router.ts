@@ -11,8 +11,8 @@
  *   - chapter is optional: #/<book-slug> opens the book at the cover/home
  *
  * Examples:
- *   #/klikor                       → open "klikor" at cover
- *   #/klikor/the-front-desk        → open "klikor" scrolled to chapter
+ *   #/acme                         → open "acme" at cover
+ *   #/acme/the-front-desk          → open "acme" scrolled to chapter
  *   (anything else)                → ignored; treated as { book: null, chapter: null }
  *
  * Scroll persistence:

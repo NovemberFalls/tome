@@ -38,7 +38,7 @@ flowchart TD
 ### Stage 1 — Structural scan (deterministic)
 File tree, languages, manifests, and a real **dependency graph** via WASM tree-sitter + a repomix-style flatten with token accounting. Respects `.gitignore`; hard-skips vendored/build dirs. **Reconstructs a missing manifest** (`requirements.txt`, `package.json`) by collecting imports across the tree and resolving module → distribution package. No model calls — this is the cost lever and runs in well under a second on most repos.
 
-> Dogfood note: Klikor's tree was ~90% `node_modules` / Tauri `target/` / Flutter `build/`. This filter is not optional.
+> Dogfood note: a real multi-surface monorepo can be ~90% `node_modules` / Tauri `target/` / Flutter `build/`. This filter is not optional.
 
 ### Stage 2 — Entry-point detection
 `main`/`index`, CLI `bin`, server bootstrap, framework conventions. **May be plural** — see §7.
@@ -69,7 +69,7 @@ Tome **owns the reading experience.** Obsidian "does a lot but needs a pile of p
 
 - **Core: a self-contained web bundle.** Static HTML/CSS/JS, no server needed. This single artifact is **hostable, embeddable (iframe / web component), and shareable by link** — drop your codebase's Tome into your own docs site.
 - **Shell A — Web:** open `index.html` / `tome serve` / host it / embed it.
-- **Shell B — Desktop (Tauri):** the *same bundle* wrapped for offline/native use. On par by construction (same code), mirroring Klikor's React-in-Tauri model.
+- **Shell B — Desktop (Tauri):** the *same bundle* wrapped for offline/native use. On par by construction (same code) — the proven web-app-in-Tauri model.
 
 ### Viewer features (v1 vision)
 | Feature | Why it needs an owned viewer |
@@ -86,7 +86,7 @@ Tome **owns the reading experience.** Obsidian "does a lot but needs a pile of p
 Performance budget: first paint instant (pre-rendered), interactions 60fps, large-graph rendering GPU-accelerated.
 
 ## 7. Multi-surface codebases (multiple branches)
-Real projects are monorepos with several entry points (Klikor alone: backend, Tauri desktop, Flutter mobile, licensing server). Tome models this as **a business with multiple branches**: each surface gets its own section + front door, and Tome draws the **supply lines** between them.
+Real projects are monorepos with several entry points (a typical one: a backend API, a Tauri desktop app, a Flutter mobile client, a licensing server). Tome models this as **a business with multiple branches**: each surface gets its own section + front door, and Tome draws the **supply lines** between them.
 
 ## 8. Open design questions
 - Annotation persistence + export format (assume local-only, no cloud sync).
