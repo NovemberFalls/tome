@@ -1,0 +1,47 @@
+# ─── Dependencies / build output ───────────────────────────────
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# ─── Python ─────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ─── Secrets / env ──────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Tome runtime output ────────────────────────────────────────
+# Generated vaults from real repos — keep curated examples/ only.
+/output/
+*.tome-vault/
+
+# ─── Local working notes (not published) ────────────────────────
+CONTINUATION_PROMPT.md
+
+# ─── Editor / OS ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ─── Obsidian per-vault workspace state (keep notes, ignore UI state) ──
+.obsidian/workspace*.json
+.obsidian/cache
+
+# ─── Tooling caches ─────────────────────────────────────────────────────
+.reaper/
+
+# ─── Generated viewer build output (compiled from packages/viewer/src) ──
+packages/viewer/public/app/
+# Generated demo bundle (real engine self-scan dropped in for the viewer)
+packages/viewer/public/tome-self.tome.json

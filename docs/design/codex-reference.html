@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CODEX — read code like a book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   CODEX — design tokens
+   Every theme below fills the SAME semantic contract.
+   Components never reference a color directly — only tokens.
+   Switching theme = swapping values, never markup.
+   ============================================================ */
+
+:root{
+  /* --- surfaces --- */
+  --bg:           #0f1420;
+  --surface:      #161d2e;
+  --surface-2:    #1d2740;
+  --surface-3:    #243150;
+  /* --- ink (text) --- */
+  --ink:          #e8edf7;
+  --ink-soft:     #9fb0cc;
+  --ink-faint:    #5f6f8c;
+  /* --- accent --- */
+  --accent:       #6ea8fe;
+  --accent-soft:  #2a3a5f;
+  --accent-2:     #7ee3c2;
+  /* --- lines --- */
+  --line:         #283451;
+  --line-soft:    #1d2740;
+  /* --- type --- */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body:    "Newsreader", Georgia, serif;
+  --font-ui:      "Sora", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+  --tracking:     0;
+  --measure:      34rem;        /* reading line length */
+  /* --- shape --- */
+  --radius:       14px;
+  --radius-sm:    9px;
+  --border-w:     1px;
+  /* --- fx --- */
+  --shadow:       0 18px 50px -12px rgba(0,0,0,.55);
+  --glow:         none;
+  --page-tex:     none;
+  --scanline:     0;            /* opacity multiplier for overlay */
+  /* --- code colors --- */
+  --code-key:  #c792ea;
+  --code-str:  #c3e88d;
+  --code-com:  #5f6f8c;
+  --code-num:  #f78c6c;
+  --code-fn:   #82aaff;
+  --code-pln:  #c8d4ec;
+}
+
+/* ============== RETRO — CLI / phosphor ============== */
+[data-theme="cli"]{
+  --bg:#070a07; --surface:#0a0f0a; --surface-2:#0e150e; --surface-3:#122012;
+  --ink:#b6ff9e; --ink-soft:#7bcf6e; --ink-faint:#3f7a3a;
+  --accent:#ffb000; --accent-soft:#1f2a12; --accent-2:#4dff88;
+  --line:#1c2e1a; --line-soft:#142413;
+  --font-display:"JetBrains Mono",monospace;
+  --font-body:"JetBrains Mono",monospace;
+  --font-ui:"JetBrains Mono",monospace;
+  --tracking:.02em; --measure:40rem;
+  --radius:0px; --radius-sm:0px; --border-w:1px;
+  --shadow:0 0 0 1px #1c2e1a;
+  --glow:0 0 6px rgba(182,255,158,.45);
+  --page-tex:repeating-linear-gradient(0deg,rgba(182,255,158,.04) 0 1px,transparent 1px 3px);
+  --scanline:1;
+  --code-key:#ffb000; --code-str:#4dff88; --code-com:#3f7a3a; --code-num:#9effc2; --code-fn:#e6ff00; --code-pln:#b6ff9e;
+}
+
+/* ============== MODERN — Midnight (default, declared in :root) ============== */
+[data-theme="midnight"]{ /* inherits :root */ }
+
+/* ============== FUTURISTIC — Neon ============== */
+[data-theme="neon"]{
+  --bg:#07060f; --surface:rgba(20,16,40,.55); --surface-2:rgba(32,24,64,.6); --surface-3:rgba(46,34,90,.65);
+  --ink:#eef0ff; --ink-soft:#a9a6e0; --ink-faint:#6b66a8;
+  --accent:#38f9e4; --accent-soft:rgba(56,249,228,.12); --accent-2:#ff4dcb;
+  --line:rgba(120,100,255,.28); --line-soft:rgba(120,100,255,.14);
+  --font-display:"Sora",sans-serif;
+  --font-body:"Sora",sans-serif;
+  --font-ui:"Sora",sans-serif;
+  --tracking:.01em; --measure:36rem;
+  --radius:10px; --radius-sm:7px; --border-w:1px;
+  --shadow:0 0 1px rgba(56,249,228,.6), 0 24px 60px -20px rgba(56,249,228,.25);
+  --glow:0 0 12px rgba(56,249,228,.6);
+  --page-tex:none;
+  --scanline:.5;
+  --code-key:#ff4dcb; --code-str:#7dffd6; --code-com:#6b66a8; --code-num:#ffd166; --code-fn:#38f9e4; --code-pln:#d8dbff;
+}
+
+/* ============== MINIMAL — Paper ============== */
+[data-theme="paper"]{
+  --bg:#f3f1ea; --surface:#fbfaf6; --surface-2:#f3f1e8; --surface-3:#ece8dd;
+  --ink:#1a1916; --ink-soft:#5a564c; --ink-faint:#9a958a;
+  --accent:#b3422f; --accent-soft:#f0e3df; --accent-2:#1a1916;
+  --line:#d9d4c7; --line-soft:#e7e3d8;
+  --font-display:"Fraunces",Georgia,serif;
+  --font-body:"Newsreader",Georgia,serif;
+  --font-ui:"Sora",system-ui,sans-serif;
+  --tracking:0; --measure:32rem;
+  --radius:4px; --radius-sm:3px; --border-w:1px;
+  --shadow:none;
+  --glow:none;
+  --page-tex:none;
+  --scanline:0;
+  --code-key:#9c1b6a; --code-str:#2e6b3e; --code-com:#9a958a; --code-num:#a85a1f; --code-fn:#1d4e89; --code-pln:#2a2722;
+}
+
+/* ============================================================
+   Reset + base
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-ui);
+  letter-spacing:var(--tracking);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+  transition:background .5s ease,color .5s ease;
+}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;letter-spacing:inherit}
+::selection{background:var(--accent);color:var(--bg)}
+
+/* atmospheric backdrop (neon gets a gradient mesh) */
+.backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;transition:opacity .5s}
+[data-theme="neon"] .backdrop{
+  background:
+    radial-gradient(60% 50% at 18% 12%, rgba(56,249,228,.16), transparent 60%),
+    radial-gradient(55% 45% at 85% 80%, rgba(255,77,203,.16), transparent 60%),
+    radial-gradient(40% 40% at 50% 50%, rgba(120,100,255,.08), transparent 70%);
+}
+[data-theme="cli"] .backdrop{ background:radial-gradient(120% 100% at 50% 0%, rgba(77,255,136,.05), transparent 60%); }
+
+/* CRT / scanline overlay, driven by --scanline */
+.scan{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+  opacity:calc(var(--scanline) * .6);transition:opacity .5s}
+
+/* ============================================================
+   App shell
+   ============================================================ */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:300px 1fr;grid-template-rows:60px 1fr;height:100%}
+.topbar{grid-column:1 / -1;display:flex;align-items:center;gap:18px;padding:0 22px;
+  border-bottom:var(--border-w) solid var(--line);background:var(--surface);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .5s,border-color .5s}
+
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;
+  font-size:19px;letter-spacing:.02em;text-shadow:var(--glow)}
+.brand .mark{width:26px;height:26px;border:2px solid var(--accent);border-radius:var(--radius-sm);
+  display:grid;place-items:center;color:var(--accent);font-size:13px;box-shadow:var(--glow)}
+.brand small{font-family:var(--font-ui);font-weight:400;font-size:11px;color:var(--ink-faint);
+  letter-spacing:.16em;text-transform:uppercase}
+
+.topbar .now{font-family:var(--font-body);font-size:15px;color:var(--ink-soft);
+  flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .now b{color:var(--ink);font-weight:600}
+
+/* theme switcher */
+.themes{display:flex;gap:4px;padding:4px;border:var(--border-w) solid var(--line);
+  border-radius:999px;background:var(--bg)}
+[data-theme="cli"] .themes,[data-theme="paper"] .themes{border-radius:var(--radius-sm)}
+.themes button{padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink-faint);
+  transition:.18s;white-space:nowrap}
+[data-theme="cli"] .themes button,[data-theme="paper"] .themes button{border-radius:var(--radius-sm)}
+.themes button:hover{color:var(--ink-soft)}
+.themes button.on{background:var(--accent);color:var(--bg);box-shadow:var(--glow)}
+[data-theme="cli"] .themes button.on{color:#070a07}
+
+.iconbtn{width:38px;height:38px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
+  display:grid;place-items:center;color:var(--ink-soft);transition:.18s;font-size:15px}
+.iconbtn:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+
+/* ============================================================
+   Sidebar / Library
+   ============================================================ */
+.side{border-right:var(--border-w) solid var(--line);background:var(--surface);overflow-y:auto;
+  display:flex;flex-direction:column;transition:background .5s,border-color .5s}
+.side::-webkit-scrollbar{width:8px}.side::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+
+.side h2{font-family:var(--font-ui);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-faint);padding:20px 20px 10px}
+
+.openrow{display:flex;gap:8px;padding:0 16px 16px;border-bottom:var(--border-w) solid var(--line-soft)}
+.openrow button{flex:1;padding:11px 8px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
+  background:var(--bg);color:var(--ink-soft);font-size:12px;font-weight:600;display:flex;
+  flex-direction:column;align-items:center;gap:6px;transition:.18s}
+.openrow button:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+.openrow button .ic{font-size:17px}
+
+.shelf{padding:14px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.book{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:var(--radius-sm);
+  border:var(--border-w) solid transparent;cursor:pointer;transition:.16s;position:relative}
+.book:hover{background:var(--surface-2);border-color:var(--line)}
+.book.active{background:var(--surface-2);border-color:var(--accent);box-shadow:var(--glow)}
+.book .spine{width:34px;height:46px;border-radius:3px;flex-shrink:0;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 4px 10px rgba(0,0,0,.3)}
+[data-theme="cli"] .book .spine{border-radius:0;background:var(--surface-3);border:1px solid var(--accent)}
+[data-theme="paper"] .book .spine{box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.book .spine::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:rgba(0,0,0,.22)}
+.book .meta{min-width:0;flex:1}
+.book .title{font-family:var(--font-display);font-weight:600;font-size:15px;line-height:1.2;
+  color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book .sub{font-size:11.5px;color:var(--ink-faint);margin-top:3px;font-family:var(--font-mono)}
+.book .badge{font-size:10px;color:var(--ink-soft);margin-top:6px;display:inline-block;
+  padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
+[data-theme="cli"] .book .badge,[data-theme="paper"] .book .badge{border-radius:3px}
+
+.side .foot{padding:14px 20px;border-top:var(--border-w) solid var(--line-soft);
+  font-size:11px;color:var(--ink-faint);font-family:var(--font-mono);line-height:1.6}
+
+/* ============================================================
+   Reader
+   ============================================================ */
+.reader{overflow-y:auto;position:relative;transition:background .5s}
+.reader::-webkit-scrollbar{width:11px}.reader::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+
+/* empty / landing state — the "central piece" */
+.landing{min-height:100%;display:grid;place-items:center;padding:40px;position:relative}
+.landing .card{max-width:560px;text-align:center}
+.landing .big{font-family:var(--font-display);font-weight:800;font-size:clamp(34px,5vw,56px);
+  line-height:1.04;color:var(--ink);text-shadow:var(--glow);letter-spacing:-.01em}
+[data-theme="paper"] .landing .big{font-style:italic;font-weight:600}
+.landing .lede{font-family:var(--font-body);font-size:18px;color:var(--ink-soft);margin:18px 0 30px;line-height:1.6}
+.landing .drop{border:1.5px dashed var(--line);border-radius:var(--radius);padding:34px;
+  background:var(--surface);transition:.2s;cursor:pointer}
+.landing .drop.hot{border-color:var(--accent);box-shadow:var(--glow)}
+.landing .drop .ic{font-size:34px;color:var(--accent)}
+.landing .drop p{margin-top:12px;font-size:14px;color:var(--ink-soft)}
+.urlbar{display:flex;gap:8px;margin-top:16px}
+.urlbar input{flex:1;padding:13px 15px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
+  background:var(--bg);color:var(--ink);font-family:var(--font-mono);font-size:13px;outline:none}
+.urlbar input:focus{border-color:var(--accent);box-shadow:var(--glow)}
+.urlbar button{padding:0 20px;border-radius:var(--radius-sm);background:var(--accent);color:var(--bg);
+  font-weight:700;font-size:13px;box-shadow:var(--glow)}
+[data-theme="cli"] .urlbar button{color:#070a07}
+
+/* the page */
+.page{max-width:var(--measure);margin:0 auto;padding:64px 32px 140px;position:relative}
+.crumb{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);letter-spacing:.04em;
+  display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.crumb .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:var(--glow)}
+.chap-no{font-family:var(--font-mono);font-size:13px;color:var(--accent);letter-spacing:.2em;
+  text-transform:uppercase;margin-bottom:14px}
+.chap-title{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,4.5vw,46px);
+  line-height:1.05;color:var(--ink);letter-spacing:-.01em;text-shadow:var(--glow)}
+[data-theme="paper"] .chap-title{font-weight:600}
+.chap-title em{font-style:italic;color:var(--accent);font-weight:500}
+
+.prose{font-family:var(--font-body);font-size:18.5px;line-height:1.75;color:var(--ink-soft);margin-top:26px}
+.prose p{margin-bottom:18px}
+.prose p .drop-cap{float:left;font-family:var(--font-display);font-weight:800;font-size:62px;line-height:.78;
+  padding:6px 12px 0 0;color:var(--accent);text-shadow:var(--glow)}
+[data-theme="cli"] .prose p .drop-cap{font-size:40px}
+.prose strong{color:var(--ink);font-weight:600}
+
+/* code blocks with narration margin */
+.codeblock{margin:30px 0;border:var(--border-w) solid var(--line);border-radius:var(--radius);
+  overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.codeblock .bar{display:flex;align-items:center;gap:8px;padding:9px 14px;
+  border-bottom:var(--border-w) solid var(--line);background:var(--surface-2);
+  font-family:var(--font-mono);font-size:12px;color:var(--ink-soft)}
+.codeblock .bar .dots{display:flex;gap:6px}
+.codeblock .bar .dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+[data-theme="cli"] .codeblock .bar .dots i{border-radius:0}
+.codeblock .bar .name{margin-left:4px}
+.codeblock .bar .lang{margin-left:auto;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+
+.codewrap{display:grid;grid-template-columns:auto 1fr;font-family:var(--font-mono);font-size:13.5px;
+  line-height:1.7;overflow-x:auto;position:relative;background:var(--page-tex),var(--surface)}
+.gutter{padding:16px 12px 16px 16px;text-align:right;color:var(--ink-faint);user-select:none;
+  white-space:pre;border-right:var(--border-w) solid var(--line-soft);background:rgba(0,0,0,.08)}
+.code{padding:16px 18px;white-space:pre;color:var(--code-pln);overflow-x:auto}
+.code .k{color:var(--code-key);font-weight:500}
+.code .s{color:var(--code-str)}
+.code .c{color:var(--code-com);font-style:italic}
+.code .n{color:var(--code-num)}
+.code .f{color:var(--code-fn)}
+
+.aside{display:flex;gap:12px;margin:18px 0;padding:14px 16px;border-left:3px solid var(--accent);
+  background:var(--accent-soft);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.aside .q{font-family:var(--font-display);font-size:24px;color:var(--accent);line-height:1;flex-shrink:0}
+.aside p{font-family:var(--font-body);font-size:15.5px;color:var(--ink-soft);font-style:italic;line-height:1.6}
+
+/* front matter (book overview) */
+.toc{margin-top:30px;border-top:var(--border-w) solid var(--line);padding-top:8px}
+.toc a{display:flex;align-items:baseline;gap:14px;padding:13px 4px;border-bottom:var(--border-w) solid var(--line-soft);
+  text-decoration:none;cursor:pointer;transition:.15s}
+.toc a:hover{padding-left:12px;color:var(--accent)}
+.toc a .no{font-family:var(--font-mono);font-size:12px;color:var(--accent);width:34px;flex-shrink:0}
+.toc a .t{font-family:var(--font-display);font-size:17px;color:var(--ink);font-weight:600}
+.toc a:hover .t{color:var(--accent)}
+.toc a .dots{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-3px)}
+.toc a .pg{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint)}
+
+/* navigation footer */
+.pagenav{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;padding:14px 32px;
+  border-top:var(--border-w) solid var(--line);background:var(--surface);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:5}
+.pagenav button{padding:10px 16px;border-radius:var(--radius-sm);border:var(--border-w) solid var(--line);
+  font-size:13px;font-weight:600;color:var(--ink-soft);transition:.16s;display:flex;align-items:center;gap:8px}
+.pagenav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+.pagenav button:disabled{opacity:.35;cursor:not-allowed}
+.pagenav .prog{flex:1;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.pagenav .prog i{display:block;height:100%;background:var(--accent);box-shadow:var(--glow);
+  width:0;transition:width .4s ease}
+.pagenav .pct{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);min-width:44px;text-align:right}
+
+/* ============================================================
+   Token inspector (the "shared tokens, for example" proof)
+   ============================================================ */
+.inspector{position:fixed;top:0;right:0;bottom:0;width:340px;z-index:80;background:var(--surface);
+  border-left:var(--border-w) solid var(--line);box-shadow:var(--shadow);transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);overflow-y:auto;display:flex;flex-direction:column}
+.inspector.open{transform:translateX(0)}
+.inspector header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;
+  border-bottom:var(--border-w) solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
+.inspector header h3{font-family:var(--font-display);font-size:17px;font-weight:700}
+.inspector header p{font-size:11px;color:var(--ink-faint);margin-top:2px}
+.inspector .grp{padding:14px 20px;border-bottom:var(--border-w) solid var(--line-soft)}
+.inspector .grp h4{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.tok{display:flex;align-items:center;gap:10px;padding:5px 0;font-family:var(--font-mono);font-size:11.5px}
+.tok .sw{width:18px;height:18px;border-radius:5px;border:1px solid var(--line);flex-shrink:0}
+[data-theme="cli"] .tok .sw{border-radius:0}
+.tok .nm{color:var(--ink-soft);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tok .vl{color:var(--ink-faint);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+
+.scrim{position:fixed;inset:0;z-index:79;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* entrance animation */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.anim>*{opacity:0;animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards}
+.anim>*:nth-child(1){animation-delay:.02s}
+.anim>*:nth-child(2){animation-delay:.08s}
+.anim>*:nth-child(3){animation-delay:.14s}
+.anim>*:nth-child(4){animation-delay:.20s}
+.anim>*:nth-child(5){animation-delay:.26s}
+.anim>*:nth-child(6){animation-delay:.32s}
+.anim>*:nth-child(n+7){animation-delay:.38s}
+
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:60px auto 0 0;width:300px;z-index:70;transform:translateX(-100%);transition:transform .3s}
+  .side.open{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+<div class="scan"></div>
+
+<div class="app">
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">❧</span>
+      <span>CODEX<br><small>read code like a book</small></span>
+    </div>
+    <div class="now" id="nowReading">Open a repository to begin</div>
+    <div class="themes" id="themeSwitch">
+      <button data-theme-val="cli">Retro</button>
+      <button data-theme-val="midnight" class="on">Midnight</button>
+      <button data-theme-val="neon">Neon</button>
+      <button data-theme-val="paper">Minimal</button>
+    </div>
+    <button class="iconbtn" id="tokBtn" title="Inspect theme tokens">◧</button>
+  </header>
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="side" id="side">
+    <h2>Library</h2>
+    <div class="openrow">
+      <button id="openFolder"><span class="ic">📂</span>Open folder</button>
+      <button id="openUrlBtn"><span class="ic">🔗</span>Repo URL</button>
+    </div>
+    <div class="shelf" id="shelf"></div>
+    <div class="foot" id="sideFoot">— shelf empty —</div>
+  </aside>
+
+  <!-- ===== Reader ===== -->
+  <main class="reader" id="reader"></main>
+</div>
+
+<!-- ===== Token inspector ===== -->
+<div class="scrim" id="scrim"></div>
+<aside class="inspector" id="inspector">
+  <header>
+    <div>
+      <h3>Theme tokens</h3>
+      <p>Live values — same names, every preset</p>
+    </div>
+    <button class="iconbtn" id="tokClose">✕</button>
+  </header>
+  <div id="tokBody"></div>
+</aside>
+
+<script>
+"use strict";
+/* ============================================================
+   Tiny persistence (safe — degrades if storage is blocked)
+   ============================================================ */
+const store = {
+  get(k,d){ try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d} },
+  set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} }
+};
+
+/* ============================================================
+   The narrative engine — turns files into chapters
+   ============================================================ */
+const ARCHETYPES = [
+  {re:/readme/i,                          title:"The Invitation",            line:"Every book holds its door ajar. Here the project leans in and introduces itself — what it is, why it exists, and how to walk inside."},
+  {re:/^(index|main|app|server|__main__|mod)\b/i, title:"First Light",      line:"This is where the program draws its first breath. Execution begins on this very line; everything else is summoned from here."},
+  {re:/(model|schema|entity|types?|struct|dto)\b/i, title:"Giving Things Shape", line:"Before any logic can move, the world needs nouns. This chapter carves out the shapes that data will be poured into."},
+  {re:/(route|controller|handler|api|endpoint|view|router)\b/i, title:"Where Requests Are Heard", line:"Messages arrive from the outside. These passages decide who answers them, and what the answer should be."},
+  {re:/(service|core|engine|logic|domain|use[-_]?case)\b/i, title:"The Machinery Beneath", line:"Here lives the real work — the rules and reasoning that the surface only gestures at."},
+  {re:/(util|helper|lib|common|shared|tools?)\b/i, title:"The Quiet Toolmakers", line:"Small, sharp instruments, used everywhere and noticed nowhere. The unsung scaffolding of the whole."},
+  {re:/(config|env|settings|constants?)\b/i, title:"House Rules", line:"Every world runs on conventions. This chapter writes them down so the rest of the code need not argue."},
+  {re:/(test|spec|__tests__)\b/i, title:"Trials by Fire", line:"Claims are cheap. Here the code is dragged before its accusers and made to prove every promise it made."},
+  {re:/\.(css|scss|sass|less|styl)$/i, title:"A Coat of Paint", line:"Function is settled; now comes appearance. These rules decide how the work meets the eye."},
+  {re:/(hook|store|state|context|reducer|atom)\b/i, title:"Holding the Thread", line:"What the program remembers between moments lives here — the state that gives it continuity and self."},
+  {re:/(db|database|migration|repo(sitory)?|dao|sql)\b/i, title:"Where Memory Is Kept", line:"Beyond the running moment lies the long memory. These pages negotiate with the place data goes to rest."},
+];
+function archetype(name){
+  for(const a of ARCHETYPES) if(a.re.test(name)) return a;
+  return {title:name.replace(/\.[^.]+$/,"").replace(/[-_]/g," ").replace(/\b\w/g,c=>c.toUpperCase()), line:"A passage in the larger work — quietly doing its part to make the whole cohere."};
+}
+const EXT_LANG = {js:"js",jsx:"js",ts:"ts",tsx:"ts",mjs:"js",cjs:"js",py:"py",rb:"rb",go:"go",rs:"rs",java:"java",c:"c",h:"c",cpp:"cpp",cs:"cs",php:"php",css:"css",scss:"css",html:"html",json:"json",md:"md",yml:"yaml",yaml:"yaml",sh:"sh",sql:"sql",vue:"vue",svelte:"svelte"};
+function langOf(name){ const m=name.match(/\.([^.]+)$/); return m?(EXT_LANG[m[1].toLowerCase()]||m[1].toLowerCase()):"txt"; }
+
+/* lift code comments into narrator asides */
+function extractAsides(code){
+  const out=[];
+  const lines=code.split("\n");
+  for(const ln of lines){
+    const m = ln.match(/^\s*(?:\/\/|#|\*|--)\s*(.{12,})$/);
+    if(m && !/https?:|eslint|prettier|@ts-|noqa|TODO:|license/i.test(m[1])){
+      out.push(m[1].replace(/\*\/\s*$/,"").trim());
+    }
+    if(out.length>=2) break;
+  }
+  return out;
+}
+
+/* ============================================================
+   Minimal, theme-aware syntax highlighter
+   ============================================================ */
+const KW = new Set("function const let var return if else for while do switch case break continue class extends super new delete typeof instanceof import export from default async await try catch finally throw yield void this null undefined true false in of def self None True False elif lambda with as pass raise except global nonlocal print fn pub use mut struct impl trait enum match move package func type interface map range chan go defer select var public private protected static final abstract void int string bool float double char long short".split(" "));
+function highlight(src){
+  const esc = s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const RE = /(\/\/[^\n]*|#[^\n]*|--[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+  let out="", last=0, m;
+  while((m=RE.exec(src))){
+    out += esc(src.slice(last,m.index));
+    last = RE.lastIndex;
+    if(m[1])      out += '<span class="c">'+esc(m[1])+'</span>';
+    else if(m[2]) out += '<span class="s">'+esc(m[2])+'</span>';
+    else if(m[3]) out += '<span class="n">'+esc(m[3])+'</span>';
+    else if(m[4]){
+      const w=m[4];
+      const next=src[RE.lastIndex];
+      if(KW.has(w))       out += '<span class="k">'+esc(w)+'</span>';
+      else if(next==="(") out += '<span class="f">'+esc(w)+'</span>';
+      else                out += esc(w);
+    }
+  }
+  out += esc(src.slice(last));
+  return out;
+}
+
+/* ============================================================
+   Build a "book" from a set of files
+   file = { path, name, content }
+   ============================================================ */
+function buildBook(meta, files){
+  // sort: README first, then shallow paths, then alpha
+  files.sort((a,b)=>{
+    const ar=/readme/i.test(a.name)?0:1, br=/readme/i.test(b.name)?0:1;
+    if(ar!==br) return ar-br;
+    const ad=a.path.split("/").length, bd=b.path.split("/").length;
+    if(ad!==bd) return ad-bd;
+    return a.path.localeCompare(b.path);
+  });
+  const chapters = files.map((f,i)=>{
+    const arc = archetype(f.name);
+    const code = f.content.length>9000 ? f.content.slice(0,9000)+"\n\n… (chapter abridged) …" : f.content;
+    return {
+      no:i+1, file:f.path, title:arc.title, intro:arc.line,
+      lang:langOf(f.name), code,
+      asides: extractAsides(code),
+      lines: code.split("\n").length
+    };
+  });
+  const totalLines = chapters.reduce((s,c)=>s+c.lines,0);
+  return {
+    id: meta.id || ("bk_"+Math.random().toString(36).slice(2,8)),
+    title: meta.title, source: meta.source, kind: meta.kind,
+    synopsis: meta.synopsis || `A ${chapters.length}-chapter reading of ${meta.title}. Each file becomes a chapter; the narrator sets each scene before the code speaks for itself.`,
+    chapters
+  };
+}
+
+/* ============================================================
+   Bundled sample books (so the shelf is never empty)
+   ============================================================ */
+const SAMPLES = [
+  buildBook(
+    {id:"sample_tinydb", title:"tinydb", source:"sample · in-memory store", kind:"sample",
+     synopsis:"A whole key–value database that fits in one quiet breath. Read it front to back and you will have read an entire data layer."},
+    [
+      {path:"README.md", name:"README.md", content:"# tinydb\n\nA toy in-memory key/value store with optional persistence.\nNo dependencies, no ceremony — just a Map that learned to write itself to disk."},
+      {path:"src/index.js", name:"index.js", content:"import { Store } from './store.js';\n\n// The entry point: hand the user a fresh store and step aside.\nexport function open(path) {\n  const db = new Store(path);\n  db.load();          // wake any memory that was written before\n  return db;\n}\n"},
+      {path:"src/store.js", name:"store.js", content:"import fs from 'fs';\n\n// Everything the database knows lives inside this one class.\nexport class Store {\n  constructor(path) {\n    this.path = path;\n    this.data = new Map();   // the heart: a plain map\n  }\n\n  get(key) {\n    return this.data.get(key);\n  }\n\n  set(key, value) {\n    this.data.set(key, value);\n    this.flush();            // persist on every write\n    return value;\n  }\n\n  flush() {\n    const obj = Object.fromEntries(this.data);\n    fs.writeFileSync(this.path, JSON.stringify(obj));\n  }\n\n  load() {\n    if (!fs.existsSync(this.path)) return;\n    const raw = fs.readFileSync(this.path, 'utf8');\n    this.data = new Map(Object.entries(JSON.parse(raw)));\n  }\n}\n"},
+      {path:"test/store.test.js", name:"store.test.js", content:"import { open } from '../src/index.js';\n\n// Prove the store keeps its word across a reopen.\ntest('persists between sessions', () => {\n  const a = open('/tmp/t.json');\n  a.set('name', 'Codex');\n  const b = open('/tmp/t.json');\n  expect(b.get('name')).toBe('Codex');\n});\n"}
+    ]
+  ),
+  buildBook(
+    {id:"sample_ember", title:"ember", source:"sample · terminal renderer", kind:"sample",
+     synopsis:"A small library that paints colored boxes into a plain terminal. Where pixels are forbidden, ember draws anyway."},
+    [
+      {path:"README.md", name:"README.md", content:"# ember\n\nDraw boxes, bars and color into any ANSI terminal.\nThe whole surface of the screen, addressed one cell at a time."},
+      {path:"ember/screen.py", name:"screen.py", content:"# The screen is just a grid of characters we promise to repaint.\nclass Screen:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n        self.cells = [[' '] * w for _ in range(h)]\n\n    def put(self, x, y, ch):\n        # Refuse to draw outside the world.\n        if 0 <= x < self.w and 0 <= y < self.h:\n            self.cells[y][x] = ch\n\n    def render(self):\n        return '\\n'.join(''.join(row) for row in self.cells)\n"},
+      {path:"ember/color.py", name:"color.py", content:"# ANSI escape codes — the terminal's secret language of color.\ndef paint(text, code):\n    return f'\\x1b[{code}m{text}\\x1b[0m'\n\nRED = 31\nGREEN = 32\nCYAN = 36\n"},
+      {path:"ember/box.py", name:"box.py", content:"from .screen import Screen\n\n# Draw a rectangle using box-drawing characters.\ndef box(scr: Screen, x, y, w, h):\n    scr.put(x, y, '+'); scr.put(x + w, y, '+')\n    scr.put(x, y + h, '+'); scr.put(x + w, y + h, '+')\n    for i in range(1, w):\n        scr.put(x + i, y, '-')\n        scr.put(x + i, y + h, '-')\n    for j in range(1, h):\n        scr.put(x, y + j, '|')\n        scr.put(x + w, y + j, '|')\n"}
+    ]
+  )
+];
+
+/* ============================================================
+   State
+   ============================================================ */
+let library = store.get("codex_library", []).map(b=>b).concat(SAMPLES.filter(s=>!store.get("codex_library",[]).some(x=>x.id===s.id)));
+// keep samples present, dedupe
+(function seed(){
+  const ids = new Set(library.map(b=>b.id));
+  for(const s of SAMPLES) if(!ids.has(s.id)){ library.push(s); ids.add(s.id); }
+})();
+let activeBook = null;
+let activeChapter = -1;   // -1 = front matter
+let theme = store.get("codex_theme","midnight");
+
+/* ============================================================
+   Theme handling
+   ============================================================ */
+function setTheme(t){
+  theme=t;
+  document.documentElement.setAttribute("data-theme",t);
+  document.querySelectorAll("#themeSwitch button").forEach(b=>b.classList.toggle("on", b.dataset.themeVal===t));
+  store.set("codex_theme",t);
+  if(document.getElementById("inspector").classList.contains("open")) renderTokens();
+}
+document.getElementById("themeSwitch").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(b) setTheme(b.dataset.themeVal);
+});
+
+/* ============================================================
+   Token inspector
+   ============================================================ */
+const TOKEN_GROUPS = [
+  ["Surface", ["--bg","--surface","--surface-2","--surface-3"]],
+  ["Text",    ["--ink","--ink-soft","--ink-faint"]],
+  ["Accent",  ["--accent","--accent-soft","--accent-2"]],
+  ["Lines",   ["--line","--line-soft"]],
+  ["Type",    ["--font-display","--font-body","--font-ui","--font-mono","--measure","--tracking"]],
+  ["Shape",   ["--radius","--radius-sm","--border-w"]],
+  ["Effects", ["--shadow","--glow","--scanline"]],
+  ["Code",    ["--code-key","--code-str","--code-com","--code-num","--code-fn","--code-pln"]],
+];
+function isColor(v){ return /^#|rgb|hsl/.test(v.trim()); }
+function renderTokens(){
+  const cs=getComputedStyle(document.documentElement);
+  document.getElementById("tokBody").innerHTML = TOKEN_GROUPS.map(([g,keys])=>`
+    <div class="grp"><h4>${g}</h4>${keys.map(k=>{
+      const v=cs.getPropertyValue(k).trim();
+      const sw=isColor(v)?`<span class="sw" style="background:${v}"></span>`:`<span class="sw" style="display:none"></span>`;
+      return `<div class="tok">${sw}<span class="nm">${k}</span><span class="vl" title="${v}">${v}</span></div>`;
+    }).join("")}</div>`).join("");
+}
+function toggleInspector(open){
+  const insp=document.getElementById("inspector"), scrim=document.getElementById("scrim");
+  const willOpen = open!==undefined?open:!insp.classList.contains("open");
+  insp.classList.toggle("open",willOpen);
+  scrim.classList.toggle("on",willOpen);
+  if(willOpen) renderTokens();
+}
+document.getElementById("tokBtn").onclick=()=>toggleInspector();
+document.getElementById("tokClose").onclick=()=>toggleInspector(false);
+document.getElementById("scrim").onclick=()=>toggleInspector(false);
+
+/* ============================================================
+   Rendering — library
+   ============================================================ */
+function renderLibrary(){
+  const shelf=document.getElementById("shelf");
+  shelf.innerHTML = library.map(b=>`
+    <div class="book ${activeBook&&activeBook.id===b.id?'active':''}" data-id="${b.id}">
+      <div class="spine"></div>
+      <div class="meta">
+        <div class="title">${b.title}</div>
+        <div class="sub">${b.source}</div>
+        <span class="badge">${b.chapters.length} chapters</span>
+      </div>
+    </div>`).join("");
+  shelf.querySelectorAll(".book").forEach(el=>el.onclick=()=>openBook(el.dataset.id));
+  document.getElementById("sideFoot").textContent = `${library.length} books · ${library.reduce((s,b)=>s+b.chapters.length,0)} chapters`;
+}
+
+/* ============================================================
+   Rendering — reader
+   ============================================================ */
+function escapeHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function renderLanding(){
+  document.getElementById("nowReading").innerHTML="Open a repository to begin";
+  document.getElementById("reader").innerHTML=`
+    <div class="landing">
+      <div class="card anim">
+        <div class="big">Read code<br>like a book.</div>
+        <p class="lede">Point CODEX at a folder or a repository URL. It reframes the codebase as a narrative — every file a chapter, every comment an aside.</p>
+        <div class="drop" id="dropZone">
+          <div class="ic">📖</div>
+          <p><strong>Open a local folder</strong><br>or drop one here</p>
+        </div>
+        <div class="urlbar">
+          <input id="urlInput" placeholder="https://github.com/owner/repo" />
+          <button id="urlGo">Bind</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById("dropZone").onclick=pickFolder;
+  document.getElementById("urlGo").onclick=()=>bindUrl(document.getElementById("urlInput").value);
+  document.getElementById("urlInput").addEventListener("keydown",e=>{if(e.key==="Enter")bindUrl(e.target.value)});
+  const dz=document.getElementById("dropZone");
+  ["dragover","dragenter"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("hot")}));
+  ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("hot")}));
+  dz.addEventListener("drop",handleDrop);
+}
+
+function renderFrontMatter(b){
+  return `<div class="page anim">
+    <div class="crumb"><span class="dot"></span> ${b.source}</div>
+    <div class="chap-no">Front Matter</div>
+    <h1 class="chap-title">${b.title}</h1>
+    <div class="prose"><p>${b.synopsis}</p></div>
+    <div class="toc">
+      ${b.chapters.map(c=>`
+        <a data-go="${c.no}">
+          <span class="no">${String(c.no).padStart(2,"0")}</span>
+          <span class="t">${c.title}</span>
+          <span class="dots"></span>
+          <span class="pg">${c.file}</span>
+        </a>`).join("")}
+    </div>
+  </div>`;
+}
+
+function renderChapter(b,c){
+  const gutter = Array.from({length:c.lines},(_,i)=>i+1).join("\n");
+  const asides = c.asides.map(a=>`<div class="aside"><span class="q">“</span><p>${escapeHtml(a)}</p></div>`).join("");
+  const introHtml = c.intro.replace(/^(\w)/, '<span class="drop-cap">$1</span>');
+  return `<div class="page anim">
+    <div class="crumb"><span class="dot"></span> ${b.title} <span style="color:var(--ink-faint)">/</span> ${c.file}</div>
+    <div class="chap-no">Chapter ${String(c.no).padStart(2,"0")}</div>
+    <h1 class="chap-title">${c.title}</h1>
+    <div class="prose"><p>${introHtml}</p></div>
+    ${asides}
+    <div class="codeblock">
+      <div class="bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="name">${c.file}</span>
+        <span class="lang">${c.lang}</span>
+      </div>
+      <div class="codewrap">
+        <div class="gutter">${gutter}</div>
+        <div class="code">${highlight(c.code)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderNav(b){
+  const total=b.chapters.length;
+  const pos=activeChapter+1; // front matter = 0
+  const pct=Math.round((pos/(total))*100);
+  return `<div class="pagenav">
+    <button id="prevBtn" ${activeChapter<=-1?"disabled":""}>← Prev</button>
+    <div class="prog"><i style="width:${activeChapter<0?0:pct}%"></i></div>
+    <span class="pct">${activeChapter<0?"cover":pos+" / "+total}</span>
+    <button id="nextBtn" ${activeChapter>=total-1?"disabled":""}>Next →</button>
+  </div>`;
+}
+
+function renderReader(){
+  const reader=document.getElementById("reader");
+  if(!activeBook){ renderLanding(); return; }
+  const b=activeBook;
+  let body = activeChapter<0 ? renderFrontMatter(b) : renderChapter(b,b.chapters[activeChapter]);
+  reader.innerHTML = body + renderNav(b);
+  reader.scrollTop=0;
+  // wire nav
+  const prev=document.getElementById("prevBtn"), next=document.getElementById("nextBtn");
+  if(prev) prev.onclick=()=>gotoChapter(activeChapter-1);
+  if(next) next.onclick=()=>gotoChapter(activeChapter+1);
+  reader.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>gotoChapter(parseInt(a.dataset.go)-1));
+  // now-reading label
+  document.getElementById("nowReading").innerHTML = activeChapter<0
+    ? `Reading <b>${b.title}</b> — front matter`
+    : `Reading <b>${b.title}</b> — ${b.chapters[activeChapter].title}`;
+}
+
+function openBook(id){
+  activeBook=library.find(b=>b.id===id)||null;
+  activeChapter=-1;
+  renderLibrary(); renderReader();
+  if(window.innerWidth<=820) document.getElementById("side").classList.remove("open");
+}
+function gotoChapter(i){
+  if(!activeBook) return;
+  activeChapter=Math.max(-1,Math.min(activeBook.chapters.length-1,i));
+  renderReader();
+}
+document.addEventListener("keydown",e=>{
+  if(!activeBook) return;
+  if(e.key==="ArrowRight") gotoChapter(activeChapter+1);
+  if(e.key==="ArrowLeft")  gotoChapter(activeChapter-1);
+});
+
+/* ============================================================
+   Ingest — local folder (File System Access API + drop)
+   ============================================================ */
+const SKIP_DIR=/^(node_modules|\.git|dist|build|\.next|vendor|target|__pycache__|\.venv|venv)$/i;
+const TEXT_EXT=/\.(js|jsx|ts|tsx|mjs|cjs|py|rb|go|rs|java|c|h|cpp|cs|php|css|scss|sass|less|html|json|md|markdown|yml|yaml|sh|sql|vue|svelte|txt|toml|ini|env)$/i;
+const MAX_FILES=40;
+
+async function pickFolder(){
+  if(!window.showDirectoryPicker){
+    alert("Your browser can't open folders directly (try Chrome or Edge). You can drag a folder onto the panel, or paste a GitHub URL instead.");
+    return;
+  }
+  try{
+    const dir=await window.showDirectoryPicker();
+    const files=[];
+    await walk(dir,"",files);
+    ingest({title:dir.name,source:"local · "+dir.name,kind:"local"},files);
+  }catch(e){ /* user cancelled */ }
+}
+async function walk(handle,prefix,out){
+  for await (const [name,h] of handle.entries()){
+    if(out.length>=MAX_FILES) return;
+    const path=prefix?prefix+"/"+name:name;
+    if(h.kind==="directory"){ if(!SKIP_DIR.test(name)) await walk(h,path,out); }
+    else if(TEXT_EXT.test(name)){
+      try{ const f=await h.getFile(); if(f.size<200000){ out.push({path,name,content:await f.text()}); } }catch(e){}
+    }
+  }
+}
+async function handleDrop(e){
+  const items=[...e.dataTransfer.items];
+  const out=[];
+  await Promise.all(items.map(async it=>{
+    const entry = it.webkitGetAsEntry && it.webkitGetAsEntry();
+    if(entry) await readEntry(entry,"",out);
+  }));
+  if(out.length){
+    const root=out[0].path.split("/")[0]||"dropped";
+    ingest({title:root,source:"local · "+root,kind:"local"},out);
+  }
+}
+function readEntry(entry,prefix,out){
+  return new Promise(res=>{
+    if(out.length>=MAX_FILES) return res();
+    const path=prefix?prefix+"/"+entry.name:entry.name;
+    if(entry.isFile){
+      if(!TEXT_EXT.test(entry.name)) return res();
+      entry.file(f=>{ if(f.size<200000) f.text().then(t=>{out.push({path,name:entry.name,content:t});res()}); else res(); }, res);
+    } else if(entry.isDirectory){
+      if(SKIP_DIR.test(entry.name)) return res();
+      const rd=entry.createReader();
+      rd.readEntries(async ents=>{ for(const en of ents) await readEntry(en,path,out); res(); }, res);
+    } else res();
+  });
+}
+
+/* ============================================================
+   Ingest — GitHub URL (unauthenticated contents API + fallback)
+   ============================================================ */
+async function bindUrl(url){
+  const m=String(url).match(/github\.com\/([^/]+)\/([^/]+?)(?:\.git|\/|$)/i);
+  if(!m){ alert("Paste a GitHub URL like https://github.com/owner/repo"); return; }
+  const [_,owner,repo]=m;
+  const go=document.getElementById("urlGo"); if(go){go.textContent="…";go.disabled=true;}
+  try{
+    const tree=await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`).then(r=>{if(!r.ok)throw 0;return r.json()});
+    let blobs=tree.tree.filter(t=>t.type==="blob" && TEXT_EXT.test(t.path) && !SKIP_DIR.test(t.path.split("/")[0]));
+    blobs=blobs.slice(0,MAX_FILES);
+    const files=await Promise.all(blobs.map(async t=>{
+      const raw=await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${t.path}`).then(r=>r.text());
+      return {path:t.path,name:t.path.split("/").pop(),content:raw};
+    }));
+    ingest({title:repo,source:`github · ${owner}/${repo}`,kind:"github"},files);
+  }catch(err){
+    alert("Couldn't reach GitHub (rate limit or private repo). The folder picker works fully offline — try that, or explore the sample books.");
+  }finally{ if(go){go.textContent="Bind";go.disabled=false;} }
+}
+
+/* ============================================================
+   Ingest finalize
+   ============================================================ */
+function ingest(meta,files){
+  if(!files.length){ alert("No readable source files found in that location."); return; }
+  const book=buildBook(meta,files);
+  // replace if same id/title already shelved
+  library=library.filter(b=>b.id!==book.id && !(b.kind===book.kind && b.title===book.title));
+  library.unshift(book);
+  persistUserBooks();
+  openBook(book.id);
+}
+function persistUserBooks(){
+  // only persist non-sample books to keep storage light
+  store.set("codex_library", library.filter(b=>b.kind!=="sample"));
+}
+
+/* sidebar open buttons */
+document.getElementById("openFolder").onclick=pickFolder;
+document.getElementById("openUrlBtn").onclick=()=>{
+  if(!activeBook) renderReader();
+  const inp=document.getElementById("urlInput"); if(inp) inp.focus();
+  else { const u=prompt("Paste a GitHub repo URL:"); if(u) bindUrl(u); }
+};
+
+/* ============================================================
+   Boot
+   ============================================================ */
+setTheme(theme);
+renderLibrary();
+renderReader();
+</script>
+</body>
+</html>

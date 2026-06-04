@@ -1,0 +1,4094 @@
+{
+  "schemaVersion": "1.0",
+  "generator": {
+    "name": "tome",
+    "version": "0.1.0",
+    "generatedAt": "2026-06-04T12:50:38.497Z"
+  },
+  "model": {
+    "provider": "claude-cli",
+    "name": "opus",
+    "qualityTier": "opus-grade"
+  },
+  "source": {
+    "type": "folder",
+    "ref": "tome",
+    "commit": "100ee1be9d3782e5f058291d0f9b3b377e635f54",
+    "branch": "main",
+    "dirty": false
+  },
+  "project": {
+    "name": "tome",
+    "analogy": "business",
+    "primaryLanguage": "typescript",
+    "languages": [
+      "typescript",
+      "json",
+      "html",
+      "css",
+      "markdown",
+      "javascript",
+      "toml",
+      "rust"
+    ],
+    "surfaceCount": 6
+  },
+  "surfaces": [
+    {
+      "id": "root",
+      "name": "tome",
+      "pillar": "backend",
+      "path": ".",
+      "language": "javascript",
+      "entryPoints": [],
+      "chapterIds": []
+    },
+    {
+      "id": "packages-desktop",
+      "name": "Desktop",
+      "pillar": "frontend",
+      "path": "packages/desktop",
+      "language": "rust",
+      "entryPoints": [],
+      "chapterIds": []
+    },
+    {
+      "id": "packages-engine",
+      "name": "Engine",
+      "pillar": "backend",
+      "path": "packages/engine",
+      "language": "typescript",
+      "entryPoints": [
+        {
+          "file": "packages/engine/src/browser.ts",
+          "symbol": null
+        },
+        {
+          "file": "packages/engine/src/cli.ts",
+          "symbol": null
+        },
+        {
+          "file": "packages/engine/src/index.ts",
+          "symbol": null
+        }
+      ],
+      "chapterIds": [
+        "ch-03"
+      ]
+    },
+    {
+      "id": "packages-server",
+      "name": "Server",
+      "pillar": "backend",
+      "path": "packages/server",
+      "language": "typescript",
+      "entryPoints": [
+        {
+          "file": "packages/server/src/cli.ts",
+          "symbol": null
+        },
+        {
+          "file": "packages/server/src/server.ts",
+          "symbol": null
+        }
+      ],
+      "chapterIds": [
+        "ch-01",
+        "ch-04"
+      ]
+    },
+    {
+      "id": "packages-shared",
+      "name": "Shared",
+      "pillar": "backend",
+      "path": "packages/shared",
+      "language": "typescript",
+      "entryPoints": [
+        {
+          "file": "packages/shared/src/index.ts",
+          "symbol": null
+        }
+      ],
+      "chapterIds": []
+    },
+    {
+      "id": "packages-viewer",
+      "name": "Viewer",
+      "pillar": "backend",
+      "path": "packages/viewer",
+      "language": "typescript",
+      "entryPoints": [
+        {
+          "file": "packages/viewer/src/main.ts",
+          "symbol": null
+        }
+      ],
+      "chapterIds": [
+        "ch-00",
+        "ch-02",
+        "ch-05"
+      ]
+    }
+  ],
+  "book": {
+    "cover": {
+      "title": "tome, the Business",
+      "blurb": "Structural scan of tome — 6 branches, 6 chapter stubs. Narration pending (run Tome with a model)."
+    },
+    "chapters": [
+      {
+        "id": "ch-00",
+        "surfaceId": "packages-viewer",
+        "order": 0,
+        "title": "Open Tome",
+        "businessTitle": "Opening for Business",
+        "status": "complete",
+        "blocks": [
+          {
+            "id": "ch-00/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Opening for Business",
+            "depth": 1
+          },
+          {
+            "id": "ch-00/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "Every business has a moment before the first customer: the staff arrive, unlock the building, switch on the lights, and decide *how* the doors will open today. This chapter — technically **Open Tome**, living in `packages/viewer` — is that moment. It spans three files and roughly 1,200 lines, and its whole job is to take Tome from \"a dark building\" to \"open and serving.\"\n\nThere are two distinct ways to open. A staff member runs `tome serve` from the back office ([cli.ts:124](tome:cite/ch-00-c4)), which unlocks the front door, binds it to a private street, hands out a one-time key, and walks the owner inside. Or the storefront is opened *cold* — someone loads the viewer page directly, with no key, and gets a quieter self-service counter. The single fact that decides which day it is: **is a session token present?** ([main.ts:283](tome:cite/ch-00-c1)). Everything downstream branches on that one check."
+          },
+          {
+            "id": "ch-00/b02",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "The headline path is **launcher mode**. The `tome serve` command (the developer/host harness — never something the end user types) finds a free front door, starts the cockpit backend bound to the loopback address, prints the address, and opens the browser to it. Because the key is baked into the served HTML, the viewer wakes up already holding it, slips into launcher mode, and runs the full loop: authenticate once, pick a theme, pick a folder, watch it scan and narrate live, then read the book. The quieter **static mode** keeps the original self-serve counter alive — a File-System-Access folder pick, an \"Open file…\" button, and drag-and-drop — with the bundled example tucked behind an explicit button so nothing auto-loads ([main.ts:296](tome:cite/ch-00-c2))."
+          },
+          {
+            "id": "ch-00/b03",
+            "type": "mermaid",
+            "level": "exec",
+            "diagram": "flowchart TD\n  A[\"tome serve (staff unlock)\"] --> B[\"pick a free front door / bind 127.0.0.1\"]\n  B --> C[\"mint one-time key (token)\"]\n  C --> D[\"open browser to the address\"]\n  D --> E{\"viewer boot(): token present?\"}\n  E -->|yes| F[\"LAUNCHER MODE — auth, theme, folder, live narration\"]\n  E -->|no| G[\"STATIC MODE — self-serve folder pick + file fallbacks\"]\n  F --> H[\"render(bundle): cover, TOC, floor plan, chapters\"]\n  G --> H"
+          },
+          {
+            "id": "ch-00/b04",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Unlocking the building: the serve harness",
+            "depth": 2
+          },
+          {
+            "id": "ch-00/b05",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "The back-office command lives in `packages/server/src/cli.ts`. Opening is a small, careful ritual. First it secures a front door: if the operator named a specific port it honors that exactly (and fails loudly if it's taken), otherwise it scans forward from the default `8088` for the next free one ([cli.ts:104](tome:cite/ch-00-c5)). Then it starts the server, prints the address, and notes plainly that the door only faces the inside — \"loopback only — bound to 127.0.0.1\" ([cli.ts:124](tome:cite/ch-00-c4)). Unless `--no-open` is passed, it opens the browser for you; the key is already in the HTML, so opening the bare URL is enough.\n\nClosing time is handled too. The command installs handlers so a `Ctrl-C` or `SIGTERM` triggers a graceful lock-up — print a goodbye, close the server, then exit ([cli.ts:134](tome:cite/ch-00-c6))."
+          },
+          {
+            "id": "ch-00/b06",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-00-c5",
+            "language": "ts",
+            "caption": "Choosing the front door: honor an explicit port, else scan for the next free one."
+          },
+          {
+            "id": "ch-00/b07",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The code explains its own reasoning: if the operator named a port, fail loudly when it's taken so they notice; only when they didn't care should the harness quietly find the next free one. This keeps automation friendly while never silently moving a door the operator deliberately placed.",
+            "title": "Why honor a named port but scan otherwise",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/server/src/cli.ts:104"
+            }
+          },
+          {
+            "id": "ch-00/b08",
+            "type": "heading",
+            "level": "contributor",
+            "text": "The security guard at the door",
+            "depth": 2
+          },
+          {
+            "id": "ch-00/b09",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "The cockpit backend (`packages/server/src/server.ts`) treats security as part of opening up, not an afterthought. On startup it mints a per-session key if one wasn't supplied and locates the viewer's static files ([server.ts:103](tome:cite/ch-00-c7)). When it actually opens the door, it binds to `127.0.0.1` *only* — a deliberate refusal to face the street (server.ts:166).\n\nThen every single customer who walks up is checked twice. First, a Host-header allowlist runs on **every** request — even static page loads — so a hostile page that resolved to this address can't so much as read the building's HTML ([server.ts:200](tome:cite/ch-00-c8)). Second, anything reaching for the back office (`/api/*`) must present the matching key, or it's turned away with a 403 ([server.ts:210](tome:cite/ch-00-c9))."
+          },
+          {
+            "id": "ch-00/b10",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "Straight from the code's own comment: binding `0.0.0.0` would expose the cockpit on the LAN, which the security model forbids. The building deliberately has no street-facing entrance — only a private interior door — so a laptop on a shared café network never advertises Tome's back office to its neighbors.",
+            "title": "Why the door only faces inward",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/server/src/server.ts:166"
+            }
+          },
+          {
+            "id": "ch-00/b11",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-00-c9",
+            "language": "ts",
+            "caption": "Two-layer door check: Host allowlist for everyone, session token for the back office."
+          },
+          {
+            "id": "ch-00/b12",
+            "type": "table",
+            "level": "contributor",
+            "markdown": "| Opening step | In the business | Where it lives |\n| --- | --- | --- |\n| `tome serve` | Staff unlock the building | [cli.ts:124](tome:cite/ch-00-c4) |\n| Bind 127.0.0.1 | A door that faces inward only | server.ts:166 |\n| `mintSessionToken()` | Cut a one-time key | [server.ts:103](tome:cite/ch-00-c7) |\n| Host allowlist | Guard checks every visitor | [server.ts:200](tome:cite/ch-00-c8) |\n| Token gate on `/api/*` | Back-office clearance | [server.ts:210](tome:cite/ch-00-c9) |\n| `boot()` token check | Which way the doors open | [main.ts:283](tome:cite/ch-00-c1) |"
+          },
+          {
+            "id": "ch-00/b13",
+            "type": "heading",
+            "level": "deep",
+            "text": "The storefront decides the day: boot()",
+            "depth": 2
+          },
+          {
+            "id": "ch-00/b14",
+            "type": "prose",
+            "level": "deep",
+            "markdown": "Inside the browser, `main.ts` is the storefront manager arriving for the day. `boot()` paints the saved theme first so the very first frame is already styled, builds the durable chrome once, then reads the session token. If a key is present it adds the `launcher-mode` class to the body and hands off to `runLauncher` — the full staff-led experience, with no example auto-load and no static picker ([main.ts:283](tome:cite/ch-00-c1)). If there's no key, it falls through to the self-serve counter: wire up the folder picker, the file input, the example buttons, and show the landing state ([main.ts:296](tome:cite/ch-00-c2))."
+          },
+          {
+            "id": "ch-00/b15",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-00-c1",
+            "language": "ts",
+            "caption": "The one fact that decides the day: launcher mode when a token is present."
+          },
+          {
+            "id": "ch-00/b16",
+            "type": "callout",
+            "level": "deep",
+            "kind": "note",
+            "markdown": "Whichever way the building opens, the customer-facing experience converges. Both modes funnel into the shared `render(bundle)` — it clears errors, hides the landing state, registers citations, and lays out the cover, TOC, floor plan, and every chapter ([main.ts:82](tome:cite/ch-00-c3)). The doors differ; the store behind them is the same.",
+            "title": "One render path, two front doors",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/viewer/src/main.ts:16"
+            }
+          },
+          {
+            "id": "ch-00/b17",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-00-c3",
+            "language": "ts",
+            "caption": "The shared render path both modes converge on."
+          },
+          {
+            "id": "ch-00/b18",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "tip",
+            "markdown": "`tome serve` is explicitly the developer/host harness — the end-user experience is the browser UI it serves, not the terminal. Per the project's own rule, the user never types a command: they pick one folder and read the book. Treat this chapter as the building's plumbing, not the storefront the customer sees.",
+            "title": "This command is the harness, not the product",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/server/src/cli.ts:9"
+            }
+          }
+        ],
+        "citationIds": [
+          "ch-00-c1",
+          "ch-00-c2",
+          "ch-00-c3",
+          "ch-00-c4",
+          "ch-00-c5",
+          "ch-00-c6",
+          "ch-00-c7",
+          "ch-00-c8",
+          "ch-00-c9"
+        ]
+      },
+      {
+        "id": "ch-01",
+        "surfaceId": "packages-server",
+        "order": 1,
+        "title": "Sign in to your model",
+        "businessTitle": "Sign in to your model",
+        "status": "complete",
+        "blocks": [
+          {
+            "id": "ch-01/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Sign in to your model",
+            "depth": 1
+          },
+          {
+            "id": "ch-01/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "Every business runs on its suppliers, and Tome has exactly one that truly matters: **the model**. Nothing of value — no chapter, no narration — can be produced until Tome can prove it has a working line to that supplier. Concretely, the supplier is reached through the user's own locally-installed `claude` CLI, billed against their own subscription, and Tome's job before anything else is to *detect whether that CLI is installed and logged in* [server.ts:11](tome:cite/ch-01-c7).\n\nThis chapter is the part of the business that handles that proof. It lives in `packages/server` and has two storefronts working as one: a tiny zero-dependency Node server (the \"cockpit\" backend) that stands up a private front desk on the user's own machine, and the viewer's boot logic that walks the user through signing in. The headline experience is a single, ordered loop — **auth once → pick a theme → pick a folder → watch it scan and narrate live** [main.ts:7](tome:cite/ch-01-c8) — and this chapter owns the very first link in that chain: confirming you can sign in to your model."
+          },
+          {
+            "id": "ch-01/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "note",
+            "markdown": "The server is glue and transport, not the factory floor. The real narration work belongs to `@tome/engine`; this chapter only opens the doors, checks badges, and confirms the supplier line is live. Think of it as the front desk plus the security guard — never the back-office that writes the book.",
+            "title": "Where this sits in the floor plan",
+            "provenance": {
+              "type": "comment",
+              "ref": "server.ts:17"
+            }
+          },
+          {
+            "id": "ch-01/b03",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Opening for the day — but only on the private side street",
+            "depth": 2
+          },
+          {
+            "id": "ch-01/b04",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "When the launcher opens for business, it deliberately does **not** put a door on the public street. `startServer` binds the cockpit to `127.0.0.1` — loopback only — so the storefront is reachable from the user's own machine and nowhere else [server.ts:168](tome:cite/ch-01-c1). The bound URL it hands back is always `http://127.0.0.1:<port>/`, and the port is read back from the live socket because the launcher may have asked the OS for any free one."
+          },
+          {
+            "id": "ch-01/b05",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The code states the reason outright: binding `0.0.0.0` would expose the cockpit on the LAN, which the security model forbids. The whole point is a single-tenant front desk — the only customer is the person sitting at this computer.",
+            "title": "Why loopback only, never 0.0.0.0",
+            "provenance": {
+              "type": "comment",
+              "ref": "server.ts:166"
+            }
+          },
+          {
+            "id": "ch-01/b06",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-01-c1",
+            "language": "ts",
+            "caption": "startServer binds to 127.0.0.1 and resolves with the real, OS-assigned port."
+          },
+          {
+            "id": "ch-01/b07",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Two ID checks at the door",
+            "depth": 2
+          },
+          {
+            "id": "ch-01/b08",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "Even on a private side street, the guard checks ID twice — security here is described as *baked in, not bolted on* [server.ts:13](tome:cite/ch-01-c7). **Layer 1** is a Host-header allowlist applied to *every* request, including the static viewer files, so that a malicious web page can't use DNS-rebinding trickery to even read Tome's HTML [server.ts:202](tome:cite/ch-01-c2). **Layer 2** is a per-session token: any route under `/api/*` must present a secret token (minted at startup and injected into the served HTML) or it is turned away with a 403 [server.ts:212](tome:cite/ch-01-c3)."
+          },
+          {
+            "id": "ch-01/b09",
+            "type": "table",
+            "level": "contributor",
+            "markdown": "| Checkpoint | What the guard verifies | Turned away with |\n|---|---|---|\n| Host allowlist (layer 1) | The `Host:` header matches the expected loopback origin + port | `403 forbidden host` |\n| Session token (layer 2) | `x-tome-token` header or `?token=` matches the minted token | `403 invalid or missing session token` |\n| Method gate (static) | Only `GET`/`HEAD` may read the viewer files | `405 method not allowed` |"
+          },
+          {
+            "id": "ch-01/b10",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-01-c2",
+            "language": "ts",
+            "caption": "Layer 1 — the Host allowlist runs first, on every request including static assets."
+          },
+          {
+            "id": "ch-01/b11",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-01-c3",
+            "language": "ts",
+            "caption": "Layer 2 — anything under /api/ must present the session token or get a 403."
+          },
+          {
+            "id": "ch-01/b12",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Checking the supplier badge: /api/auth and /api/auth/login",
+            "depth": 2
+          },
+          {
+            "id": "ch-01/b13",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "Past the door, the actual sign-in question is answered by two endpoints. `GET /api/auth` reports whether the `claude` CLI is installed and logged in; it accepts `?force=1` to bypass the cache and re-check on demand [server.ts:253](tome:cite/ch-01-c5). If the answer is \"not signed in,\" the client calls `POST /api/auth/login`, which kicks off `launchLogin()` and then immediately invalidates the cached auth result so the very next `/api/auth` re-detects fresh [server.ts:261](tome:cite/ch-01-c5).\n\nDetection itself is done by spawning the CLI through `detectClaude`, but Tome caches the verdict briefly so a UI that polls rapidly doesn't spawn a process on every tick [server.ts:132](tome:cite/ch-01-c4)."
+          },
+          {
+            "id": "ch-01/b14",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The comment is explicit: the result is briefly cached so rapid re-polls don't spawn a CLI each time. The trust window is a named constant, `AUTH_CACHE_MS = 10_000` — ten seconds — and any caller that needs the truth *now* can pass `force` to skip it.",
+            "title": "Why cache the auth verdict for a few seconds",
+            "provenance": {
+              "type": "comment",
+              "ref": "server.ts:110"
+            }
+          },
+          {
+            "id": "ch-01/b15",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-01-c4",
+            "language": "ts",
+            "caption": "getAuth — serve a cached verdict unless forced or stale, else spawn detectClaude."
+          },
+          {
+            "id": "ch-01/b16",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-01-c5",
+            "language": "ts",
+            "caption": "The sign-in routes: /api/auth reports status; /api/auth/login starts login and busts the cache."
+          },
+          {
+            "id": "ch-01/b17",
+            "type": "heading",
+            "level": "contributor",
+            "text": "The viewer decides its mode by one fact",
+            "depth": 2
+          },
+          {
+            "id": "ch-01/b18",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "On the storefront side, the viewer's boot logic hinges on a single question: *is a launcher session token present?* [main.ts:4](tome:cite/ch-01-c6). If `readSessionToken()` finds the token the server injected into the HTML, the viewer enters **launcher mode** and hands control to `runLauncher`, which drives the full auth → theme → folder → narrate loop [main.ts:288](tome:cite/ch-01-c6). If there's no token, it falls back to **static mode** — the plain File-System-Access folder picker with no narration, and the bundled example sitting safely behind an explicit button rather than auto-loading. The presence of that token is exactly what tells the viewer it's allowed to ask the question \"are you signed in to your model?\""
+          },
+          {
+            "id": "ch-01/b19",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-01-c6",
+            "language": "ts",
+            "caption": "boot() — one fact (a session token) selects launcher mode and the full sign-in loop."
+          },
+          {
+            "id": "ch-01/b20",
+            "type": "mermaid",
+            "level": "contributor",
+            "diagram": "flowchart TD\n  A[Browser boots viewer] --> B{Session token in HTML?}\n  B -- no --> S[Static mode: folder pick only, no narration]\n  B -- yes --> L[Launcher mode: runLauncher]\n  L --> C[GET /api/auth]\n  C --> D{claude installed + logged in?}\n  D -- no --> E[POST /api/auth/login → launchLogin]\n  E --> F[Cache invalidated, re-detect]\n  F --> C\n  D -- yes --> G[Proceed: theme → folder → scan → narrate]"
+          },
+          {
+            "id": "ch-01/b21",
+            "type": "callout",
+            "level": "deep",
+            "kind": "tip",
+            "markdown": "Stand up a loopback-only front desk, check two IDs at the door, then ask the model's local CLI for its badge — and only once that badge reads \"installed + logged in\" does the rest of the business open for the customer.",
+            "title": "The whole chapter in one sentence",
+            "provenance": {
+              "type": "inferred",
+              "ref": "server.ts:8"
+            }
+          }
+        ],
+        "citationIds": [
+          "ch-01-c1",
+          "ch-01-c2",
+          "ch-01-c3",
+          "ch-01-c4",
+          "ch-01-c5",
+          "ch-01-c6",
+          "ch-01-c7",
+          "ch-01-c8"
+        ]
+      },
+      {
+        "id": "ch-02",
+        "surfaceId": "packages-viewer",
+        "order": 2,
+        "title": "Pick a theme",
+        "businessTitle": "Pick a theme",
+        "status": "complete",
+        "blocks": [
+          {
+            "id": "ch-02/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Pick a theme",
+            "depth": 1
+          },
+          {
+            "id": "ch-02/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "Every visitor to Tome's viewer arrives through one door: `main.ts`, the storefront's front desk. Before it serves anyone, it dresses the shop — it **picks a theme** so the very first glimpse of the place is already in the right décor [main.ts:262](tome:cite/ch-02-c2). Then it makes a single decision that shapes the whole visit: is a session token present? That one fact splits the day into two ways of running the business — a fully guided, white-glove tour (**launcher mode**) or a walk-in, self-serve kiosk (**static mode**) [main.ts:283](tome:cite/ch-02-c1). Whichever way the day runs, both paths funnel the customer to the *same* counter where the book is laid out."
+          },
+          {
+            "id": "ch-02/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "why",
+            "markdown": "The file's own opening memo states the rule plainly: *\"Two modes, decided by ONE fact: is a launcher session token present?\"* Branching on one signal — rather than scattering mode checks through the code — is what keeps the guided tour and the self-serve kiosk from drifting apart. Both still end at the shared `render` path.",
+            "title": "Why a single fact decides the whole experience",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/viewer/src/main.ts:4"
+            }
+          },
+          {
+            "id": "ch-02/b03",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Opening for the day: boot()",
+            "depth": 2
+          },
+          {
+            "id": "ch-02/b04",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "When the shop opens (`boot`), the chores run in a deliberate order. First the décor goes up via `applyInitialTheme`: it reads the visitor's saved preference, then falls back to the default preset, and finally to the `cli` preset if all else fails [main.ts:262](tome:cite/ch-02-c2). Next the theme switcher is bolted onto the topbar — and the desk treats this as non-negotiable, keeping it reachable in **both** modes, at every step [main.ts:271](tome:cite/ch-02-c3). A subscription then wires any future theme change to re-paint on-screen Mermaid diagrams, so the artwork always matches the current décor [main.ts:277](tome:cite/ch-02-c5). Only after the chrome is fully built does the front desk look for a token and choose how to operate."
+          },
+          {
+            "id": "ch-02/b05",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-02-c2",
+            "language": "ts",
+            "caption": "applyInitialTheme — paint the décor before the first frame, with a two-step fallback."
+          },
+          {
+            "id": "ch-02/b06",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The décor control is mounted unconditionally, before the mode split. The comment is explicit that it is *ALWAYS available (both modes, every step)* — so a reader can re-skin the shop whether they're mid-scan in the guided tour or just browsing the static kiosk.",
+            "title": "Why the theme switcher is always on",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/viewer/src/main.ts:271"
+            }
+          },
+          {
+            "id": "ch-02/b07",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-02-c3",
+            "language": "ts",
+            "caption": "The theme switcher is mounted unconditionally, before the launcher-vs-static decision."
+          },
+          {
+            "id": "ch-02/b08",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Two operating models, one front desk",
+            "depth": 2
+          },
+          {
+            "id": "ch-02/b09",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "The token acts like a staff pass at the door. If `readSessionToken` returns one, the desk flips the body into `launcher-mode` and hands the whole visit to `runLauncher` — the headline loop of *auth once → pick a theme → pick a folder → watch it scan and narrate live → read the book* — passing it the shared `render`, `showError`, and `clearError` helpers to drive the screen [main.ts:283](tome:cite/ch-02-c1). If anything goes wrong it surfaces the error and shows the landing state rather than leaving a blank shop. With no token, the desk falls through to `static-mode`: it wires the File System Access folder picker, the file-open and drag-drop fallbacks, and the explicit *Try the example* button — pointedly **not** auto-loading the bundled example on first paint [main.ts:296](tome:cite/ch-02-c6)."
+          },
+          {
+            "id": "ch-02/b10",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-02-c1",
+            "language": "ts",
+            "caption": "The one-fact mode split — a session token sends the visitor down the guided launcher path."
+          },
+          {
+            "id": "ch-02/b11",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "In static mode the desk deliberately does not auto-load the bundled example on first paint; it lives behind an explicit *Try the example* button. The comment frames this as a choice, so a fresh visitor sees the real landing state and chooses to load sample décor — rather than being shown a demo they didn't ask for.",
+            "title": "Why the example sits behind a button",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/viewer/src/main.ts:296"
+            }
+          },
+          {
+            "id": "ch-02/b12",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-02-c6",
+            "language": "ts",
+            "caption": "Static mode wiring — folder pick, file-open/drag-drop fallback, and the opt-in example."
+          },
+          {
+            "id": "ch-02/b13",
+            "type": "mermaid",
+            "level": "contributor",
+            "diagram": "flowchart TD\n  A[\"Open for the day: boot()\"] --> B[\"Set the decor: applyInitialTheme()\"]\n  B --> C[\"Mount theme switcher (always on)\"]\n  C --> D[\"Subscribe: theme change re-paints diagrams\"]\n  D --> E[\"Build chrome once: enhanceOnce()\"]\n  E --> F{\"Session token?\"}\n  F -->|Yes| G[\"Launcher mode: guided tour (runLauncher)\"]\n  F -->|No| H[\"Static mode: folder pick + file/drag-drop + example\"]\n  G --> I[\"Shared render path\"]\n  H --> I"
+          },
+          {
+            "id": "ch-02/b14",
+            "type": "heading",
+            "level": "contributor",
+            "text": "One shared way to serve the customer",
+            "depth": 2
+          },
+          {
+            "id": "ch-02/b15",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "No matter which model opens the day, the actual act of serving a customer — laying out the book — is the single `render` function. It clears any error, wipes the scan status, hides the landing state, hands the bundle's citations to the index, retitles the browser tab and the *now reading* label, then paints the book column [server:render](tome:cite/ch-02-c4). The altitude slider is mounted exactly once, after which `render` is safe to call again and again — across book switches and live, streaming narration — so the same counter serves both the guided tour and the kiosk identically."
+          },
+          {
+            "id": "ch-02/b16",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-02-c4",
+            "language": "ts",
+            "caption": "render — the shared counter: clear, set citations, title, then paint the book column."
+          },
+          {
+            "id": "ch-02/b17",
+            "type": "table",
+            "level": "contributor",
+            "markdown": "| | Launcher mode | Static mode |\n|---|---|---|\n| Trigger | Session token present | No token |\n| Body class | `launcher-mode` | `static-mode` |\n| Driver | `runLauncher` (full scan + live narration) | Folder pick + file/drag-drop + example |\n| Example bundle | Never loaded | Behind *Try the example* button |\n| Theme switcher | Always available | Always available |\n| Render path | Shared `render` | Shared `render` |"
+          },
+          {
+            "id": "ch-02/b18",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "So this chapter is really the moment the doors open: the décor goes up first, the staff pass is checked, and the business commits to either its white-glove tour or its self-serve counter — with one shared way to actually present the book behind both. \"Pick a theme\" is both a literal early step of the headline path and a control that never leaves the visitor's reach."
+          }
+        ],
+        "citationIds": [
+          "ch-02-c1",
+          "ch-02-c2",
+          "ch-02-c3",
+          "ch-02-c4",
+          "ch-02-c5",
+          "ch-02-c6"
+        ]
+      },
+      {
+        "id": "ch-03",
+        "surfaceId": "packages-engine",
+        "order": 3,
+        "title": "Pick a folder to turn into a book",
+        "businessTitle": "Pick a folder to turn into a book",
+        "status": "complete",
+        "blocks": [
+          {
+            "id": "ch-03/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Pick a folder to turn into a book",
+            "depth": 1
+          },
+          {
+            "id": "ch-03/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "Tome's whole promise reduces to one gesture: a customer points at a folder and walks out holding a book about it. Everything in this chapter is that **front door** — and there are deliberately two of them, plus a security guard who decides who gets the full-service treatment.\n\nThe engine opens the same way no matter who knocks. A Node host calls `scan(rootDir)` [index.ts:64](tome:cite/ch-03-c1); a browser that just received a folder from the File System Access dialog calls `scanDirectory(handle)` [browser.ts:58](tome:cite/ch-03-c2). Both are thin doormen: each picks the right platform adapter and hands the customer straight through to one shared back office, `scanWithPlatform`. Crucially, **opening the door costs nothing** — this is the deterministic structural scan, no model and no waiting. Inference is the only clock, and at the front door the clock hasn't started."
+          },
+          {
+            "id": "ch-03/b02",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Two doors, one back office",
+            "depth": 2
+          },
+          {
+            "id": "ch-03/b03",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "`index.ts` is the Node branch's storefront and `browser.ts` is the browser branch's — same goods, different loading dock. The Node door wires in `NodePlatform` and additionally stocks the Node-only suppliers for narration: `ClaudeCliClient`, `AnthropicApiClient`, and `OpenAICompatibleClient`. The browser door wires in `BrowserPlatform` and is *forbidden* from importing any of that machinery [browser.ts:9](tome:cite/ch-03-c3). Both re-export the very same narration core, so a browser host can bring its own `fetch`-based worker and still produce a schema-valid `TomeBundle`."
+          },
+          {
+            "id": "ch-03/b04",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "`browser.ts` declares an invariant: nothing reachable from it may import `node:*`, the Node platform, or the CLI. The reason is purely mechanical — the whole import graph must stay node-free so the module bundles for `--platform=browser` with no `node:` resolution [browser.ts:9](tome:cite/ch-03-c3). It's an isomorphism the metaphor doesn't reach: the same business, but one branch physically cannot stock the other's inventory.",
+            "title": "Why the browser door may not touch Node",
+            "provenance": {
+              "type": "comment",
+              "ref": "browser.ts:9"
+            }
+          },
+          {
+            "id": "ch-03/b05",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-03-c1",
+            "language": "ts",
+            "caption": "The Node door: scan() injects NodePlatform, then defers to the shared core."
+          },
+          {
+            "id": "ch-03/b06",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-03-c2",
+            "language": "ts",
+            "caption": "The browser door: scanDirectory() injects BrowserPlatform — same core, different adapter."
+          },
+          {
+            "id": "ch-03/b07",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "note",
+            "markdown": "When a customer hands over a folder through the browser, there is no git history to read — so the bundle's git provenance is recorded as `null` rather than guessed. The comment is explicit that this is *honest, never fabricated* [browser.ts:53](tome:cite/ch-03-c4). Unknown is a valid answer, and the door refuses to invent one.",
+            "title": "Honest records: no VCS, no \"why\"",
+            "provenance": {
+              "type": "comment",
+              "ref": "browser.ts:55"
+            }
+          },
+          {
+            "id": "ch-03/b08",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Which customer just walked in?",
+            "depth": 2
+          },
+          {
+            "id": "ch-03/b09",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "On the viewer side, opening for the day (`boot`) decides *which kind of customer* arrived from a single fact: is a launcher session token baked into the page? With a token, it's **launcher mode** — the full loop of auth once, pick a theme, pick a folder, then watch it scan and narrate live [main.ts:283](tome:cite/ch-03-c5). With no token, it's **static mode** — the self-serve File System Access folder-pick plus open-file and drag-drop fallbacks, and the bundled example stays parked behind an explicit button, never auto-loaded on first paint [main.ts:296](tome:cite/ch-03-c6)."
+          },
+          {
+            "id": "ch-03/b10",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-03-c5",
+            "language": "ts",
+            "caption": "One fact routes the whole experience: a session token means full-service launcher mode."
+          },
+          {
+            "id": "ch-03/b11",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Self-serve: the static folder pick",
+            "depth": 2
+          },
+          {
+            "id": "ch-03/b12",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "In static mode the customer clicks *Choose folder* and `runFolderPick` takes over. It flips a one-at-a-time guard (crowd control — one scan per customer), calls `pickFolderAndScan`, and then either renders the resulting bundle or quietly slips back to the landing state if they cancelled main.ts:148. The whole scan runs on the customer's own machine; the status line says so in plain words — \"This runs entirely on your machine. Nothing is uploaded.\" main.ts:132. And when the browser simply can't open folders, the complaint desk answers honestly instead of failing silently: \"Folder scanning needs Chrome, Edge, Brave, or Arc.\" main.ts:158."
+          },
+          {
+            "id": "ch-03/b13",
+            "type": "heading",
+            "level": "contributor",
+            "text": "The security guard at the launcher door",
+            "depth": 2
+          },
+          {
+            "id": "ch-03/b14",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "Launcher mode is the heavy entrance. Behind it sits a tiny local \"cockpit\" server that serves the viewer, runs the scan with live SSE progress, and narrates in-product through the local `claude` CLI — spending the user's own subscription. Because that backend can read disk and run a model, the guard is strict and checks every single visitor. **Layer one** is a Host-header allowlist that turns away anything off the list before it can even read the HTML, which defeats DNS-rebinding [server.ts:200](tome:cite/ch-03-c7). **Layer two** gates every `/api/*` route behind a per-session token injected into the page [server.ts:210](tome:cite/ch-03-c8). And the building has exactly one entrance — it binds to `127.0.0.1`, never the LAN server.ts:166."
+          },
+          {
+            "id": "ch-03/b15",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The bind is loopback-only on purpose: binding `0.0.0.0` would expose the cockpit on the LAN, which the security model forbids server.ts:166. The guard isn't decoration — the same code that serves a book could otherwise hand a neighbor the keys to scan your disk and spend your tokens.",
+            "title": "Why the cockpit only opens onto the loopback",
+            "provenance": {
+              "type": "comment",
+              "ref": "server.ts:166"
+            }
+          },
+          {
+            "id": "ch-03/b16",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-03-c8",
+            "language": "ts",
+            "caption": "Layer 2: no valid session token, no API — the guard checks ID before dispatch."
+          },
+          {
+            "id": "ch-03/b17",
+            "type": "prose",
+            "level": "deep",
+            "markdown": "Even the act of *picking a folder* has a privileged variant in the cockpit. `/api/pick-folder` pops the native OS folder dialog server-side and blocks until the user chooses or cancels, with the in-browser tree picker kept as a fallback [server.ts:271](tome:cite/ch-03-c9). Same gesture as the static door — choose a folder — but served by a different department."
+          },
+          {
+            "id": "ch-03/b18",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-03-c9",
+            "language": "ts",
+            "caption": "/api/pick-folder: a POST that pops the native OS dialog and blocks on the user's choice."
+          },
+          {
+            "id": "ch-03/b19",
+            "type": "mermaid",
+            "level": "contributor",
+            "diagram": "flowchart TD\n  Cust[\"Customer points at a folder\"] --> Tok{\"Session token in the page?\"}\n  Tok -- \"yes\" --> Guard[\"Security guard: Host allowlist + per-session token, 127.0.0.1 only\"]\n  Guard --> Launch[\"Launcher: scan + narrate live over SSE\"]\n  Tok -- \"no\" --> Static[\"Static: scan only, or open a .tome.json\"]\n  Launch --> Core[\"scanWithPlatform — deterministic, no model\"]\n  Static --> Core\n  Core --> Book[\"Validated TomeBundle → render the book\"]"
+          },
+          {
+            "id": "ch-03/b20",
+            "type": "table",
+            "level": "contributor",
+            "markdown": "| Door | Who serves it | Model call? |\n| --- | --- | --- |\n| Local path `scan()` | Node host / CLI | No — deterministic scan |\n| Picked handle `scanDirectory()` | Browser (File System Access) | No — deterministic scan |\n| Launcher mode | `@tome/server` cockpit + local `claude` CLI | Yes — narrates live |\n| Static mode | The viewer alone | No — scan, or open a `.tome.json` |"
+          },
+          {
+            "id": "ch-03/b21",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "Whichever door the customer used — a Node path, a browser handle, the full launcher, or the self-serve picker — they converge on one outcome: a single validated `TomeBundle`, rendered as a book. The front door is plural so the product can meet people where they are (zero-install browser, or offline desktop), but the back office is one. That's the discipline of this chapter: many entrances, one honest counter, and a guard who never lets the convenience outrank the safety."
+          }
+        ],
+        "citationIds": [
+          "ch-03-c1",
+          "ch-03-c2",
+          "ch-03-c3",
+          "ch-03-c4",
+          "ch-03-c5",
+          "ch-03-c6",
+          "ch-03-c7",
+          "ch-03-c8",
+          "ch-03-c9"
+        ]
+      },
+      {
+        "id": "ch-04",
+        "surfaceId": "packages-server",
+        "order": 4,
+        "title": "Watch it scan and narrate live",
+        "businessTitle": "Watch it scan and narrate live",
+        "status": "complete",
+        "blocks": [
+          {
+            "id": "ch-04/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Watch it scan and narrate live",
+            "depth": 1
+          },
+          {
+            "id": "ch-04/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "This chapter is the storefront the reader actually walks into: a small, zero-dependency Node web server the team nicknames the *cockpit*. It hands the browser a thin pane of glass and then does every expensive job itself, back-of-house. From a single process it [serves the viewer, runs the structural scan with live progress, and narrates chapter-by-chapter](tome:cite/ch-04-c1) through the user's own `claude` login. Two suppliers feed it — `@tome/engine` (the workers who actually scan and narrate) and `@tome/shared` (the shared filing system) — but the customer only ever sees the cockpit, watching the work happen in real time."
+          },
+          {
+            "id": "ch-04/b02",
+            "type": "callout",
+            "level": "exec",
+            "kind": "why",
+            "markdown": "Rather than ask the customer for an API key, the cockpit shells out to the `claude` command they've already installed and logged into. The file's own opening memo says narration runs \"via the local `claude` CLI (the user's subscription).\" That keeps Tome local-first and bring-your-own-token: the reader pays their existing supplier directly, and no secret ever has to be stored on the server.",
+            "title": "Why narrate through the local `claude` CLI?",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/server/src/server.ts:9"
+            }
+          },
+          {
+            "id": "ch-04/b03",
+            "type": "heading",
+            "level": "contributor",
+            "text": "The security guard checks every visitor",
+            "depth": 2
+          },
+          {
+            "id": "ch-04/b04",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "Before anyone is served, two doormen inspect the request. Layer one is a Host-header allowlist that [rejects any request whose Host doesn't match](tome:cite/ch-04-c2) — and it applies to *every* request, even plain static HTML, so a DNS-rebinding page can't so much as read the viewer's markup. Layer two gates every `/api/*` route behind a per-session token minted at startup and injected into the served HTML. And the front door itself only ever opens onto the loopback address: the server binds `127.0.0.1`, never `0.0.0.0`, so the cockpit is never exposed to the rest of the LAN."
+          },
+          {
+            "id": "ch-04/b05",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The bind site carries its own justification in a comment: \"127.0.0.1 ONLY — loopback. Binding 0.0.0.0 would expose the cockpit on the LAN, which the security model forbids.\" The launcher is meant to run on the user's machine for the user alone — opening it to the network would turn a personal cockpit into an unguarded public counter.",
+            "title": "Why loopback-only?",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/server/src/server.ts:166"
+            }
+          },
+          {
+            "id": "ch-04/b06",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-04-c2",
+            "language": "ts",
+            "caption": "Doorman #1: the Host allowlist runs on every request, before anything is served."
+          },
+          {
+            "id": "ch-04/b07",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Two live counters: scan, then narrate",
+            "depth": 2
+          },
+          {
+            "id": "ch-04/b08",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "The dispatcher inside `handleApi` routes a customer's request to the right back-office worker. Most endpoints answer in one shot, but the two that matter most stream their progress: [`/api/scan` and `/api/narrate`](tome:cite/ch-04-c3). Each is a Server-Sent-Events channel — the customer watches a live counter instead of staring at a spinner. The scan worker walks a fixed sequence of events, narrated in the route's own comment as [`scan_progress* → scanned → saved → done`](tome:cite/ch-04-c4), so the viewer can fill in a progress bar and shelve the finished book the moment it's ready."
+          },
+          {
+            "id": "ch-04/b09",
+            "type": "table",
+            "level": "contributor",
+            "markdown": "| Route | Method | In the business |\n|---|---|---|\n| `/api/auth` | GET | Ask the security guard whether `claude` is installed + logged in |\n| `/api/browse` · `/api/pick-folder` | GET · POST | Let the customer choose which folder to turn into a book |\n| `/api/scan` | (SSE) | Run the instant deterministic stock-take, streaming progress |\n| `/api/narrate` | (SSE) | Send chapters to the model supplier, streaming each as it finishes |\n| `/api/library` · `/api/library/<slug>` | GET · PUT · DELETE | The persistent shelf: list, read, re-tag, or remove a saved book |"
+          },
+          {
+            "id": "ch-04/b10",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "Narration waits on the model — the one genuinely slow supplier — and a silent SSE channel can be reaped by intermediaries as dead. The server defines a `HEARTBEAT_MS` cadence \"while a chapter model call is in flight,\" almost certainly to keep the open line alive and reassure the viewer that work is still happening. The comment names the mechanism but not the motive, so the *purpose* here is inferred, not stated.",
+            "title": "Why a heartbeat every ten seconds?",
+            "provenance": {
+              "type": "inferred",
+              "ref": "packages/server/src/server.ts:90"
+            }
+          },
+          {
+            "id": "ch-04/b11",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-04-c3",
+            "language": "ts",
+            "caption": "The dispatcher hands the two streaming jobs to their workers."
+          },
+          {
+            "id": "ch-04/b12",
+            "type": "heading",
+            "level": "contributor",
+            "text": "The same engine, two front doors",
+            "depth": 2
+          },
+          {
+            "id": "ch-04/b13",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "Everything the cockpit does from a browser, a developer can also drive from a terminal — this branch ships a CLI harness alongside the web server. It exposes `scan` and `narrate`, and its opening memo states the project's core economics outright: [the deterministic scan is instant, and inference is the only cost](tome:cite/ch-04-c5). The `narrate` command defaults to [the `claude-cli` provider and the `opus` model](tome:cite/ch-04-c8) — the same supplier the cockpit uses — and as each chapter lands it prints a one-line report of blocks, citations, and any hallucinated citations that were dropped."
+          },
+          {
+            "id": "ch-04/b14",
+            "type": "prose",
+            "level": "deep",
+            "markdown": "Web cockpit and CLI are two doors into the same room. Both lean on the engine's single public entry, [`scan()`](tome:cite/ch-04-c6), which injects the Node platform adapter into a platform-agnostic core and returns a schema-valid `TomeBundle`. The browser build swaps in a File-System-Access adapter instead, but the workers in the back office are identical — which is why the cockpit can stay pure glue-and-transport, depending only on the engine's public surface and Node built-ins."
+          },
+          {
+            "id": "ch-04/b15",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-04-c6",
+            "language": "ts",
+            "caption": "One public function both front doors call to run the instant scan."
+          },
+          {
+            "id": "ch-04/b16",
+            "type": "mermaid",
+            "level": "contributor",
+            "diagram": "flowchart TD\n  B[Browser viewer] -->|GET /| S[Static files]\n  B -->|/api/* + token| G{Host + token check}\n  G -->|reject| X[403]\n  G -->|ok| SC[/api/scan SSE]\n  G -->|ok| NA[/api/narrate SSE]\n  SC --> E[\"@tome/engine scan()\"]\n  NA --> C[local claude CLI]\n  CLI[tome scan / narrate] --> E"
+          },
+          {
+            "id": "ch-04/b17",
+            "type": "callout",
+            "level": "exec",
+            "kind": "note",
+            "markdown": "Notice the asymmetry across this whole chapter: the scan streams `scan_progress → scanned → saved → done` almost instantly, while narration is the one thing wrapped in heartbeats and per-chapter reports. The deterministic stock-take is effectively free; the only thing a customer ever truly *waits* on is the model. The cockpit's entire job is to make that wait visible and pleasant — to let you watch it scan and narrate live.",
+            "title": "Inference is the only clock"
+          }
+        ],
+        "citationIds": [
+          "ch-04-c1",
+          "ch-04-c2",
+          "ch-04-c3",
+          "ch-04-c4",
+          "ch-04-c5",
+          "ch-04-c6",
+          "ch-04-c8"
+        ]
+      },
+      {
+        "id": "ch-05",
+        "surfaceId": "packages-viewer",
+        "order": 5,
+        "title": "Read the book",
+        "businessTitle": "Read the book",
+        "status": "complete",
+        "blocks": [
+          {
+            "id": "ch-05/b00",
+            "type": "heading",
+            "level": "exec",
+            "text": "Read the book",
+            "depth": 1
+          },
+          {
+            "id": "ch-05/b01",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "This is the storefront — the only room a customer ever stands in. Everything else in Tome (the scan, the trace, the narration) happens in the back office; **this chapter is the front door, the lights, and the reading room rolled into one**. When a reader arrives, `main.ts` opens for the day, decides which kind of visit this is, and puts a finished book in front of them. The whole department is small — about 313 lines across two files — because its job is coordination, not labor: it hands work to specialist employees (the loader, the folder picker, the renderer) and stitches their output into a single experience.\n\nThe entire business runs on **one decision made at the door**: is there a launcher session token? That single fact splits every visitor down one of two hallways — a fully guided tour, or a self-serve walk-in — and from there the experience converges back onto one shared reading room [main.ts:283](tome:cite/ch-05-c2)."
+          },
+          {
+            "id": "ch-05/b02",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The file's own header states the rule plainly: *\"Two modes, decided by ONE fact: is a launcher session token present?\"* A token in the page's `<meta>` tag means the visitor came through the full front desk (auth → theme → folder → live narration). No token means they wandered in to the static viewer with only file-open and \"Try the example\" available. Routing on a single boolean keeps the two experiences from drifting apart — the expensive `render` path is shared, only the *way in* differs.",
+            "title": "Why one fact decides everything",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/viewer/src/main.ts:4"
+            }
+          },
+          {
+            "id": "ch-05/b03",
+            "type": "mermaid",
+            "level": "exec",
+            "diagram": "flowchart TD\n  A[\"boot(): open for the day\"] --> B[\"apply saved theme + build chrome\"]\n  B --> C{\"session token?\"}\n  C -->|\"yes — LAUNCHER\"| D[\"runLauncher: auth → theme → folder → live narrate\"]\n  C -->|\"no — STATIC\"| E[\"wire folder-pick · open-file · try-example\"]\n  D --> F[\"render(): cover · TOC · floor plan · chapters · altitude slider\"]\n  E --> F\n  F --> G([\"the reader reads the book\"])"
+          },
+          {
+            "id": "ch-05/b04",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Opening for the day",
+            "depth": 2
+          },
+          {
+            "id": "ch-05/b05",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "Before a single customer is served, `boot()` runs the morning routine: it paints the theme so the very first frame is already styled, mounts the always-available theme switcher, subscribes Mermaid diagrams to re-render on theme change, and builds the page chrome exactly once. Only after the lights are on does it read the session token and pick a hallway. The opening sequence is deliberately ordered — the chrome must exist before the first render so the altitude slider has somewhere to live [main.ts:262](tome:cite/ch-05-c4)."
+          },
+          {
+            "id": "ch-05/b06",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-05-c4",
+            "language": "ts",
+            "caption": "applyInitialTheme — themed before the first paint, falling back through default → 'cli'"
+          },
+          {
+            "id": "ch-05/b07",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The comment above this call explains the motive directly: *\"Apply the saved theme (or the default) so the very first paint is themed.\"* No flash of an unstyled storefront — the reader sees Tome's chosen look from frame one.",
+            "title": "Why theme first",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/viewer/src/main.ts:261"
+            }
+          },
+          {
+            "id": "ch-05/b08",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "With the room ready, the dispatcher checks for the token. If it's present, the business switches into **launcher mode** — it tags the `<body>`, hands control to `runLauncher`, and the full guided loop takes over: authenticate, choose a theme, pick a folder, and watch the book scan and narrate live. The static folder-picker and example are explicitly *not* wired up in this mode. If the launcher throws, the complaint desk surfaces the error and falls back to the landing screen rather than leaving a blank room [main.ts:283](tome:cite/ch-05-c2)."
+          },
+          {
+            "id": "ch-05/b09",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-05-c2",
+            "language": "ts",
+            "caption": "boot() — the one-fact branch into launcher mode, with error fallback"
+          },
+          {
+            "id": "ch-05/b10",
+            "type": "heading",
+            "level": "contributor",
+            "text": "Serving the walk-in customer",
+            "depth": 2
+          },
+          {
+            "id": "ch-05/b11",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "When there's no token, the viewer becomes a self-serve shop. `runFolderPick` is the static headline path: it disables the buttons so no one double-orders, asks the browser's File System Access picker for a folder, scans it, and renders the result. A `null` result means the customer backed out at the picker — the room quietly returns to its prior state instead of erroring. Browsers that can't do folder access get an honest redirect toward the file-open fallback main.ts:147."
+          },
+          {
+            "id": "ch-05/b12",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "note",
+            "markdown": "While scanning, the status line reassures the customer: *\"This runs entirely on your machine. Nothing is uploaded.\"* — surfaced straight into the scan-status region main.ts:133. This is the visible face of Tome's local-first, BYO-token stance; the promise is stated in the UI, though the *reason* lives in the project's design decisions rather than a code comment here.",
+            "title": "Nothing leaves the building",
+            "provenance": {
+              "type": "inferred",
+              "ref": "packages/viewer/src/main.ts:134"
+            }
+          },
+          {
+            "id": "ch-05/b13",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "Two more doors round out static mode. The hidden file input plus drag-drop handlers let a reader open a `.tome.json` bundle directly. And the bundled demo — loaded from `./bundle.json` — sits behind an explicit \"Try the example\" button. It is never opened on its own [main.ts:200](tome:cite/ch-05-c5)."
+          },
+          {
+            "id": "ch-05/b14",
+            "type": "callout",
+            "level": "contributor",
+            "kind": "why",
+            "markdown": "The boot code is commented exactly to this point: *\"STATIC MODE … The example is behind an explicit button; we do NOT auto-load the example on first paint.\"* The first thing a visitor sees should be their own choice, not a canned demo standing in for it.",
+            "title": "Why the example is never auto-loaded",
+            "provenance": {
+              "type": "comment",
+              "ref": "packages/viewer/src/main.ts:296"
+            }
+          },
+          {
+            "id": "ch-05/b15",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-05-c5",
+            "language": "ts",
+            "caption": "loadExample — only ever reached via the explicit 'Try the example' button"
+          },
+          {
+            "id": "ch-05/b16",
+            "type": "heading",
+            "level": "contributor",
+            "text": "The shared reading room",
+            "depth": 2
+          },
+          {
+            "id": "ch-05/b17",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "Both hallways end at the same desk: `render(bundle)`. Whether the bundle came from a live launcher narration, a freshly scanned folder, an opened file, or the example, the display logic is identical — clear errors, register the citations, set the page title and the \"now reading\" label, then lay out the book column. The altitude slider is mounted exactly once and survives book switches; after every render the layout enhancer re-binds TOC links and floor-plan nodes and the reader pane is scrolled back to the top [main.ts:82](tome:cite/ch-05-c3). One render path means the contributor- and exec-level views, the citation hovers, and the floor plan behave the same no matter how the reader arrived."
+          },
+          {
+            "id": "ch-05/b18",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-05-c3",
+            "language": "ts",
+            "caption": "render — the single display path shared by every entry mode"
+          },
+          {
+            "id": "ch-05/b19",
+            "type": "prose",
+            "level": "contributor",
+            "markdown": "The viewer doesn't define what a book *is* — that's a supplier contract. The `@tome/shared` package is the engine↔viewer treaty: it re-exports the bundle types the renderer reads (`TomeBundle`) and the validator that guards them. Keeping the shape in one shared department means the back office (the engine) and the storefront (this viewer) can never quietly disagree about what a bundle looks like [index.ts:1](tome:cite/ch-05-c6)."
+          },
+          {
+            "id": "ch-05/b20",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-05-c6",
+            "language": "ts",
+            "caption": "@tome/shared — the engine↔viewer contract, surfaced as one barrel export"
+          },
+          {
+            "id": "ch-05/b21",
+            "type": "table",
+            "level": "contributor",
+            "markdown": "| Supplier | What the reading room buys from it |\n|----------|-----------------------------------|\n| `@tome/engine` | The scan/narrate machinery the folder picker and launcher drive |\n| `@tome/shared` | The bundle types + validator — the agreed shape of a book |\n| `highlight.js` | Syntax coloring for the code exhibits inside chapters |\n| `mermaid` | Renders diagrams, re-drawn on every theme change |"
+          },
+          {
+            "id": "ch-05/b22",
+            "type": "prose",
+            "level": "exec",
+            "markdown": "The very last lines are the front door's hinge: if the page is still loading, wait for `DOMContentLoaded` to call `boot()`; otherwise open immediately. It's a one-line guarantee that the business never tries to serve a customer before the building exists [main.ts:305](tome:cite/ch-05-c1). That is the whole chapter in miniature — a tiny, careful coordinator whose only ambition is to get a finished book in front of a reader, the same way every time, no matter which door they came through."
+          },
+          {
+            "id": "ch-05/b23",
+            "type": "code",
+            "level": "deep",
+            "citationId": "ch-05-c1",
+            "language": "ts",
+            "caption": "The boot trigger — open now, or as soon as the DOM is ready"
+          }
+        ],
+        "citationIds": [
+          "ch-05-c1",
+          "ch-05-c2",
+          "ch-05-c3",
+          "ch-05-c4",
+          "ch-05-c5",
+          "ch-05-c6"
+        ]
+      }
+    ]
+  },
+  "citations": {
+    "c1": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 1,
+      "endLine": 8,
+      "symbol": null,
+      "language": "typescript",
+      "snippetStartLine": 1,
+      "snippet": "/**\n * main.ts — viewer entry point.\n *\n * Two modes, decided by ONE fact: is a launcher session token present?\n *\n *   LAUNCHER MODE (token in `<meta name=\"tome-session-token\">`):\n *     the full experience — auth once → pick a theme → pick a folder → watch it\n *     scan + narrate live → read the book. Driven by `runLauncher` (launcher.ts)",
+      "commit": null
+    },
+    "ch-00-c1": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 283,
+      "endLine": 294,
+      "symbol": "boot",
+      "language": "ts",
+      "snippetStartLine": 280,
+      "snippet": "  // first render so the altitude mount is already relocated into the toolbar.\n  enhanceOnce();\n\n  const token = readSessionToken();\n  if (token) {\n    // LAUNCHER MODE — the full loop. No example auto-load; no FSA picker.\n    document.body.classList.add(\"launcher-mode\");\n    try {\n      await runLauncher(token, { render, showError, clearError });\n    } catch (err) {\n      showError(`Launcher error: ${(err as Error).message}`);\n      showLanding();\n    }\n    return;\n  }\n\n  // STATIC MODE — original folder-pick + file fallbacks. The example is behind\n  // an explicit button; we do NOT auto-load the example on first paint.",
+      "commit": null
+    },
+    "ch-00-c2": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 296,
+      "endLine": 302,
+      "symbol": "boot",
+      "language": "ts",
+      "snippetStartLine": 293,
+      "snippet": "    return;\n  }\n\n  // STATIC MODE — original folder-pick + file fallbacks. The example is behind\n  // an explicit button; we do NOT auto-load the example on first paint.\n  document.body.classList.add(\"static-mode\");\n  wireFolderPicker();\n  wireFileInput();\n  wireExampleButtons();\n  showLanding();\n}\n\nif (document.readyState === \"loading\") {",
+      "commit": null
+    },
+    "ch-00-c3": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 82,
+      "endLine": 86,
+      "symbol": "render",
+      "language": "ts",
+      "snippetStartLine": 79,
+      "snippet": "let sliderMounted = false;\nlet hasBook = false;\n\nfunction render(bundle: TomeBundle): void {\n  clearError();\n  setScanStatus(\"\");\n  hideLanding();\n  setCitations(bundle);\n\n  document.title = `${bundle.book.cover.title} — Tome`;\n  setNowReading(`Reading <b>${escapeForStatus(bundle.book.cover.title)}</b>`);",
+      "commit": null
+    },
+    "ch-00-c4": {
+      "file": "packages/server/src/cli.ts",
+      "startLine": 124,
+      "endLine": 125,
+      "symbol": "main",
+      "language": "ts",
+      "snippetStartLine": 121,
+      "snippet": "    return 1;\n  }\n\n  process.stdout.write(`\\n  Tome is running at  ${running.url}\\n`);\n  process.stdout.write(`  (loopback only — bound to 127.0.0.1)\\n\\n`);\n\n  if (args.open) {\n    // The token is in the served HTML; opening the bare URL is correct.",
+      "commit": null
+    },
+    "ch-00-c5": {
+      "file": "packages/server/src/cli.ts",
+      "startLine": 104,
+      "endLine": 106,
+      "symbol": "main",
+      "language": "ts",
+      "snippetStartLine": 101,
+      "snippet": "  const start = args.port ?? DEFAULT_PORT;\n  let port: number;\n  try {\n    // If the user named a specific port, honor it exactly (fail loudly if taken\n    // so they notice); otherwise scan for the next free port from the default.\n    port = args.port !== undefined ? args.port : await findFreePort(start);\n  } catch (e) {\n    process.stderr.write(`error: ${e instanceof Error ? e.message : String(e)}\\n`);\n    return 1;",
+      "commit": null
+    },
+    "ch-00-c6": {
+      "file": "packages/server/src/cli.ts",
+      "startLine": 134,
+      "endLine": 140,
+      "symbol": "main",
+      "language": "ts",
+      "snippetStartLine": 131,
+      "snippet": "    process.stdout.write(\"  --no-open: open the URL above in your browser.\\n\\n\");\n  }\n\n  // Graceful shutdown on Ctrl-C / SIGTERM.\n  const shutdown = () => {\n    process.stdout.write(\"\\n  Shutting down…\\n\");\n    running.close().finally(() => process.exit(0));\n  };\n  process.on(\"SIGINT\", shutdown);\n  process.on(\"SIGTERM\", shutdown);\n\n  // Keep the process alive (the server holds the event loop open).\n  return new Promise<number>(() => {});",
+      "commit": null
+    },
+    "ch-00-c7": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 103,
+      "endLine": 104,
+      "symbol": "createTomeServer",
+      "language": "ts",
+      "snippetStartLine": 100,
+      "snippet": "  token: string;\n  publicDir: string;\n} {\n  const token = opts.token ?? mintSessionToken();\n  const publicDir = opts.publicDir ?? locatePublicDir();\n  const spawnFn = opts.spawnFn ?? realSpawn;\n  const makeClient = opts.makeNarrationClient ?? (() => new ClaudeCliClient());\n  // Library deps: omit `baseDir` to fall through to the env/home default.",
+      "commit": null
+    },
+    "ch-00-c8": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 200,
+      "endLine": 204,
+      "symbol": "handle",
+      "language": "ts",
+      "snippetStartLine": 197,
+      "snippet": "}\n\nasync function handle(req: IncomingMessage, res: ServerResponse, ctx: HandlerCtx): Promise<void> {\n  // E-SEC4 layer 1: Host allowlist (defeats DNS-rebinding). Applies to EVERY\n  // request, including static — a rebinding page must not even read our HTML.\n  if (!hostAllowed(req.headers.host, ctx.port)) {\n    return sendJson(res, 403, { error: \"forbidden host\" });\n  }\n\n  const url = new URL(req.url ?? \"/\", \"http://127.0.0.1\");\n  const path = url.pathname;",
+      "commit": null
+    },
+    "ch-00-c9": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 210,
+      "endLine": 217,
+      "symbol": "handle",
+      "language": "ts",
+      "snippetStartLine": 207,
+      "snippet": "  const path = url.pathname;\n  const method = req.method ?? \"GET\";\n\n  // API routes are token-gated (E-SEC4 layer 2).\n  if (path.startsWith(\"/api/\")) {\n    const presented = extractToken(req.headers[\"x-tome-token\"], url.searchParams.get(\"token\"));\n    if (!tokenMatches(ctx.token, presented)) {\n      return sendJson(res, 403, { error: \"invalid or missing session token\" });\n    }\n    return handleApi(req, res, ctx, path, method, url);\n  }\n\n  // Everything else is static (the viewer). GET/HEAD only.\n  if (method !== \"GET\" && method !== \"HEAD\") {",
+      "commit": null
+    },
+    "ch-01-c1": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 168,
+      "endLine": 172,
+      "symbol": "startServer/server.listen",
+      "language": "ts",
+      "snippetStartLine": 165,
+      "snippet": "    server.once(\"error\", rejectStart);\n    // 127.0.0.1 ONLY — loopback. Binding 0.0.0.0 would expose the cockpit on the\n    // LAN, which the security model forbids.\n    server.listen(opts.port, \"127.0.0.1\", () => {\n      server.removeListener(\"error\", rejectStart);\n      const addr = server.address();\n      const port = typeof addr === \"object\" && addr ? addr.port : opts.port;\n      const url = `http://127.0.0.1:${port}/`;\n      resolveStart({\n        server,\n        url,",
+      "commit": null
+    },
+    "ch-01-c2": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 200,
+      "endLine": 204,
+      "symbol": "handle/hostAllowed",
+      "language": "ts",
+      "snippetStartLine": 197,
+      "snippet": "}\n\nasync function handle(req: IncomingMessage, res: ServerResponse, ctx: HandlerCtx): Promise<void> {\n  // E-SEC4 layer 1: Host allowlist (defeats DNS-rebinding). Applies to EVERY\n  // request, including static — a rebinding page must not even read our HTML.\n  if (!hostAllowed(req.headers.host, ctx.port)) {\n    return sendJson(res, 403, { error: \"forbidden host\" });\n  }\n\n  const url = new URL(req.url ?? \"/\", \"http://127.0.0.1\");\n  const path = url.pathname;",
+      "commit": null
+    },
+    "ch-01-c3": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 210,
+      "endLine": 215,
+      "symbol": "handle/token-gate",
+      "language": "ts",
+      "snippetStartLine": 207,
+      "snippet": "  const path = url.pathname;\n  const method = req.method ?? \"GET\";\n\n  // API routes are token-gated (E-SEC4 layer 2).\n  if (path.startsWith(\"/api/\")) {\n    const presented = extractToken(req.headers[\"x-tome-token\"], url.searchParams.get(\"token\"));\n    if (!tokenMatches(ctx.token, presented)) {\n      return sendJson(res, 403, { error: \"invalid or missing session token\" });\n    }\n    return handleApi(req, res, ctx, path, method, url);\n  }\n",
+      "commit": null
+    },
+    "ch-01-c4": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 127,
+      "endLine": 135,
+      "symbol": "getAuth",
+      "language": "ts",
+      "snippetStartLine": 124,
+      "snippet": "      spawnFn,\n      makeClient,\n      library,\n      getAuth: async (force: boolean): Promise<AuthStatus> => {\n        const now = Date.now();\n        if (!force && authCache && now - authCache.at < AUTH_CACHE_MS) {\n          return authCache.value;\n        }\n        const value = await detectClaude(spawnFn, { probe: false });\n        authCache = { at: now, value };\n        return value;\n      },\n      invalidateAuth: () => {\n        authCache = null;\n      },",
+      "commit": null
+    },
+    "ch-01-c5": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 253,
+      "endLine": 264,
+      "symbol": "handleApi/auth-routes",
+      "language": "ts",
+      "snippetStartLine": 250,
+      "snippet": "      // Lets the client confirm its token and learn server facts.\n      return sendJson(res, 200, { ok: true });\n\n    case \"/api/auth\": {\n      const force = url.searchParams.get(\"force\") === \"1\";\n      const status = await ctx.getAuth(force);\n      return sendJson(res, 200, status);\n    }\n\n    case \"/api/auth/login\": {\n      if (method !== \"POST\") return sendJson(res, 405, { error: \"use POST\" });\n      const result = launchLogin();\n      ctx.invalidateAuth(); // next /api/auth re-detects\n      return sendJson(res, 200, result);\n    }\n\n    case \"/api/browse\": {\n      const result = await browse(url.searchParams.get(\"path\") ?? \"\", realBrowseDeps);",
+      "commit": null
+    },
+    "ch-01-c6": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 283,
+      "endLine": 294,
+      "symbol": "boot/launcher-mode",
+      "language": "ts",
+      "snippetStartLine": 280,
+      "snippet": "  // first render so the altitude mount is already relocated into the toolbar.\n  enhanceOnce();\n\n  const token = readSessionToken();\n  if (token) {\n    // LAUNCHER MODE — the full loop. No example auto-load; no FSA picker.\n    document.body.classList.add(\"launcher-mode\");\n    try {\n      await runLauncher(token, { render, showError, clearError });\n    } catch (err) {\n      showError(`Launcher error: ${(err as Error).message}`);\n      showLanding();\n    }\n    return;\n  }\n\n  // STATIC MODE — original folder-pick + file fallbacks. The example is behind\n  // an explicit button; we do NOT auto-load the example on first paint.",
+      "commit": null
+    },
+    "ch-01-c7": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 9,
+      "endLine": 11,
+      "symbol": "module-doc/responsibilities",
+      "language": "ts",
+      "snippetStartLine": 6,
+      "snippet": " *\n *   - serves the bespoke viewer (`packages/viewer/public`),\n *   - runs the deterministic scan with LIVE progress over SSE,\n *   - narrates in-product via the local `claude` CLI (the user's subscription),\n *     streaming per-chapter progress, and\n *   - detects whether `claude` is installed + logged in.\n *\n * Security (E-SEC4) is baked in, not bolted on: it binds to 127.0.0.1 only,\n * enforces a Host-header allowlist, and gates every `/api/*` route behind a",
+      "commit": null
+    },
+    "ch-01-c8": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 6,
+      "endLine": 9,
+      "symbol": "module-doc/launcher-mode",
+      "language": "ts",
+      "snippetStartLine": 3,
+      "snippet": " *\n * Two modes, decided by ONE fact: is a launcher session token present?\n *\n *   LAUNCHER MODE (token in `<meta name=\"tome-session-token\">`):\n *     the full experience — auth once → pick a theme → pick a folder → watch it\n *     scan + narrate live → read the book. Driven by `runLauncher` (launcher.ts)\n *     against the `@tome/server` API. This is the headline path.\n *\n *   STATIC MODE (no token; viewer opened without the launcher):\n *     the original File System Access folder-pick (no narration) + the",
+      "commit": null
+    },
+    "ch-02-c1": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 283,
+      "endLine": 294,
+      "symbol": "boot (launcher branch)",
+      "language": "ts",
+      "snippetStartLine": 280,
+      "snippet": "  // first render so the altitude mount is already relocated into the toolbar.\n  enhanceOnce();\n\n  const token = readSessionToken();\n  if (token) {\n    // LAUNCHER MODE — the full loop. No example auto-load; no FSA picker.\n    document.body.classList.add(\"launcher-mode\");\n    try {\n      await runLauncher(token, { render, showError, clearError });\n    } catch (err) {\n      showError(`Launcher error: ${(err as Error).message}`);\n      showLanding();\n    }\n    return;\n  }\n\n  // STATIC MODE — original folder-pick + file fallbacks. The example is behind\n  // an explicit button; we do NOT auto-load the example on first paint.",
+      "commit": null
+    },
+    "ch-02-c2": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 262,
+      "endLine": 267,
+      "symbol": "applyInitialTheme",
+      "language": "ts",
+      "snippetStartLine": 259,
+      "snippet": "/* ── Boot: launcher vs static ───────────────────────────────────────────── */\n\n/** Apply the saved theme (or the default) so the very first paint is themed. */\nfunction applyInitialTheme(): void {\n  const saved = loadSavedTheme();\n  const theme = saved ?? presetById(DEFAULT_THEME_ID) ?? presetById(\"cli\")!;\n  applyTheme(theme);\n  reflectActiveTheme(theme.id);\n}\n\nasync function boot(): Promise<void> {\n  applyInitialTheme();",
+      "commit": null
+    },
+    "ch-02-c3": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 271,
+      "endLine": 273,
+      "symbol": "boot (theme switcher mount)",
+      "language": "ts",
+      "snippetStartLine": 268,
+      "snippet": "\nasync function boot(): Promise<void> {\n  applyInitialTheme();\n  // The theme switcher in the topbar is ALWAYS available (both modes, every step).\n  const switchMount = document.getElementById(\"theme-switch\");\n  if (switchMount) mountThemeSwitcher(switchMount);\n  // Re-render any on-screen Mermaid diagrams when the user switches theme.\n  // reRenderAllDiagrams is a no-op if Mermaid hasn't loaded yet (no diagrams\n  // were ever rendered), so this subscription is always safe to set up.",
+      "commit": null
+    },
+    "ch-02-c4": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 82,
+      "endLine": 91,
+      "symbol": "render",
+      "language": "ts",
+      "snippetStartLine": 79,
+      "snippet": "let sliderMounted = false;\nlet hasBook = false;\n\nfunction render(bundle: TomeBundle): void {\n  clearError();\n  setScanStatus(\"\");\n  hideLanding();\n  setCitations(bundle);\n\n  document.title = `${bundle.book.cover.title} — Tome`;\n  setNowReading(`Reading <b>${escapeForStatus(bundle.book.cover.title)}</b>`);\n\n  renderBookColumn($(\"book\"), bundle);\n\n  if (!sliderMounted) {\n    mountAltitudeSlider($(\"altitude-mount\"), \"contributor\");",
+      "commit": null
+    },
+    "ch-02-c5": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 277,
+      "endLine": 277,
+      "symbol": "boot (theme change subscription)",
+      "language": "ts",
+      "snippetStartLine": 274,
+      "snippet": "  // Re-render any on-screen Mermaid diagrams when the user switches theme.\n  // reRenderAllDiagrams is a no-op if Mermaid hasn't loaded yet (no diagrams\n  // were ever rendered), so this subscription is always safe to set up.\n  onThemeChange(() => { void reRenderAllDiagrams(); });\n  // Build the single-rail chrome ONCE (toolbar + altitude relocation, pagenav,\n  // tools slide-over, collapsible shelf, mobile burger). Must run before the\n  // first render so the altitude mount is already relocated into the toolbar.",
+      "commit": null
+    },
+    "ch-02-c6": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 296,
+      "endLine": 302,
+      "symbol": "boot (static branch)",
+      "language": "ts",
+      "snippetStartLine": 293,
+      "snippet": "    return;\n  }\n\n  // STATIC MODE — original folder-pick + file fallbacks. The example is behind\n  // an explicit button; we do NOT auto-load the example on first paint.\n  document.body.classList.add(\"static-mode\");\n  wireFolderPicker();\n  wireFileInput();\n  wireExampleButtons();\n  showLanding();\n}\n\nif (document.readyState === \"loading\") {",
+      "commit": null
+    },
+    "ch-03-c1": {
+      "file": "packages/engine/src/index.ts",
+      "startLine": 64,
+      "endLine": 69,
+      "symbol": "scan",
+      "language": "ts",
+      "snippetStartLine": 61,
+      "snippet": " * Run the full deterministic scan over `rootDir` (a local path). Returns a\n * validated bundle. Signature is stable — the CLI and tests depend on it.\n */\nexport async function scan(\n  rootDir: string,\n  opts: ScanOptions = {},\n): Promise<TomeBundle> {\n  return scanWithPlatform(new NodePlatform(rootDir), opts);\n}\n",
+      "commit": null
+    },
+    "ch-03-c2": {
+      "file": "packages/engine/src/browser.ts",
+      "startLine": 58,
+      "endLine": 63,
+      "symbol": "scanDirectory",
+      "language": "ts",
+      "snippetStartLine": 55,
+      "snippet": " * Returns a validated bundle. Git provenance is always null (a browser folder\n * has no VCS) — honest, never fabricated.\n */\nexport async function scanDirectory(\n  handle: FileSystemDirectoryHandle,\n  opts: ScanOptions = {},\n): Promise<TomeBundle> {\n  return scanWithPlatform(new BrowserPlatform(handle), opts);\n}\n",
+      "commit": null
+    },
+    "ch-03-c3": {
+      "file": "packages/engine/src/browser.ts",
+      "startLine": 9,
+      "endLine": 11,
+      "symbol": "browser API invariant",
+      "language": "ts",
+      "snippetStartLine": 6,
+      "snippet": " * returns a schema-valid `TomeBundle`. It injects the browser platform adapter\n * into the platform-agnostic core (`scanWithPlatform`).\n *\n * INVARIANT: nothing reachable from this file may import `node:*`,\n * `platform/node.ts`, or `cli.ts`. The whole import graph here is node-free,\n * so this module bundles for `--platform=browser` with no `node:` resolution.\n */\n\nimport type { TomeBundle } from \"@tome/shared\";",
+      "commit": null
+    },
+    "ch-03-c4": {
+      "file": "packages/engine/src/browser.ts",
+      "startLine": 53,
+      "endLine": 56,
+      "symbol": "scanDirectory doc",
+      "language": "ts",
+      "snippetStartLine": 50,
+      "snippet": "  NarrateOptions,\n} from \"./core/narrate.js\";\n\n/**\n * Run the full deterministic scan over a picked browser directory handle.\n * Returns a validated bundle. Git provenance is always null (a browser folder\n * has no VCS) — honest, never fabricated.\n */\nexport async function scanDirectory(\n  handle: FileSystemDirectoryHandle,",
+      "commit": null
+    },
+    "ch-03-c5": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 283,
+      "endLine": 294,
+      "symbol": "boot",
+      "language": "ts",
+      "snippetStartLine": 280,
+      "snippet": "  // first render so the altitude mount is already relocated into the toolbar.\n  enhanceOnce();\n\n  const token = readSessionToken();\n  if (token) {\n    // LAUNCHER MODE — the full loop. No example auto-load; no FSA picker.\n    document.body.classList.add(\"launcher-mode\");\n    try {\n      await runLauncher(token, { render, showError, clearError });\n    } catch (err) {\n      showError(`Launcher error: ${(err as Error).message}`);\n      showLanding();\n    }\n    return;\n  }\n\n  // STATIC MODE — original folder-pick + file fallbacks. The example is behind\n  // an explicit button; we do NOT auto-load the example on first paint.",
+      "commit": null
+    },
+    "ch-03-c6": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 296,
+      "endLine": 302,
+      "symbol": "boot (static mode)",
+      "language": "ts",
+      "snippetStartLine": 293,
+      "snippet": "    return;\n  }\n\n  // STATIC MODE — original folder-pick + file fallbacks. The example is behind\n  // an explicit button; we do NOT auto-load the example on first paint.\n  document.body.classList.add(\"static-mode\");\n  wireFolderPicker();\n  wireFileInput();\n  wireExampleButtons();\n  showLanding();\n}\n\nif (document.readyState === \"loading\") {",
+      "commit": null
+    },
+    "ch-03-c7": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 200,
+      "endLine": 204,
+      "symbol": "handle",
+      "language": "ts",
+      "snippetStartLine": 197,
+      "snippet": "}\n\nasync function handle(req: IncomingMessage, res: ServerResponse, ctx: HandlerCtx): Promise<void> {\n  // E-SEC4 layer 1: Host allowlist (defeats DNS-rebinding). Applies to EVERY\n  // request, including static — a rebinding page must not even read our HTML.\n  if (!hostAllowed(req.headers.host, ctx.port)) {\n    return sendJson(res, 403, { error: \"forbidden host\" });\n  }\n\n  const url = new URL(req.url ?? \"/\", \"http://127.0.0.1\");\n  const path = url.pathname;",
+      "commit": null
+    },
+    "ch-03-c8": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 210,
+      "endLine": 217,
+      "symbol": "handle",
+      "language": "ts",
+      "snippetStartLine": 207,
+      "snippet": "  const path = url.pathname;\n  const method = req.method ?? \"GET\";\n\n  // API routes are token-gated (E-SEC4 layer 2).\n  if (path.startsWith(\"/api/\")) {\n    const presented = extractToken(req.headers[\"x-tome-token\"], url.searchParams.get(\"token\"));\n    if (!tokenMatches(ctx.token, presented)) {\n      return sendJson(res, 403, { error: \"invalid or missing session token\" });\n    }\n    return handleApi(req, res, ctx, path, method, url);\n  }\n\n  // Everything else is static (the viewer). GET/HEAD only.\n  if (method !== \"GET\" && method !== \"HEAD\") {",
+      "commit": null
+    },
+    "ch-03-c9": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 271,
+      "endLine": 279,
+      "symbol": "handleApi (/api/pick-folder)",
+      "language": "ts",
+      "snippetStartLine": 268,
+      "snippet": "      return sendJson(res, 200, result);\n    }\n\n    case \"/api/pick-folder\": {\n      // Pop the NATIVE OS folder dialog (the custom tree picker in /api/browse\n      // stays as the fallback). The body is ignored — a POST with no params.\n      // The dialog runs in the user's session; this request blocks until they\n      // choose or cancel (up to the picker's generous timeout). Never throws.\n      if (method !== \"POST\") return sendJson(res, 405, { error: \"use POST\" });\n      const result = await pickFolder();\n      return sendJson(res, 200, result);\n    }\n\n    case \"/api/scan\":\n      return handleScan(req, res, ctx, url);",
+      "commit": null
+    },
+    "ch-04-c1": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 7,
+      "endLine": 11,
+      "symbol": "module header",
+      "language": "ts",
+      "snippetStartLine": 4,
+      "snippet": " * A tiny zero-dep Node `http` server that runs Tome's heavy work SERVER-SIDE so\n * the browser stays a thin UI:\n *\n *   - serves the bespoke viewer (`packages/viewer/public`),\n *   - runs the deterministic scan with LIVE progress over SSE,\n *   - narrates in-product via the local `claude` CLI (the user's subscription),\n *     streaming per-chapter progress, and\n *   - detects whether `claude` is installed + logged in.\n *\n * Security (E-SEC4) is baked in, not bolted on: it binds to 127.0.0.1 only,\n * enforces a Host-header allowlist, and gates every `/api/*` route behind a",
+      "commit": null
+    },
+    "ch-04-c2": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 200,
+      "endLine": 204,
+      "symbol": "handle",
+      "language": "ts",
+      "snippetStartLine": 197,
+      "snippet": "}\n\nasync function handle(req: IncomingMessage, res: ServerResponse, ctx: HandlerCtx): Promise<void> {\n  // E-SEC4 layer 1: Host allowlist (defeats DNS-rebinding). Applies to EVERY\n  // request, including static — a rebinding page must not even read our HTML.\n  if (!hostAllowed(req.headers.host, ctx.port)) {\n    return sendJson(res, 403, { error: \"forbidden host\" });\n  }\n\n  const url = new URL(req.url ?? \"/\", \"http://127.0.0.1\");\n  const path = url.pathname;",
+      "commit": null
+    },
+    "ch-04-c3": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 281,
+      "endLine": 285,
+      "symbol": "handleApi",
+      "language": "ts",
+      "snippetStartLine": 278,
+      "snippet": "      return sendJson(res, 200, result);\n    }\n\n    case \"/api/scan\":\n      return handleScan(req, res, ctx, url);\n\n    case \"/api/narrate\":\n      return handleNarrate(req, res, ctx, url);\n\n    default:\n      return sendJson(res, 404, { error: \"no such endpoint\" });",
+      "commit": null
+    },
+    "ch-04-c4": {
+      "file": "packages/server/src/server.ts",
+      "startLine": 393,
+      "endLine": 393,
+      "symbol": "handleScan section",
+      "language": "ts",
+      "snippetStartLine": 390,
+      "snippet": "  });\n}\n\n// ── /api/scan — SSE: scan_progress* → scanned → saved → done ─────────────────\n\nasync function handleScan(\n  req: IncomingMessage,",
+      "commit": null
+    },
+    "ch-04-c5": {
+      "file": "packages/engine/src/cli.ts",
+      "startLine": 10,
+      "endLine": 13,
+      "symbol": "CLI header",
+      "language": "ts",
+      "snippetStartLine": 7,
+      "snippet": " *                       [--chapters <N>] [--out <file>] [--ndjson <file>]\n *                       [--base-url <u>]\n *\n * `scan` is the deterministic structural pass (no model). `narrate` runs the\n * same scan and then narrates `pending` chapters via the chosen model client,\n * writing a complete bundle. Inference is the only cost — the scan is instant.\n * Exits non-zero on any error.\n */\n\nimport { writeFile, mkdir } from \"node:fs/promises\";",
+      "commit": null
+    },
+    "ch-04-c6": {
+      "file": "packages/engine/src/index.ts",
+      "startLine": 64,
+      "endLine": 69,
+      "symbol": "scan",
+      "language": "ts",
+      "snippetStartLine": 61,
+      "snippet": " * Run the full deterministic scan over `rootDir` (a local path). Returns a\n * validated bundle. Signature is stable — the CLI and tests depend on it.\n */\nexport async function scan(\n  rootDir: string,\n  opts: ScanOptions = {},\n): Promise<TomeBundle> {\n  return scanWithPlatform(new NodePlatform(rootDir), opts);\n}\n",
+      "commit": null
+    },
+    "ch-04-c8": {
+      "file": "packages/engine/src/cli.ts",
+      "startLine": 177,
+      "endLine": 178,
+      "symbol": "runNarrate",
+      "language": "ts",
+      "snippetStartLine": 174,
+      "snippet": "  const projectName = basename(root) !== \"\" ? basename(root) : \"project\";\n  const source = gitSource(root, root);\n\n  const provider = (args.provider ?? \"claude-cli\") as Provider;\n  const model = args.model ?? \"opus\";\n\n  let client: ModelClient;\n  try {",
+      "commit": null
+    },
+    "ch-05-c1": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 305,
+      "endLine": 309,
+      "symbol": "boot trigger",
+      "language": "ts",
+      "snippetStartLine": 302,
+      "snippet": "  showLanding();\n}\n\nif (document.readyState === \"loading\") {\n  document.addEventListener(\"DOMContentLoaded\", () => void boot());\n} else {\n  void boot();\n}\n",
+      "commit": null
+    },
+    "ch-05-c2": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 283,
+      "endLine": 294,
+      "symbol": "boot",
+      "language": "ts",
+      "snippetStartLine": 280,
+      "snippet": "  // first render so the altitude mount is already relocated into the toolbar.\n  enhanceOnce();\n\n  const token = readSessionToken();\n  if (token) {\n    // LAUNCHER MODE — the full loop. No example auto-load; no FSA picker.\n    document.body.classList.add(\"launcher-mode\");\n    try {\n      await runLauncher(token, { render, showError, clearError });\n    } catch (err) {\n      showError(`Launcher error: ${(err as Error).message}`);\n      showLanding();\n    }\n    return;\n  }\n\n  // STATIC MODE — original folder-pick + file fallbacks. The example is behind\n  // an explicit button; we do NOT auto-load the example on first paint.",
+      "commit": null
+    },
+    "ch-05-c3": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 82,
+      "endLine": 91,
+      "symbol": "render",
+      "language": "ts",
+      "snippetStartLine": 79,
+      "snippet": "let sliderMounted = false;\nlet hasBook = false;\n\nfunction render(bundle: TomeBundle): void {\n  clearError();\n  setScanStatus(\"\");\n  hideLanding();\n  setCitations(bundle);\n\n  document.title = `${bundle.book.cover.title} — Tome`;\n  setNowReading(`Reading <b>${escapeForStatus(bundle.book.cover.title)}</b>`);\n\n  renderBookColumn($(\"book\"), bundle);\n\n  if (!sliderMounted) {\n    mountAltitudeSlider($(\"altitude-mount\"), \"contributor\");",
+      "commit": null
+    },
+    "ch-05-c4": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 262,
+      "endLine": 267,
+      "symbol": "applyInitialTheme",
+      "language": "ts",
+      "snippetStartLine": 259,
+      "snippet": "/* ── Boot: launcher vs static ───────────────────────────────────────────── */\n\n/** Apply the saved theme (or the default) so the very first paint is themed. */\nfunction applyInitialTheme(): void {\n  const saved = loadSavedTheme();\n  const theme = saved ?? presetById(DEFAULT_THEME_ID) ?? presetById(\"cli\")!;\n  applyTheme(theme);\n  reflectActiveTheme(theme.id);\n}\n\nasync function boot(): Promise<void> {\n  applyInitialTheme();",
+      "commit": null
+    },
+    "ch-05-c5": {
+      "file": "packages/viewer/src/main.ts",
+      "startLine": 200,
+      "endLine": 208,
+      "symbol": "loadExample",
+      "language": "ts",
+      "snippetStartLine": 197,
+      "snippet": "\n/* ── \"Try the example\" — explicit, never auto-loaded ────────────────────── */\n\nasync function loadExample(): Promise<void> {\n  clearError();\n  try {\n    const bundle = await loadBundle(\"./bundle.json\");\n    render(bundle);\n  } catch (err) {\n    showError(`Could not load the example: ${(err as Error).message}`);\n  }\n}\n\nfunction wireExampleButtons(): void {\n  for (const id of [\"try-example\", \"try-example-hero\"]) {",
+      "commit": null
+    },
+    "ch-05-c6": {
+      "file": "packages/shared/src/index.ts",
+      "startLine": 1,
+      "endLine": 4,
+      "symbol": "@tome/shared barrel",
+      "language": "ts",
+      "snippetStartLine": 1,
+      "snippet": "/** @tome/shared — the engine↔viewer contract: bundle types + validator. */\n\nexport * from \"./bundle.js\";\nexport * from \"./validate.js\";\n",
+      "commit": null
+    }
+  },
+  "flow": [
+    {
+      "id": "fs-00",
+      "order": 0,
+      "title": "Open Tome",
+      "summary": "The user opens Tome, which serves the bespoke viewer and decides launcher vs static mode by checking for a session token.",
+      "surfaceId": "packages-viewer",
+      "chapterId": "ch-00",
+      "graphNodeIds": [
+        "packages/viewer/src/main.ts",
+        "packages/server/src/cli.ts",
+        "packages/server/src/server.ts"
+      ]
+    },
+    {
+      "id": "fs-01",
+      "order": 1,
+      "title": "Sign in to your model",
+      "summary": "Tome detects whether the local claude CLI is installed and logged in, prompting a one-time sign-in before any work.",
+      "surfaceId": "packages-server",
+      "chapterId": "ch-01",
+      "graphNodeIds": [
+        "packages/server/src/server.ts",
+        "packages/viewer/src/main.ts"
+      ]
+    },
+    {
+      "id": "fs-02",
+      "order": 2,
+      "title": "Pick a theme",
+      "summary": "The user chooses a viewer theme to read in before opening a codebase.",
+      "surfaceId": "packages-viewer",
+      "chapterId": "ch-02",
+      "graphNodeIds": [
+        "packages/viewer/src/main.ts"
+      ]
+    },
+    {
+      "id": "fs-03",
+      "order": 3,
+      "title": "Pick a folder to turn into a book",
+      "summary": "The user selects a local codebase folder, kicking off the instant deterministic structural scan.",
+      "surfaceId": "packages-engine",
+      "chapterId": "ch-03",
+      "graphNodeIds": [
+        "packages/viewer/src/main.ts",
+        "packages/engine/src/browser.ts",
+        "packages/engine/src/index.ts",
+        "packages/server/src/server.ts"
+      ]
+    },
+    {
+      "id": "fs-04",
+      "order": 4,
+      "title": "Watch it scan and narrate live",
+      "summary": "Tome scans the structure instantly, then narrates chapters in parallel and streams per-chapter progress into the viewer.",
+      "surfaceId": "packages-server",
+      "chapterId": "ch-04",
+      "graphNodeIds": [
+        "packages/server/src/server.ts",
+        "packages/engine/src/index.ts",
+        "packages/engine/src/cli.ts"
+      ]
+    },
+    {
+      "id": "fs-05",
+      "order": 5,
+      "title": "Read the book",
+      "summary": "The finished book renders with cover, table of contents, floor plan, chapters, altitude slider and citation hover.",
+      "surfaceId": "packages-viewer",
+      "chapterId": "ch-05",
+      "graphNodeIds": [
+        "packages/viewer/src/main.ts",
+        "packages/shared/src/index.ts"
+      ]
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "CLAUDE.md",
+        "label": "CLAUDE.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 81,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "README.md",
+        "label": "README.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 64,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/BACKLOG.md",
+        "label": "BACKLOG.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 270,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/BUNDLE_SCHEMA.md",
+        "label": "BUNDLE_SCHEMA.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 176,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/BUSINESS_ONTOLOGY.md",
+        "label": "BUSINESS_ONTOLOGY.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 54,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/DESIGN.md",
+        "label": "DESIGN.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 96,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/ROADMAP.md",
+        "label": "ROADMAP.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 66,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/SESSION_LOG.md",
+        "label": "SESSION_LOG.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 90,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/design/codex-reference.html",
+        "label": "codex-reference.html",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 848,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "docs/design/tome-redesigned.html",
+        "label": "tome-redesigned.html",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 721,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "examples/README.md",
+        "label": "README.md",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 40,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "examples/tome.tome.json",
+        "label": "tome.tome.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 2762,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "package-lock.json",
+        "label": "package-lock.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 1749,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 36,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/README.md",
+        "label": "README.md",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 120,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 16,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/Cargo.toml",
+        "label": "Cargo.toml",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 31,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/build.rs",
+        "label": "build.rs",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 6,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/src/lib.rs",
+        "label": "lib.rs",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 13,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/src/main.rs",
+        "label": "main.rs",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 11,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/desktop/src-tauri/tauri.conf.json",
+        "label": "tauri.conf.json",
+        "type": "file",
+        "surfaceId": "packages-desktop",
+        "metrics": {
+          "loc": 34,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 16,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/browser-platform.test.ts",
+        "label": "browser-platform.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 273,
+          "fanIn": 0,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/engine/src/browser.ts",
+        "label": "browser.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 63,
+          "fanIn": 0,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/engine/src/claudeCli.test.ts",
+        "label": "claudeCli.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 122,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/cli.ts",
+        "label": "cli.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 346,
+          "fanIn": 0,
+          "fanOut": 5
+        }
+      },
+      {
+        "id": "packages/engine/src/clients.test.ts",
+        "label": "clients.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 113,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/bundle.ts",
+        "label": "bundle.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 144,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/chapters.test.ts",
+        "label": "chapters.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 286,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/chapters.ts",
+        "label": "chapters.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 294,
+          "fanIn": 1,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/entrypoints.ts",
+        "label": "entrypoints.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 609,
+          "fanIn": 2,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/core/flow.test.ts",
+        "label": "flow.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 491,
+          "fanIn": 0,
+          "fanOut": 5
+        }
+      },
+      {
+        "id": "packages/engine/src/core/flow.ts",
+        "label": "flow.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 406,
+          "fanIn": 1,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/engine/src/core/graph.ts",
+        "label": "graph.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 102,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/core/imports.ts",
+        "label": "imports.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 201,
+          "fanIn": 2,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/core/languages.ts",
+        "label": "languages.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 165,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/core/manifest.ts",
+        "label": "manifest.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 174,
+          "fanIn": 1,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/map.test.ts",
+        "label": "map.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 334,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/core/narrate.ts",
+        "label": "narrate.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 811,
+          "fanIn": 5,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/ndjson.ts",
+        "label": "ndjson.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 111,
+          "fanIn": 3,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/ontology.ts",
+        "label": "ontology.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 14,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/path.ts",
+        "label": "path.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 80,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/core/scan.ts",
+        "label": "scan.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 661,
+          "fanIn": 7,
+          "fanOut": 7
+        }
+      },
+      {
+        "id": "packages/engine/src/core/walk.ts",
+        "label": "walk.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 268,
+          "fanIn": 7,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/imports.test.ts",
+        "label": "imports.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 120,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/index.ts",
+        "label": "index.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 69,
+          "fanIn": 4,
+          "fanOut": 5
+        }
+      },
+      {
+        "id": "packages/engine/src/narrate.test.ts",
+        "label": "narrate.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 690,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/narrate/anthropic.ts",
+        "label": "anthropic.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 106,
+          "fanIn": 3,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/narrate/claudeCli.ts",
+        "label": "claudeCli.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 225,
+          "fanIn": 3,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/narrate/openai.ts",
+        "label": "openai.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 102,
+          "fanIn": 3,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/parity.test.ts",
+        "label": "parity.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 163,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/platform/browser.ts",
+        "label": "browser.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 130,
+          "fanIn": 2,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/platform/fsa-types.ts",
+        "label": "fsa-types.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 46,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/platform/node.ts",
+        "label": "node.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 98,
+          "fanIn": 4,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/platform/types.ts",
+        "label": "types.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 55,
+          "fanIn": 8,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/engine/src/progress.test.ts",
+        "label": "progress.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 146,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/src/regression.test.ts",
+        "label": "regression.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 259,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/scan.test.ts",
+        "label": "scan.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 177,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/engine/src/walk.test.ts",
+        "label": "walk.test.ts",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 86,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/engine/tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "packages-engine",
+        "metrics": {
+          "loc": 11,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 18,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/auth.test.ts",
+        "label": "auth.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 134,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/auth.ts",
+        "label": "auth.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 274,
+          "fanIn": 3,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/browse.test.ts",
+        "label": "browse.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 100,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/browse.ts",
+        "label": "browse.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 158,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/cli.ts",
+        "label": "cli.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 170,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/server/src/library.test.ts",
+        "label": "library.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 526,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/library.ts",
+        "label": "library.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 355,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/pickFolder.test.ts",
+        "label": "pickFolder.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 152,
+          "fanIn": 0,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/server/src/pickFolder.ts",
+        "label": "pickFolder.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 174,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/server/src/security.test.ts",
+        "label": "security.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 54,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/security.ts",
+        "label": "security.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 78,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/src/server.test.ts",
+        "label": "server.test.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 343,
+          "fanIn": 0,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/server/src/server.ts",
+        "label": "server.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 719,
+          "fanIn": 2,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/server/src/sse.ts",
+        "label": "sse.ts",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 79,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/server/tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "packages-server",
+        "metrics": {
+          "loc": 11,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 19,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/src/bundle.ts",
+        "label": "bundle.ts",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 292,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/src/index.ts",
+        "label": "index.ts",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 4,
+          "fanIn": 0,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/shared/src/validate.test.ts",
+        "label": "validate.test.ts",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 303,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/src/validate.ts",
+        "label": "validate.ts",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 165,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/shared/tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "packages-shared",
+        "metrics": {
+          "loc": 10,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/README.md",
+        "label": "README.md",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 115,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/package.json",
+        "label": "package.json",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 17,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/public/bundle.json",
+        "label": "bundle.json",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 2762,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/public/index.html",
+        "label": "index.html",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 213,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/public/styles.css",
+        "label": "styles.css",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 1235,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/altitude.ts",
+        "label": "altitude.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 78,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/authGate.ts",
+        "label": "authGate.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 345,
+          "fanIn": 1,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/citations.ts",
+        "label": "citations.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 125,
+          "fanIn": 2,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/dom.ts",
+        "label": "dom.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 33,
+          "fanIn": 14,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/export.ts",
+        "label": "export.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 1046,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/flowView.ts",
+        "label": "flowView.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 752,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/folderBrowser.ts",
+        "label": "folderBrowser.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 175,
+          "fanIn": 1,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/folderPicker.ts",
+        "label": "folderPicker.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 97,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/highlight.ts",
+        "label": "highlight.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 192,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/launcher.ts",
+        "label": "launcher.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 848,
+          "fanIn": 1,
+          "fanOut": 11
+        }
+      },
+      {
+        "id": "packages/viewer/src/layout.ts",
+        "label": "layout.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 594,
+          "fanIn": 3,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/library.ts",
+        "label": "library.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 419,
+          "fanIn": 2,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/live.ts",
+        "label": "live.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 181,
+          "fanIn": 2,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/loader.ts",
+        "label": "loader.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 83,
+          "fanIn": 1,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/main.ts",
+        "label": "main.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 309,
+          "fanIn": 0,
+          "fanOut": 11
+        }
+      },
+      {
+        "id": "packages/viewer/src/mermaid.ts",
+        "label": "mermaid.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 446,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/narrateController.ts",
+        "label": "narrateController.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 277,
+          "fanIn": 1,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/viewer/src/nativePicker.ts",
+        "label": "nativePicker.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 51,
+          "fanIn": 1,
+          "fanOut": 1
+        }
+      },
+      {
+        "id": "packages/viewer/src/render/blocks.ts",
+        "label": "blocks.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 197,
+          "fanIn": 2,
+          "fanOut": 4
+        }
+      },
+      {
+        "id": "packages/viewer/src/render/book.ts",
+        "label": "book.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 131,
+          "fanIn": 2,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/render/chapter.ts",
+        "label": "chapter.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 89,
+          "fanIn": 1,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/viewer/src/router.ts",
+        "label": "router.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 180,
+          "fanIn": 2,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/session.ts",
+        "label": "session.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 72,
+          "fanIn": 6,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/store.ts",
+        "label": "store.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 85,
+          "fanIn": 3,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/src/themePicker.ts",
+        "label": "themePicker.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 186,
+          "fanIn": 1,
+          "fanOut": 3
+        }
+      },
+      {
+        "id": "packages/viewer/src/themeSwitcher.ts",
+        "label": "themeSwitcher.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 78,
+          "fanIn": 2,
+          "fanOut": 2
+        }
+      },
+      {
+        "id": "packages/viewer/src/themes.ts",
+        "label": "themes.ts",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 329,
+          "fanIn": 3,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "packages/viewer/tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "packages-viewer",
+        "metrics": {
+          "loc": 12,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "schema/tome-bundle.schema.json",
+        "label": "tome-bundle.schema.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 289,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/measure-reading.mjs",
+        "label": "measure-reading.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 51,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/measure-twoup.mjs",
+        "label": "measure-twoup.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 106,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/serve-viewer.mjs",
+        "label": "serve-viewer.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 43,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/smoke-launcher.mjs",
+        "label": "smoke-launcher.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 69,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "scripts/validate-bundle.mjs",
+        "label": "validate-bundle.mjs",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 100,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "tsconfig.base.json",
+        "label": "tsconfig.base.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 19,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      },
+      {
+        "id": "tsconfig.json",
+        "label": "tsconfig.json",
+        "type": "file",
+        "surfaceId": "root",
+        "metrics": {
+          "loc": 8,
+          "fanIn": 0,
+          "fanOut": 0
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "packages/engine/src/browser-platform.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser-platform.test.ts",
+        "to": "packages/engine/src/platform/browser.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser-platform.test.ts",
+        "to": "packages/engine/src/platform/fsa-types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser.ts",
+        "to": "packages/engine/src/core/ndjson.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser.ts",
+        "to": "packages/engine/src/platform/browser.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/browser.ts",
+        "to": "packages/engine/src/platform/fsa-types.ts",
+        "type": "import",
+        "weight": 2
+      },
+      {
+        "from": "packages/engine/src/claudeCli.test.ts",
+        "to": "packages/engine/src/narrate/claudeCli.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/index.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/narrate/anthropic.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/narrate/claudeCli.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/narrate/openai.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/cli.ts",
+        "to": "packages/engine/src/platform/node.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/clients.test.ts",
+        "to": "packages/engine/src/narrate/anthropic.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/clients.test.ts",
+        "to": "packages/engine/src/narrate/openai.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/chapters.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/chapters.test.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/chapters.ts",
+        "to": "packages/engine/src/core/ontology.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/chapters.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/entrypoints.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/core/entrypoints.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/core/ndjson.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.test.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.ts",
+        "to": "packages/engine/src/core/entrypoints.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/flow.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/graph.ts",
+        "to": "packages/engine/src/core/imports.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/imports.ts",
+        "to": "packages/engine/src/core/path.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/languages.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/manifest.ts",
+        "to": "packages/engine/src/core/imports.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/manifest.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/map.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/map.test.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/bundle.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/chapters.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/flow.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/graph.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/languages.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/scan.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/walk.ts",
+        "to": "packages/engine/src/core/path.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/core/walk.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/imports.test.ts",
+        "to": "packages/engine/src/core/manifest.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/core/ndjson.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/narrate/anthropic.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/narrate/claudeCli.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/narrate/openai.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/index.ts",
+        "to": "packages/engine/src/platform/node.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/narrate.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 3
+      },
+      {
+        "from": "packages/engine/src/narrate.test.ts",
+        "to": "packages/engine/src/platform/node.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/narrate/anthropic.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/narrate/claudeCli.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/narrate/openai.ts",
+        "to": "packages/engine/src/core/narrate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/parity.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/parity.test.ts",
+        "to": "packages/engine/src/index.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/platform/browser.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/platform/node.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/progress.test.ts",
+        "to": "packages/engine/src/core/scan.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/progress.test.ts",
+        "to": "packages/engine/src/platform/types.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/regression.test.ts",
+        "to": "packages/engine/src/index.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/scan.test.ts",
+        "to": "packages/engine/src/index.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/walk.test.ts",
+        "to": "packages/engine/src/core/walk.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/engine/src/walk.test.ts",
+        "to": "packages/engine/src/platform/node.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/cli.ts",
+        "to": "packages/server/src/server.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/pickFolder.test.ts",
+        "to": "packages/server/src/auth.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/pickFolder.ts",
+        "to": "packages/server/src/auth.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.test.ts",
+        "to": "packages/server/src/auth.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.test.ts",
+        "to": "packages/server/src/library.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.test.ts",
+        "to": "packages/server/src/server.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.ts",
+        "to": "packages/server/src/browse.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.ts",
+        "to": "packages/server/src/pickFolder.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/server/src/server.ts",
+        "to": "packages/server/src/sse.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/shared/src/index.ts",
+        "to": "packages/shared/src/bundle.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/shared/src/index.ts",
+        "to": "packages/shared/src/validate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/altitude.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/authGate.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/authGate.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/authGate.ts",
+        "to": "packages/viewer/src/store.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/citations.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/export.ts",
+        "to": "packages/viewer/src/highlight.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/flowView.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/folderBrowser.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/folderBrowser.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/folderBrowser.ts",
+        "to": "packages/viewer/src/store.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/authGate.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/folderBrowser.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/layout.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/library.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/live.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/narrateController.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/nativePicker.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/router.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/store.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/launcher.ts",
+        "to": "packages/viewer/src/themePicker.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/layout.ts",
+        "to": "packages/viewer/src/export.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/layout.ts",
+        "to": "packages/viewer/src/library.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/layout.ts",
+        "to": "packages/viewer/src/router.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/library.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/library.ts",
+        "to": "packages/viewer/src/render/book.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/library.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/live.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/live.ts",
+        "to": "packages/viewer/src/layout.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/live.ts",
+        "to": "packages/viewer/src/render/blocks.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/altitude.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/citations.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/launcher.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/layout.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/loader.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/mermaid.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/render/book.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/themes.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/main.ts",
+        "to": "packages/viewer/src/themeSwitcher.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/narrateController.ts",
+        "to": "packages/viewer/src/live.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/narrateController.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/nativePicker.ts",
+        "to": "packages/viewer/src/session.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/blocks.ts",
+        "to": "packages/viewer/src/citations.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/blocks.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/blocks.ts",
+        "to": "packages/viewer/src/highlight.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/blocks.ts",
+        "to": "packages/viewer/src/mermaid.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/book.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/book.ts",
+        "to": "packages/viewer/src/flowView.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/book.ts",
+        "to": "packages/viewer/src/render/chapter.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/chapter.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/render/chapter.ts",
+        "to": "packages/viewer/src/render/blocks.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themePicker.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themePicker.ts",
+        "to": "packages/viewer/src/themes.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themePicker.ts",
+        "to": "packages/viewer/src/themeSwitcher.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themeSwitcher.ts",
+        "to": "packages/viewer/src/dom.ts",
+        "type": "import",
+        "weight": 1
+      },
+      {
+        "from": "packages/viewer/src/themeSwitcher.ts",
+        "to": "packages/viewer/src/themes.ts",
+        "type": "import",
+        "weight": 2
+      }
+    ]
+  },
+  "manifests": [
+    {
+      "surfaceId": "root",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "package.json",
+      "dependencies": [
+        {
+          "name": "@types/node",
+          "version": "^25.9.1",
+          "importedAs": [
+            "@types/node"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "esbuild",
+          "version": "^0.28.0",
+          "importedAs": [
+            "esbuild"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "highlight.js",
+          "version": "^11.11.1",
+          "importedAs": [
+            "highlight.js"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "playwright",
+          "version": "^1.60.0",
+          "importedAs": [
+            "playwright"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "typescript",
+          "version": "^6.0.3",
+          "importedAs": [
+            "typescript"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "surfaceId": "packages-desktop",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/desktop/package.json",
+      "dependencies": [
+        {
+          "name": "@tauri-apps/cli",
+          "version": "2.11.2",
+          "importedAs": [
+            "@tauri-apps/cli"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "surfaceId": "packages-engine",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/engine/package.json",
+      "dependencies": [
+        {
+          "name": "@tome/shared",
+          "version": "*",
+          "importedAs": [
+            "@tome/shared"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "surfaceId": "packages-server",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/server/package.json",
+      "dependencies": [
+        {
+          "name": "@tome/engine",
+          "version": "*",
+          "importedAs": [
+            "@tome/engine"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "@tome/shared",
+          "version": "*",
+          "importedAs": [
+            "@tome/shared"
+          ],
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "surfaceId": "packages-shared",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/shared/package.json",
+      "dependencies": []
+    },
+    {
+      "surfaceId": "packages-viewer",
+      "ecosystem": "npm",
+      "existed": true,
+      "path": "packages/viewer/package.json",
+      "dependencies": [
+        {
+          "name": "@tome/engine",
+          "version": "*",
+          "importedAs": [
+            "@tome/engine"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "@tome/shared",
+          "version": "*",
+          "importedAs": [
+            "@tome/shared"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "highlight.js",
+          "version": "^11.0.0",
+          "importedAs": [
+            "highlight.js"
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "mermaid",
+          "version": "^11.4.1",
+          "importedAs": [
+            "mermaid"
+          ],
+          "confidence": "high"
+        }
+      ]
+    }
+  ],
+  "glossary": [],
+  "outline": [
+    {
+      "title": "Open Tome",
+      "chapterId": "ch-00",
+      "children": [
+        {
+          "title": "Pick a theme",
+          "chapterId": "ch-02"
+        },
+        {
+          "title": "Read the book",
+          "chapterId": "ch-05"
+        }
+      ]
+    },
+    {
+      "title": "Sign in to your model",
+      "chapterId": "ch-01",
+      "children": [
+        {
+          "title": "Watch it scan and narrate live",
+          "chapterId": "ch-04"
+        }
+      ]
+    },
+    {
+      "title": "Pick a folder to turn into a book",
+      "chapterId": "ch-03"
+    }
+  ]
+}

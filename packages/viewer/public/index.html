@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-theme="cli" data-theme-layout="terminal">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="tome-session-token" content="" />
+    <title>Tome — read code like a book</title>
+    <!--
+      Local-first: fonts are vendored woff2 files in public/fonts/ (OFL-1.1).
+      @font-face rules at the top of styles.css load them via same-origin paths.
+      No Google Fonts <link> — zero network dependency for typography.
+    -->
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-tier="contributor">
+    <a class="skip-link" href="#book">Skip to the book</a>
+
+    <!-- Atmospheric backdrop (neon gets a gradient mesh) + CRT scanline overlay. -->
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="scan" aria-hidden="true"></div>
+
+    <div class="app">
+      <!-- ===== Top bar: brand · now-reading · always-on theme switcher ===== -->
+      <header class="topbar" role="banner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">T</span>
+          <span class="brand-name"
+            >Tome<small>read code like a book</small></span
+          >
+        </div>
+
+        <div id="now-reading" class="now">Open a folder to begin</div>
+
+        <!-- Altitude slider (mounted once a book is on screen). -->
+        <div id="altitude-mount" class="topbar-altitude"></div>
+
+        <!-- Always-available theme switcher. -->
+        <div id="theme-switch" class="theme-switch" aria-label="Theme"></div>
+
+        <div class="topbar-actions">
+          <!-- Launcher-mode connected banner ("Connected as … · Logout"). -->
+          <div id="topbar-auth" class="topbar-auth" hidden></div>
+          <!-- Static-mode buttons (hidden in launcher mode by CSS). -->
+          <button id="choose-folder" type="button" class="btn btn-primary static-only">
+            Choose a folder
+          </button>
+          <button id="open-file" type="button" class="btn static-only">Open file…</button>
+        </div>
+      </header>
+
+      <!-- ===== Left rail: book tree (shelf) ===== -->
+      <!--
+        TREE MODEL: #shelf is the container for the book tree. Each book is rendered
+        by library.ts as a .book[data-slug] node. layout.ts builds a collapse
+        toggle above it. The per-book TOC (chapter list) renders INSIDE each open
+        .book node at .book-toc — Tier 2 wires this in library.ts + renderToc.
+
+        layout.ts still relocates #narrate-bar and #toc into .side at runtime
+        (enhanceOnce). Under the new model #toc becomes a FALLBACK nav for
+        no-JS graceful degradation; the live tree path uses .book-toc instead.
+        Both paths share .toc-item / .toc-link / .is-active selectors so
+        layout.ts spy() works against whichever is present.
+      -->
+      <aside class="side" id="side" aria-label="Library">
+        <h2 class="side-title">Library</h2>
+
+        <!-- Primary add-book CTA — always visible in launcher mode.
+             id="open-folder-side" is required: launcher.ts wires the click
+             handler to this exact id (wireSidebarOpen). Do NOT rename it. -->
+        <button
+          id="open-folder-side"
+          type="button"
+          class="add-book-cta launcher-only"
+          aria-label="Add a book — open a folder"
+        >
+          <span class="add-book-ic" aria-hidden="true">+</span>
+          <span class="add-book-label">Add book</span>
+        </button>
+
+        <!-- open-url-side is disabled/secondary; layout.ts moves it to the
+             Tools panel where it sits alongside other non-primary actions. -->
+        <div class="openrow openrow-secondary">
+          <button
+            id="open-url-side"
+            type="button"
+            class="open-btn launcher-only"
+            disabled
+            title="GitHub intake isn't built yet (E10)"
+          >
+            <span class="open-ic" aria-hidden="true">&#128279;</span>Repo URL
+            <span class="soon">soon</span>
+          </button>
+        </div>
+
+        <!-- Book tree: library.ts renders .book[data-slug] nodes here.
+             Under the new tree model each open book auto-expands a .book-toc
+             list of .toc-item chapter rows inline. Other books stay collapsed. -->
+        <div class="shelf" id="shelf" role="list" aria-label="Books on the shelf"></div>
+
+        <!-- Narrate control: layout.ts relocates #narrate-bar here at runtime,
+             between the shelf and the fallback TOC. -->
+        <div id="narrate-bar" class="narrate-bar" hidden></div>
+
+        <!-- Fallback TOC nav: layout.ts currently relocates this into the rail.
+             Under the new tree model the live path renders TOC inside .book-toc;
+             this nav remains for no-JS graceful degradation and as a transition
+             shim until Tier 2 fully removes the layout.ts relocation logic. -->
+        <nav id="toc" class="toc" aria-label="Table of contents"></nav>
+
+        <div class="side-foot" id="side-foot">— shelf empty —</div>
+      </aside>
+
+      <!-- ===== Reader (main pane) — single centered reading column ===== -->
+      <!--
+        LAYOUT: .reader-content is now a single column (not a flex row).
+        .reading is centered with margin:0 auto and capped at --measure.
+        The right #sidepanel is GONE.
+
+        FLOW HOME: #flow is an in-flow section INSIDE #book, rendered as the
+        first child of the book column by render/book.ts (renderBookColumn calls
+        renderFlowSpine to write into it). It sits between the cover and the first
+        chapter, making it the book's home page that the user scrolls past naturally.
+        It is NOT a sticky sidebar element.
+
+        Placement rationale: putting #flow inside #book means a single call to
+        renderBookColumn owns the entire reading flow. The cover anchor (#cover)
+        and the flow anchor (#flow) both live in #book's scroll flow. layout.ts
+        sections() watches #cover and .chapter — the flow section has neither
+        class so it is front-matter that scrolls past without being a spy target.
+      -->
+      <main class="reader" id="reader">
+        <!-- Launcher-mode narration control bar (model · chapters cap · Narrate).
+             NOTE: layout.ts relocates #narrate-bar from .side into the rail; the
+             element above is the canonical DOM position. This comment stays for
+             orientation but the element is NOT duplicated here. -->
+
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+        <!-- Launcher onboarding overlay: auth → theme → folder → scan. -->
+        <div
+          id="launcher-overlay"
+          class="launcher-overlay"
+          role="region"
+          aria-label="Get started"
+          hidden
+        ></div>
+
+        <div class="layout">
+          <!-- toc-toggle kept for mobile rail; controls #toc fallback nav. -->
+          <button
+            id="toc-toggle"
+            type="button"
+            class="toc-toggle btn"
+            aria-expanded="false"
+            aria-controls="toc"
+            hidden
+          >
+            Contents
+          </button>
+
+          <!-- Single centered reading column. No right side panel. -->
+          <div class="reader-content">
+            <div class="reading">
+              <section id="landing" class="landing" aria-label="Get started" hidden>
+                <div class="landing-card">
+                  <p class="landing-kicker">Turn a codebase into a book</p>
+                  <h1 class="landing-title">Read code<br />like a book.</h1>
+                  <p class="landing-blurb">
+                    Point Tome at a folder and it reframes the codebase as a
+                    sequential, book-like explanation — narrated as a business.
+                    Every book you build joins the shelf on the left, and you can
+                    jump between them instantly. Everything runs locally; nothing
+                    is uploaded.
+                  </p>
+                  <button id="choose-folder-hero" type="button" class="btn btn-primary btn-hero">
+                    Choose a folder
+                  </button>
+                  <p id="scan-status" class="scan-status" role="status" aria-live="polite"></p>
+                  <p class="landing-fallback static-only">
+                    No folder picker? You can still
+                    <button id="open-file-hero" type="button" class="btn-link">
+                      open a .tome.json file</button
+                    >, or
+                    <button id="try-example-hero" type="button" class="btn-link">
+                      try the example</button
+                    >.
+                  </p>
+                </div>
+              </section>
+
+              <!--
+                #book is the chapter column. renderBookColumn (render/book.ts) writes:
+                  1. <section id="cover" class="cover"> — the book cover
+                  2. <section id="flow" class="flow-view"> — customer journey spine
+                     (flowView.ts renders INTO this; it is created by renderBookColumn)
+                  3. <article class="chapter" data-chapter="..."> × N — chapters
+
+                #flow does NOT exist in static HTML — renderBookColumn creates it.
+                The TOC home link points at #flow. The old #floorplan anchor is
+                deprecated (bundle.maps / cover.mapId are no longer emitted).
+              -->
+              <article id="book" class="book" hidden></article>
+            </div>
+          </div>
+        </div>
+
+        <p class="drop-hint static-only">Drop a <code>.tome.json</code> anywhere to open it.</p>
+      </main>
+    </div>
+
+    <script type="module" src="./app/main.js"></script>
+  </body>
+</html>

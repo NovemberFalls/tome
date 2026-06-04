@@ -1,0 +1,31 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# SCAFFOLD ONLY — Tome desktop shell (Tauri v2 Rust crate).
+#
+# This manifest is intentionally minimal. The desktop binary build is DEFERRED:
+# it requires the Rust toolchain (rustup/cargo) and @tauri-apps/cli, neither of
+# which is installed in this scaffold. See ../README.md for the exact build steps.
+#
+# Versions below are the current stable Tauri v2 line (pinned loosely with "2")
+# so a future `cargo build` resolves the latest compatible 2.x at lock time.
+# ─────────────────────────────────────────────────────────────────────────────
+[package]
+name = "tome-desktop"
+version = "0.1.0"
+description = "Tome desktop shell — the shared web viewer bundle wrapped with Tauri v2 for offline use."
+authors = ["Tome contributors"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.77.2"
+
+# The library half holds the app logic (run()); main.rs is a thin launcher that
+# calls it. This split is the canonical Tauri v2 layout and keeps the entry point
+# reusable (e.g. for mobile targets) without duplication.
+[lib]
+name = "tome_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

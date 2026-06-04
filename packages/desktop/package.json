@@ -1,0 +1,16 @@
+{
+  "name": "tome-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Tome desktop shell — wraps the shared web viewer bundle (packages/viewer/public) with Tauri v2 for offline/native use. SCAFFOLD ONLY: the native binary build is deferred (needs the Rust toolchain + @tauri-apps/cli, not installed here). See README.md.",
+  "scripts": {
+    "tauri": "echo \"[deferred] Install the Rust toolchain (rustup) and @tauri-apps/cli to drive the desktop build — run 'npm install' here first, then 'npm run tauri dev' / 'npm run tauri build'. See README.md.\" && exit 1",
+    "dev": "npm run tauri -- dev",
+    "build": "npm run tauri -- build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.11.2"
+  }
+}
